@@ -613,6 +613,32 @@ td.r{text-align:right}td.c{text-align:center}
  .osquad{gap:10px}.oslot.big{width:var(--w,150px)}
  #webbadge button[data-act=webmenu]{max-width:40px;overflow:hidden;white-space:nowrap;padding:4px 9px;opacity:.85}
 }
+
+/* ---- PvP ---- */
+.pvbox{max-width:720px}
+.pvspin{width:54px;height:54px;margin:0 auto;border-radius:50%;border:4px solid var(--line);border-top-color:var(--gold,#e8c36a);animation:pvspin 1s linear infinite}
+@keyframes pvspin{to{transform:rotate(360deg)}}
+.pvcode{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
+.pvcode b{font-size:34px;letter-spacing:6px;color:var(--gold,#e8c36a)}
+.pvslots{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px}
+.pvslot{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;min-width:200px;opacity:.6}
+.pvslot.on{border-style:solid;opacity:1}
+.pvbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:10px}
+.pvbtns>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left}
+.pvbtns>button small{font-size:11.5px;opacity:.75;font-weight:400}
+.pvjoin{display:flex;gap:6px;align-items:stretch}
+.pvjoin input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:3px;font-weight:700}
+.pvpdgrid{display:grid;grid-template-columns:200px 1fr 200px;gap:10px;align-items:start}
+@media (max-width:900px){.pvpdgrid{grid-template-columns:1fr 1fr}.pvpdgrid>.panel:nth-child(2){grid-column:1/-1;order:3}}
+.pvpdslot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pvprow{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pvplbl{width:72px;flex:none;font-size:12.5px}
+.pvpcards{display:flex;gap:6px;flex-wrap:wrap}
+.pvpcards .ucard.pvtaken{opacity:.25;filter:grayscale(1)}
+.pvpcards .ucard.pvdim{opacity:.7}
+.pvpcards .ucard.pvcan{cursor:pointer;outline:2px solid transparent}
+.pvpcards .ucard.pvcan:hover{outline-color:var(--gold,#e8c36a)}
+.pvplive .crow{display:none}
 </style>
 </head>
 <body>
@@ -793,7 +819,7 @@ function libAbsorb(st) {
 }
 // ใส่รูปจากคลังเข้าโลกเกมปัจจุบัน
 let LIB_LC = null, LIB_LCN = -1;
-function libPhoto(name) { if (!name) return null; if (LIB.players[name]) return LIB.players[name]; const n = Object.keys(LIB.players).length; if (!LIB_LC || LIB_LCN !== n) { LIB_LC = {}; for (const k of Object.keys(LIB.players)) LIB_LC[k.toLowerCase()] = k; LIB_LCN = n; } const k = LIB_LC[String(name).toLowerCase()]; return k ? LIB.players[k] : null; }
+function libPhoto(name) { if (!name) return null; if (LIB.players[name]) return LIB.players[name]; for (const o in NAME_RENAME) if (NAME_RENAME[o] === name && LIB.players[o]) return LIB.players[o]; const n = Object.keys(LIB.players).length; if (!LIB_LC || LIB_LCN !== n) { LIB_LC = {}; for (const k of Object.keys(LIB.players)) LIB_LC[k.toLowerCase()] = k; LIB_LCN = n; } const k = LIB_LC[String(name).toLowerCase()]; return k ? LIB.players[k] : null; }
 function hydrateImages() {
   if (!S) return;
   for (const t of Object.values(S.teams)) t.logo = LIB.teams[t.id] || null;
@@ -919,7 +945,9 @@ const POS_W = {
   4: { laning: .1, farming: .05, mechanics: .2, teamfight: .2, vision: .25, mental: .2 },
   5: { laning: .15, farming: 0, mechanics: .15, teamfight: .2, vision: .3, mental: .2 }
 };
-function caAt(p, pos) { const w = POS_W[pos]; let s = 0; for (const a of ATTRS) s += p.attrs[a] * w[a]; return s - (pos === p.pos ? 0 : 4); }
+const DUAL_POS = { dogbrian666: [4, 1] }; // เล่นได้ 2 ตำแหน่งโดยไม่โดนหัก
+const posOk = (p, pos) => pos === p.pos || (DUAL_POS[p.name] && DUAL_POS[p.name].includes(pos));
+function caAt(p, pos) { const w = POS_W[pos]; let s = 0; for (const a of ATTRS) s += p.attrs[a] * w[a]; return s - (posOk(p, pos) ? 0 : 4); }
 const ovr = p => Math.round(caAt(p, p.pos));
 const ovrAt = (p, pos) => Math.round(caAt(p, pos));
 
@@ -1038,16 +1066,25 @@ function newWorld(userTag, opts = {}) {
   save();
 }
 // อัปเดตเซฟเก่า: ตำแหน่ง/อายุนักแข่งจริงตาม Liquipedia (พ.ย. 2026) — สร้างค่าพลังใหม่ตามตำแหน่งที่ถูก โดยคงฝีมือรวม/สัญญา/สถิติเดิม
-const POS_VER = 1;
+const POS_VER = 2;
+const NAME_RENAME = { 'naive-': 'TA2000', jenggy: 'dogbrian666' }; // ชื่อเดิม → ชื่อใหม่ (คนเดียวกัน)
+function applyRenames() {
+  if (!S) return;
+  for (const p of Object.values(S.players)) {
+    if (p && NAME_RENAME[p.name]) p.name = NAME_RENAME[p.name];
+    if (p && DUAL_POS[p.name] && !DUAL_POS[p.name].includes(p.pos)) p.pos = DUAL_POS[p.name][0];
+    if (p && p.card) { const [k, n] = p.card.split('|'); if (NAME_RENAME[n]) p.card = k + '|' + NAME_RENAME[n]; }
+  }
+}
 function rosterMigrate() {
   if (!S || S.mode || (S.posVer || 0) >= POS_VER) return 0;
+  applyRenames();
   const want = {};
   FREE_AGENTS.forEach(([n, cc, pos, o, age]) => { want[n] = { pos, cc, age }; });
   ROSTERS.forEach(r => r[9].forEach((e, i) => { if (e && e[0]) want[e[0]] = { pos: i + 1, cc: e[1] }; }));
   const yrs = Math.max(0, (S.season || 2027) - 2027);
   const byName = {};
   for (const p of Object.values(S.players)) if (p && !p.retired && !p.legend && !p.thai && !p.isRegen) (byName[p.name] = byName[p.name] || []).push(p);
-  if (byName['naive-']) { byName['naive-'].forEach(p => { p.name = 'TA2000'; }); byName.TA2000 = [...(byName.TA2000 || []), ...byName['naive-']]; delete byName['naive-']; } // คนเดียวกัน (เปลี่ยนชื่อ)
   let fixed = 0; const touched = new Set();
   for (const n of Object.keys(byName)) {
     let arr = byName[n];
@@ -1572,7 +1609,7 @@ const THAI_PLAYERS = [
   ['KNP', 3, 1995, 73, ['Centaur Warrunner', 'Timbersaw', 'Dark Seer'], 'Thailand'],
   ['Boombui', 5, 1992, 74, ['Rubick', 'Shadow Shaman', 'Treant Protector'], 'Thailand', 1],
   ['Tigger', 3, 1995, 72, ['Axe', 'Underlord', 'Centaur Warrunner'], 'Thailand'],
-  ['jenggy', 1, 2001, 72, ['Phantom Assassin', 'Terrorblade', 'Medusa'], 'Thailand'],
+  ['dogbrian666', 4, 2001, 72, ['Phantom Assassin', 'Hoodwink', 'Terrorblade'], 'Thailand'],
   ['Aomqu', 2, 1999, 74, ['Invoker', 'Void Spirit', 'Ember Spirit'], 'Thailand'],
   ['Nine Nz', 5, 2001, 72, ['Lich', 'Dazzle', 'Witch Doctor'], 'Thailand'],
   ['TnT', 4, 1994, 70, ['Earth Spirit', 'Tusk', 'Snapfire'], 'Thailand'],
@@ -1582,6 +1619,7 @@ const THAI_PLAYERS = [
   ['SoLotic', 4, 1997, 69, ['Rubick', 'Nyx Assassin', 'Earthshaker'], 'SETH'],
   ['MyPro', 2, 1992, 72, ['Invoker', 'Puck', 'Queen of Pain'], 'Thailand'],
   ['NoctisAK47', 2, 1997, 66, ['Ember Spirit', 'Storm Spirit', 'Queen of Pain'], 'Thailand'],
+  ['Toy', 1, 2000, 66, ['Juggernaut', 'Faceless Void', 'Morphling'], 'Thailand'],
 ];
 const LEGEND_SET = new Set([...LEGENDS.map(l => l[0]), ...THAI_PLAYERS.map(t => t[0])]);
 const COACH_AGE = 32;
@@ -1607,9 +1645,10 @@ function legendMakePlayer(L, target, extra = {}) {
   return p;
 }
 // ใส่ตำนาน/ผู้เล่นไทยเข้าโลกเนื้อเรื่อง (ใช้ทั้งเกมใหม่และเซฟเก่า) — อายุ 32+ เป็นโค้ช
-const LEGENDS_VER = 4;
+const LEGENDS_VER = 5;
 // อัปเดตเซฟที่ได้ข้อมูลตำนานรุ่นแรก (ตำแหน่ง/ปีเกิดผิด, Boombell = Boombui คนเดียวกัน)
 function legendsMigrate() {
+  if (typeof applyRenames === 'function') applyRenames();
   const rows = legendRows(), byName = Object.fromEntries(rows.map(L => [L.name, L]));
   const isLeg = x => x && (x.legend || x.thai);
   let fixed = 0;
@@ -3246,7 +3285,7 @@ function drawMatch(M, cv) {
   ctx.save(); ctx.scale(k, k);
   if (MAP_IMG && MAP_IMG.complete && MAP_IMG.naturalWidth) ctx.drawImage(MAP_IMG, 0, 0, MAP, MAP);
   else { ctx.fillStyle = '#1d2b1f'; ctx.fillRect(0, 0, MAP, MAP); ctx.strokeStyle = '#6b5a3c'; ctx.lineWidth = 11; for (const l of LANE_KEYS) { ctx.beginPath(); LANES[l].forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); } }
-  const viewSide = M.cfg.userSide || 'R';
+  const viewSide = M.viewSide || M.cfg.userSide || 'R';
   const srcs = visionSources(M, viewSide);
   const vis = p => visibleTo(M, viewSide, p, srcs);
   drawWorld(M, ctx, vis);
@@ -3283,7 +3322,7 @@ function drawWorld(M, ctx, vis) {
   // creeps
   for (const c of M.creeps) {
     if (c.hp <= 0) continue;
-    if (c.side !== (M.cfg.userSide || 'R') && !vis(c)) continue;
+    if (c.side !== (M.viewSide || M.cfg.userSide || 'R') && !vis(c)) continue;
     ctx.fillStyle = c.side === 'R' ? (c.mega ? '#d9ffe4' : '#3ef07a') : (c.mega ? '#ffd6d2' : '#ff5245');
     if (c.ty === 's') { ctx.fillRect(c.x - 3.2, c.y - 3.2, 6.4, 6.4); ctx.strokeStyle = '#0b0e12'; ctx.lineWidth = 0.8; ctx.strokeRect(c.x - 3.2, c.y - 3.2, 6.4, 6.4); }
     else { ctx.beginPath(); ctx.arc(c.x, c.y, c.ty === 'r' ? 2.6 : 3.1, 0, 6.283); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 0.8; ctx.stroke(); }
@@ -3301,7 +3340,7 @@ function drawWorld(M, ctx, vis) {
     if (st.hp < st.maxHp) hpBar(ctx, st.x - 10, st.y - sz - 5, 20, st.hp / st.maxHp, c);
   }
   // wards: ของทีมเราเห็นตลอด • ของศัตรูเห็นเมื่อ sentry ของเราเผยได้
-  const vs = M.cfg.userSide || 'R';
+  const vs = M.viewSide || M.cfg.userSide || 'R';
   for (const w of M.wards) {
     const mine = w.side === vs; if (!mine && !wardRevealed(M, w, vs)) continue;
     const obs = w.kind !== 'sen'; const col = obs ? '#fde047' : '#60a5fa';
@@ -3331,7 +3370,7 @@ function drawRosh(M, ctx) {
 function drawWardRanges(M, ctx) {
   if (typeof SET !== 'undefined' && SET.wardRange === false) return;
   // ระยะวาร์ดของทีมเรา (วาดทับหมอก ให้เห็นชัดว่าสว่างแค่ไหน)
-  const vs = M.cfg.userSide || 'R';
+  const vs = M.viewSide || M.cfg.userSide || 'R';
   for (const w of M.wards) {
     if (w.side !== vs) continue;
     const obs = w.kind !== 'sen', R = obs ? 92 : 55;
@@ -3362,7 +3401,7 @@ function drawUnitsLayer(M, ctx, vis) {
   const placedUp = []; const placeUp = (x, y, w, h) => { let yy = y; for (let n = 0; n < 6; n++) { const hit = placedUp.find(b => x < b.x + b.w && x + w > b.x && yy < b.y + b.h && yy + h > b.y); if (!hit) break; yy = hit.y - h - 0.5; } placedUp.push({ x, y: yy, w, h }); return yy; };
   for (const u of M.units) {
     if (u.dead) continue;
-    const mine = u.side === (M.cfg.userSide || 'R');
+    const mine = u.side === (M.viewSide || M.cfg.userSide || 'R');
     if (!mine && !vis(u)) continue;
     const col = u.side === 'R' ? '#3fbf62' : '#e0564a';
     const ghost = (buff(M, u, 'INVIS') || M.t < u.smokeUntil);
@@ -3739,6 +3778,7 @@ let ONMENU = false;
 const storyHas = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 function goMenu() { if (S) save(); if (S && S.mode) { S = null; load(); } closeModal(); VIEW = 'home'; renderStart(); }
 const WHATSNEW = [
+  ['27.4', ['PvP ออนไลน์: สุ่มหาคู่ / สร้างห้องเล่นกับเพื่อน (ทีม Ultimate หรือดราฟต์นักแข่ง) + ดราฟต์ฮีโร่แบน/พิกสด', 'แก้ตำแหน่ง/อายุนักแข่งตาม Liquipedia', 'ผู้เล่นไทย: dogbrian666 (ซัพ 4/แครี่), Toy (แครี่)']],
   ['27.3', ['ระบบแผนใหม่ 6/6/6: แผนหลัก 6 แบบ (Deathball, Split 1-3-1, Smoke Gank, Map Starve, Stall & Scale, Counter & Trade) • แผนเปิดเกม 6 แบบ • สไตล์ไฟต์ 6 แบบ — แต่ละแบบเล่นต่างกันจริงในเกม และมีวงจรแพ้ทาง', 'AI ระดับ HARD เปลี่ยนแผนหลักสวนทางกลางเกมได้', 'ฮีโร่ไม่เดินเข้าไปตายใต้ป้อม/ไม่ตายครีปป่าแล้ว', 'แก้กดแบน/เลือกฮีโร่ไม่ได้', 'เซฟ Ultimate แยกตามบัญชี + ซิงก์คลาวด์ข้ามเครื่อง', 'การ์ดบนมือถือปรับขนาดทุกจอ']],
   ['27.2', ['หน้าเมนูหลักใหม่ เลือกโหมดทีหลัง', 'โหมดออนไลน์ Ultimate Team: เปิดแพ็กการ์ดตามปี TI 2011–2026 + การ์ดไทย + การ์ดปัจจุบัน', 'AI ระดับ HARD (โหมดออนไลน์ • เปิดในตั้งค่าได้)', 'แมตช์สด 1x ช้าลงครึ่งหนึ่ง อ่านเกม/แก้เกมทัน • เพิ่ม 16x']],
   ['27.1', ['ตำนาน Dota + ผู้เล่นไทยในโหมดเนื้อเรื่อง (แก่เกินเป็นโค้ช)', 'โหมด Shuffle Draft แยกเซฟ', 'หอเกียรติยศ ทีมงาน แถลงข่าว ข่าวดราม่า พากย์ไทย']],
@@ -3752,7 +3792,7 @@ function renderStart() {
   const fmtD = ms => ms ? new Date(ms).toLocaleDateString('th-TH-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
   const dr = draftHas(), on = onlineHas();
   $('#app').innerHTML = `<div class="menu">
-    <header class="mtop"><div class="mlogo">D2M<b>27</b><small>27.2</small></div>
+    <header class="mtop"><div class="mlogo">D2M<b>27</b><small>27.4</small></div>
       <nav class="mnav"><button data-act="mwhatsnew">มีอะไรใหม่?</button><button data-act="mpage" data-v="guide">คู่มือ</button><button class="hot" data-act="mpage" data-v="settings">⚙️ ตั้งค่า</button>${web ? '<button data-act="weblogout">ออกจากระบบ</button>' : ''}</nav>
       <div class="mprof" ${web ? 'data-act="webmenu"' : ''}><span class="mava">${esc(nm.slice(0, 1).toUpperCase())}</span><b>${esc(nm)}</b></div></header>
     <div class="mcol">
@@ -4285,6 +4325,7 @@ function draftTick() {
   stopDraftTimer();
   if (DR.step >= CM_SEQ.length) return toStrategy();
   const [kind, side] = CM_SEQ[DR.step];
+  if (DR.pvp) return pvpDraftTick(kind, side);
   if (side !== DR.us) { DTIMER = setTimeout(() => { const c = aiChoose(side, kind); applyDraft(side, kind, c.hero, c.pos); renderDraft(); draftTick(); }, 650); return; }
   DR.timerEnd = Date.now() + 30000;
   DR.iv = setInterval(() => {
@@ -4343,7 +4384,7 @@ function renderDraft() {
     <div class="dteam D" style="justify-content:flex-end;text-align:right"><div><b class="display" style="font-size:22px">${esc(tD.name)}</b><div class="muted" style="font-size:12px">${DR.us === 'D' ? 'ทีมคุณ' : 'คู่แข่ง'}</div></div>${badge(tD, 44)}</div></div>
   <div class="mwrap" style="padding-top:12px">
   <div class="dstatus ${side}"><div class="display dtimerbox"><span class="dtimer">${mine ? 30 : '··'}</span>s</div><div><b>${done ? 'ดราฟต์เสร็จสิ้น' : mine ? `ตาคุณ: ${banMode ? 'แบนฮีโร่' : 'เลือกฮีโร่'} (${side === 'R' ? 'Radiant' : 'Dire'} ${banMode ? 'BAN' : 'PICK'} #${DR.step + 1})` : `รอคู่แข่ง${banMode ? 'แบน' : 'เลือก'}… (${esc(S.teams[DR.teams[side]].name)})`}</b><div class="muted" style="font-size:13px">${counterNote}${mine && !banMode ? ' • คลิกช่องผู้เล่นก่อนเพื่อกำหนดตำแหน่ง' : ''}</div></div>
-   <div class="row" style="margin-left:auto"><button class="small" data-act="dauto">🤖 ให้ AI ดราฟต์แทน</button><button class="small ghost" data-act="mexit">ออก</button></div></div>
+   <div class="row" style="margin-left:auto">${DR.pvp ? `<span class="tag y">🌐 PvP • ${esc(DR.pvp.oppName)}</span>` : '<button class="small" data-act="dauto">🤖 ให้ AI ดราฟต์แทน</button>'}<button class="small ghost" data-act="mexit">ออก</button></div></div>
   <div class="draft" style="margin-top:12px">${draftSide('R')}
    <div class="pool panel" style="padding:12px">
     <div class="row" style="margin-bottom:8px">${[['pool', 'ทั้งหมด (ตามพูล)'], ['all', 'เรียงเมต้า'], ['combo', 'คัดคอมโบ']].map(([k, n]) => `<button class="small ${DR.f.tab === k ? 'primary' : ''}" data-act="dtab" data-v="${k}">${n}</button>`).join('')}
@@ -4386,13 +4427,13 @@ function toStrategy() {
   const ocard = o => { const O = OPENINGS[o]; return `<button class="plan ${st.opening === o ? 'on' : ''}" data-act="dopen" data-v="${o}"><div class="row between"><b style="font-size:15px">${O.icon} ${O.name}</b><span class="tag ${O.risk.includes('เสี่ยง') ? 'r' : O.risk === 'ปลอดภัย' ? 'g' : 'y'}">${O.risk}</span></div><span class="muted" style="font-size:12px">${O.sub}</span><span style="font-size:13px"><b>แนวคิด:</b> ${O.desc}</span><span class="good" style="font-size:12.5px">✔ ${O.pros}</span><span class="bad" style="font-size:12.5px">✘ ${O.cons}</span></button>`; };
   showMatchScreen(`<div class="mwrap">
   <div class="panel coachbox"><div class="row" style="gap:14px"><span class="avatar" style="width:56px;height:56px;font-size:18px">${esc(initials(c ? c.name : 'HC'))}</span><div><div class="gold" style="font-size:12.5px">🎧 ข้อเสนอแนะจากเฮดโค้ชหลังเห็นดราฟต์คู่แข่ง</div><b style="font-size:17px">[${esc(ut().id)}] เฮดโค้ช ${esc(c ? c.name : '-')} (แท็กติก ${c ? c.tactic : '-'}) → แนะนำแผน: <span class="gold">${VARIANTS[rec].icon} ${VARIANTS[rec].name}</span></b><div class="muted" style="font-size:13px">ฮีโร่ของเราเข้ากับหมวด ${PLANS[recCat].name} มากที่สุด${c && c.style === recCat ? ' และตรงกับปรัชญาการคุมทีมของโค้ช' : ''} • คอมพ์คู่แข่ง: ${compAnalysis(opH, myH, null).notes.slice(0, 2).map(esc).join(' • ') || 'ไม่มีจุดเด่นชัด'}</div></div></div></div>
-  ${typeof analystReport === 'function' ? analystReport(DR.ai) : ''}
+  ${!DR.pvp && typeof analystReport === 'function' ? analystReport(DR.ai) : ''}
   <h2 style="margin:16px 0 8px">1. แผนหลัก (MACRO PLAN)</h2><p class="muted" style="margin:0 0 8px">วงจรแพ้ทาง: Split ชนะ Deathball • Deathball ชนะ Stall • Stall/Map Starve ชนะ Counter • Counter ชนะ Smoke Gank • Smoke Gank ชนะ Split และ Map Starve — เปลี่ยนแผนกลางเกมได้ทุก 3 นาที</p>
   <div class="grid g3">${Object.keys(VARIANTS).map(vcard).join('')}</div>
   <h2 style="margin:20px 0 8px">2. แผนเปิดเกม (EARLY-GAME PLAYBOOK • 00:00–08:00)</h2>
   <div class="grid g3">${Object.keys(OPENINGS).map(ocard).join('')}</div>
   <h2 style="margin:20px 0 8px">3. สไตล์ไฟต์เริ่มต้น (STARTING FIGHT STYLE)</h2><div class="grid g3">${Object.values(FIGHT_STYLES).map(f => `<button class="plan ${st.fight === f.id ? 'on' : ''}" data-act="dfight" data-v="${f.id}"><b>${f.icon} ${f.name}</b><span class="muted" style="font-size:12px">${f.sub}</span><span style="font-size:13px"><b>แนวคิด:</b> ${f.desc}</span><span class="good" style="font-size:12.5px">✔ ${f.pros}</span><span class="bad" style="font-size:12.5px">✘ ${f.cons}</span><span class="muted" style="font-size:12px">⚖️ ${mText(FIGHT_STYLES, f.id)}</span></button>`).join('')}</div>
-  <div class="row between" style="margin-top:18px;padding:14px;border-top:1px solid var(--line)"><span class="muted">👁️ คู่แข่งจะไม่เห็นแผนเปิดเกมของคุณจนกว่าเกมเริ่ม — ระวังการบุกป่า Lv.1</span><div class="row"><button class="ghost" data-act="mquicknow">⚡ จำลองผลทันที</button><button class="primary" data-act="mload">✅ ตกลงใช้แผนนี้ & เข้าสู่หน้าโหลดเกม</button></div></div></div>`);
+  <div class="row between" style="margin-top:18px;padding:14px;border-top:1px solid var(--line)"><span class="muted">👁️ คู่แข่งจะไม่เห็นแผนเปิดเกมของคุณจนกว่าเกมเริ่ม — ระวังการบุกป่า Lv.1</span><div class="row">${DR.pvp ? (DR.pvp.ready ? `<b class="gold">✅ พร้อมแล้ว • รอ ${esc(DR.pvp.oppName)}… <span class="pvst"></span></b>` : `<span class="muted pvst"></span><button class="primary" data-act="pvready">✅ พร้อมแข่ง</button>`) : `<button class="ghost" data-act="mquicknow">⚡ จำลองผลทันที</button><button class="primary" data-act="mload">✅ ตกลงใช้แผนนี้ & เข้าสู่หน้าโหลดเกม</button>`}</div></div></div>`);
 }
 function loadingScreen() {
   const card = (side, i) => { const p = draftPlayers(side)[i]; const h = DR.picks[side][i]; const m = mastery(p, h, i); const hu = heroImg(h); return `<div class="lcard ${side} attrbg${HERO[h].attr}">${hu ? heroArt(h) : ''}<span class="lpct num">0%</span>${hu ? '' : `<span class="hbig" style="font-size:44px">${esc(HERO[h].short)}</span>`}<div class="lav">${p ? avatar(p, 64) : ''}</div><div class="lmeta"><span class="pill">${POS_LABEL[i]}</span>${m.tier === 'S' ? '<span class="pill tierS">S-POOL</span>' : m.tier === 'A' ? '<span class="pill tierA">A-POOL</span>' : ''}<b>${esc(p ? p.name : '?')}</b><span>${esc(h)}</span></div></div>`; };
@@ -4412,21 +4453,22 @@ function loadingScreen() {
 }
 
 // ---------- live ----------
-let RAF = null;
+let RAF = null; let LAST_PVP_DR = null;
 function stopLive() { cancelAnimationFrame(RAF); RAF = null; clearInterval(window._lt); if (typeof ttsStop === 'function') ttsStop(); }
 function startLive(fast) {
   clearInterval(window._lt);
-  if (aiHard() && DR.ai && DR.style) { const c = countersOf(FIGHT_STYLES, fixFight(DR.style.fight)); if (c.length && Math.random() < 0.6) DR.ai.fight = pick(c); }
+  if (!DR.pvp && aiHard() && DR.ai && DR.style) { const c = countersOf(FIGHT_STYLES, fixFight(DR.style.fight)); if (c.length && Math.random() < 0.6) DR.ai.fight = pick(c); }
   const style = { [DR.us]: DR.style, [other(DR.us)]: DR.ai };
-  const cfg = { R: DR.teams.R, D: DR.teams.D, picks: DR.picks, style: JSON.parse(JSON.stringify(style)), userSide: DR.us };
-  const M = createMatch(cfg); try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: (typeof SET !== 'undefined' && SET.liveSpeed) || 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
-  if (fast) { runToEnd(M); return postGame(); }
+  const cfg = { R: DR.teams.R, D: DR.teams.D, picks: DR.picks, style: JSON.parse(JSON.stringify(style)), userSide: DR.pvp ? null : DR.us };
+  if (DR.pvp) cfg.noVarAdapt = true; // PvP: ทั้งสองเครื่องจำลองเหมือนกันทุกเฟรม (สุ่มด้วย seed เดียวกัน) • ไม่มี AI แก้เกมแทน
+  const M = DR.pvp ? pvpRng(DR.pvp.seed, () => createMatch(cfg)) : createMatch(cfg); if (DR.pvp) { M.viewSide = DR.us; M.pvpRng = PVP_RNG; } try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: (typeof SET !== 'undefined' && SET.liveSpeed) || 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
+  if (fast) { if (M.pvpRng) pvpRunToEnd(M); else runToEnd(M); return postGame(); }
   if (typeof musicContext === 'function') musicContext('match');
   if (typeof annReset === 'function') annReset();
   const tR = S.teams[cfg.R], tD = S.teams[cfg.D];
   const sideCol = s => `<div class="lside" id="lu${s}"></div>`;
   showMatchScreen(`<div class="mhead">${badge(tR, 40)}<b class="rad">${esc(tR.name)}</b><div class="score num" id="lscore">0 : 0</div><b class="dire">${esc(tD.name)}</b>${badge(tD, 40)}</div>
-  <div class="mwrap" style="max-width:1500px"><div class="live3 ${(() => { try { return localStorage.getItem('d2em_mapbig') ? 'mapbig' : ''; } catch (e) { return ''; } })()}">${sideCol('R')}
+  <div class="mwrap" style="max-width:1500px"><div class="live3 ${DR.pvp ? 'pvplive' : ''} ${(() => { try { return localStorage.getItem('d2em_mapbig') ? 'mapbig' : ''; } catch (e) { return ''; } })()}">${sideCol('R')}
    <div class="lcenter">
     <div class="row between" style="margin-bottom:8px"><div class="row"><b class="num" id="lclock" style="font-size:20px">00:00</b><span id="lday" class="tag">☀️</span><span id="lrosh" class="tag">🐲</span></div><span id="lobj" class="muted" style="font-size:12px"></span><div style="flex:1;max-width:260px"><div class="nwbar"><i id="lnw" style="width:50%"></i></div><div class="muted num" id="lnwt" style="font-size:12px;text-align:center">NW เท่ากัน</div></div></div>
     <div class="mapbox"><canvas id="lcv" width="1200" height="1200"></canvas><div class="annlayer" id="lann"></div><div class="kfeed" id="lkfeed"></div></div>
@@ -4449,7 +4491,7 @@ function startLive(fast) {
   const loop = now => {
     if (!LIVE) return;
     const dtReal = Math.min(0.1, (now - LIVE.last) / 1000); LIVE.last = now;
-    if (!LIVE.paused) { LIVE.acc += dtReal * 4 * LIVE.speed; let n = 0; while (LIVE.acc >= 0.25 && n < 400) { stepMatch(M, 0.25); LIVE.acc -= 0.25; n++; if (M.ended) break; } }
+    if (!LIVE.paused) { LIVE.acc += dtReal * 4 * LIVE.speed; let n = 0; while (LIVE.acc >= 0.25 && n < 400) { if (M.pvpRng) pvpStep(M); else stepMatch(M, 0.25); LIVE.acc -= 0.25; n++; if (M.ended) break; } }
     drawMatch(M, cv);
     if (typeof annTick === 'function') annTick(M, now);
     if (!LIVE.late && M.t >= 1800 && typeof musicContext === 'function') { LIVE.late = true; musicContext('matchLate'); }
@@ -4471,8 +4513,8 @@ function updateHud(M) {
   const nr = teamNW(M, 'R'), nd = teamNW(M, 'D'); const e = document.getElementById('lnw'); if (e) e.style.width = (nr / (nr + nd) * 100) + '%';
   set('lnwt', Math.abs(nr - nd) < 100 ? 'NW เท่ากัน' : `${nr > nd ? 'Radiant' : 'Dire'} นำ ${fmtMoney(Math.abs(nr - nd)).replace('$', '')} NW`);
   const re = roshEdge(M, 'R'); set('redgeR', `${esc(S.teams[M.cfg.R].id)} ${Math.round(re * 100)}%`); set('redgeD', `${esc(S.teams[M.cfg.D].id)} ${Math.round((1 - re) * 100)}%`); const rb = document.getElementById('redge'); if (rb) rb.style.width = (re * 100) + '%';
-  set('redgeNote', `คนใกล้หลุม/วิชั่น/กลไก/NW${M.t < M.wardUntil[M.cfg.userSide] ? ' • 👁️ วาร์ดทำงาน' : ''}`);
-  const us = M.cfg.userSide, st = M.cfg.style[us];
+  set('redgeNote', `คนใกล้หลุม/วิชั่น/กลไก/NW${M.t < M.wardUntil[M.cfg.userSide || M.viewSide] ? ' • 👁️ วาร์ดทำงาน' : ''}`);
+  const us = M.cfg.userSide || M.viewSide || 'R', st = M.cfg.style[us];
   set('lplan', `📋 แผนหลัก: <b class="gold">${VARIANTS[st.variant].icon} ${VARIANTS[st.variant].name}</b> [${us === 'R' ? 'RADIANT' : 'DIRE'}] • จังหวะ ${TEMPOS[st.tempo].name} • ไฟต์ ${FIGHT_STYLES[st.fight].name}${M.planResult[us] === 'WIN' ? ' • <span class="good">ได้เปรียบทางแผน</span>' : M.planResult[us] === 'LOSE' ? ' • <span class="bad">เสียเปรียบทางแผน</span>' : ''}${M.coachBuffSide === us && M.t < M.coachBuffUntil ? ' • 📣 Coach Call ทำงาน' : ''}`);
   document.querySelectorAll('[data-act=lstyle]').forEach(b => b.classList.toggle('primary', st[b.dataset.k] === b.dataset.v));
   { const vc = Math.max(0, Math.ceil(M.variantCdUntil - M.t)); set('lvcd', vc ? `(เปลี่ยนได้ใน ${vc})` : ''); }
@@ -4503,15 +4545,16 @@ function careerFromResult(res) {
   return mvp;
 }
 function postGame() {
-  stopLive(); if (!LIVE) return; const M = LIVE.M; const res = matchResult(M); const m = SER.m;
-  const winTag = M.cfg[res.winner];
-  if (typeof musicSting === 'function') musicSting(winTag === S.userTeam ? 'victory' : 'defeat');
+  stopLive(); if (!LIVE) return; const M = LIVE.M; const res = M.pvpRng ? pvpRng(0, () => matchResult(M)) : matchResult(M); const m = SER.m;
+  const winTag = M.cfg[res.winner]; const meTag = M.pvpRng ? M.cfg[M.viewSide] : S.userTeam; LAST_PVP_DR = M.pvpRng ? DR : null;
+  if (M.pvpRng && typeof pvpGameEnded === 'function') pvpGameEnded(M, res);
+  if (typeof musicSting === 'function') musicSting(winTag === meTag ? 'victory' : 'defeat');
   m.liveGames.push({ winner: winTag, dur: Math.round(res.duration), kills: res.kills });
-  const mvp = careerFromResult(res);
+  const mvp = M.pvpRng ? null : careerFromResult(res);
   const tbl = s => `<table><thead><tr><th>ฮีโร่</th><th>ผู้เล่น</th><th class="r">Lv</th><th class="r">K/D/A</th><th class="r">NW</th><th class="r">LH/DN</th><th class="r">ดาเมจ</th><th class="r">เรตติ้ง</th></tr></thead><tbody>${res.players.filter(p => p.side === s).map(p => `<tr><td>${heroChip(p.hero, 24)} <b class="${s === 'R' ? 'rad' : 'dire'}">${esc(p.hero)}</b><div class="pgitems">${p.items.map(it => itemIcon(it, true)).join('')}</div></td><td>${esc(p.pname)}</td><td class="r">${p.lvl}</td><td class="r num">${p.k}/${p.d}/${p.a}</td><td class="r num">${(p.nw / 1000).toFixed(1)}k</td><td class="r num">${p.cs}/${p.dn ?? 0}</td><td class="r num">${((p.dmg || 0) / 1000).toFixed(1)}k${p.heal > 500 ? `<div class="dim" style="font-size:11px">ฮีล ${(p.heal / 1000).toFixed(1)}k</div>` : ''}</td><td class="r num"><b style="color:${p.rating >= 7.5 ? 'var(--good)' : p.rating < 6 ? 'var(--bad)' : 'inherit'}">${p.rating.toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
   const nwh = res.nwHistory; const mx = Math.max(1000, ...nwh.map(Math.abs));
   const spark = nwh.length > 1 ? `<svg viewBox="0 0 ${nwh.length - 1} 40" preserveAspectRatio="none" style="width:100%;height:70px;background:var(--bg2);border-radius:8px"><line x1="0" y1="20" x2="${nwh.length - 1}" y2="20" stroke="#5a4a38" stroke-width=".3"/><polyline fill="none" stroke="#e7cd8a" stroke-width=".8" vector-effect="non-scaling-stroke" points="${nwh.map((v, i) => `${i},${20 - v / mx * 18}`).join(' ')}"/></svg><div class="row between muted" style="font-size:12px"><span>▲ Radiant นำ</span><span>▼ Dire นำ</span></div>` : '';
-  const userWon = winTag === S.userTeam;
+  const userWon = winTag === meTag;
   const sbCol = s => { const t = S.teams[M.cfg[s]]; const won = res.winner === s; const ps = res.players.filter(p => p.side === s).sort((a, b) => a.pos - b.pos);
     return `<div class="sbcol ${won ? 'win' : ''}"><div class="sbteam"><div><div class="sbvic">${won ? 'VICTORY' : '&nbsp;'}</div><div class="sbname">${esc(t.name)}</div></div><div class="sblogo">${badge(t, 76)}</div></div>
     ${ps.map(p => `<div class="sbrow"><div class="sbart attrbg${HERO[p.hero] ? HERO[p.hero].attr : 'U'}">${heroImg(p.hero) ? heroArt(p.hero) : `<span>${esc(HERO[p.hero] ? HERO[p.hero].short : '?')}</span>`}</div><div class="sbwho"><div class="sbp">${esc(p.pname)}${mvp && mvp.pid === p.pid && p.side === mvp.side ? ' <span class="sbmvp">MVP</span>' : ''}</div><div class="sbh">${esc(p.hero)}</div><div class="sbit">${p.items.map(it => itemIcon(it, true)).join('')}</div></div><div class="sbnum"><div class="sbkda">${p.k}/${p.d}/${p.a} <i>⚔</i></div><div class="sbnw">${p.nw.toLocaleString('en-US')} <i>🪙</i></div></div></div>`).join('')}</div>`; };
@@ -4528,17 +4571,17 @@ function postGame() {
 window.matchAction = (el) => {
   const a = el.dataset.act;
   switch (a) {
-    case 'mexit': hideMatchScreen(); renderShell(); break;
+    case 'mexit': if (DR && DR.pvp && typeof pvpLeave === 'function') { pvpLeave(true); break; } hideMatchScreen(); renderShell(); break;
     case 'mdone': hideMatchScreen(); SER = null; renderShell(); break;
     case 'mquick': quickOne(SER.m); afterGame(); break;
     case 'mquickall': while (!seriesOver(SER.m)) quickOne(SER.m); endSeries(); break;
     case 'mdraft': newDraft(); break;
     case 'dsel': DR.sel = +el.dataset.pos; renderDraft(); break;
-    case 'dpick': { if (DR.step >= CM_SEQ.length) break; const [kind, side] = CM_SEQ[DR.step]; if (side !== DR.us) break; const h = el.dataset.h; if (DR.used.has(h)) break; stopDraftTimer(); applyDraft(side, kind, h, kind === 'P' ? DR.sel : null); renderDraft(); draftTick(); break; }
-    case 'dauto': stopDraftTimer(); while (DR.step < CM_SEQ.length) { const [k, s] = CM_SEQ[DR.step]; const c = aiChoose(s, k); applyDraft(s, k, c.hero, c.pos); } toStrategy(); break;
-    case 'dvar': DR.style.variant = el.dataset.v; toStrategy(); break;
-    case 'dopen': DR.style.opening = el.dataset.v; toStrategy(); break;
-    case 'dfight': DR.style.fight = el.dataset.v; toStrategy(); break;
+    case 'dpick': { if (DR.step >= CM_SEQ.length) break; const [kind, side] = CM_SEQ[DR.step]; if (side !== DR.us) break; const h = el.dataset.h; if (DR.used.has(h)) break; if (DR.pvp) { pvpDraftMine(kind, h, kind === 'P' ? DR.sel : null); break; } stopDraftTimer(); applyDraft(side, kind, h, kind === 'P' ? DR.sel : null); renderDraft(); draftTick(); break; }
+    case 'dauto': if (DR.pvp) break; stopDraftTimer(); while (DR.step < CM_SEQ.length) { const [k, s] = CM_SEQ[DR.step]; const c = aiChoose(s, k); applyDraft(s, k, c.hero, c.pos); } toStrategy(); break;
+    case 'dvar': if (DR.pvp && DR.pvp.ready) break; DR.style.variant = el.dataset.v; toStrategy(); break;
+    case 'dopen': if (DR.pvp && DR.pvp.ready) break; DR.style.opening = el.dataset.v; toStrategy(); break;
+    case 'dfight': if (DR.pvp && DR.pvp.ready) break; DR.style.fight = el.dataset.v; toStrategy(); break;
     case 'dtab': DR.f.tab = el.dataset.v; renderDraft(); break;
     case 'mload': loadingScreen(); break;
     case 'mstart': startLive(false); break;
@@ -4546,13 +4589,13 @@ window.matchAction = (el) => {
     case 'lfeedtoggle': { const f = document.getElementById('lfeed'); f.classList.toggle('hidden'); updateHud(LIVE.M); break; }
     case 'lgg': if (!el.dataset.confirm) { el.dataset.confirm = 1; el.textContent = 'ยืนยันยอมแพ้?'; break; } userShotcall(LIVE.M, 'GG'); break;
     case 'mquicknow': startLive(true); break;
-    case 'mnext': afterGame(); break;
+    case 'mnext': if (LAST_PVP_DR) { pvpFinish(); break; } afterGame(); break;
     case 'lmapbig': { const L = document.querySelector('.live3'); if (L) { L.classList.toggle('mapbig'); el.textContent = L.classList.contains('mapbig') ? '⛶ ย่อแมพ' : '⛶ ขยายแมพ'; try { localStorage.setItem('d2em_mapbig', L.classList.contains('mapbig') ? '1' : ''); } catch (e) { } } break; }
     case 'sbdetail': { const d = document.getElementById('sbdetail'); if (d) { d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) d.scrollIntoView({ behavior: 'smooth' }); } break; }
     case 'liconmode': { const v = (localStorage.getItem('d2em_icon') || 'hero') === 'player' ? 'hero' : 'player'; try { localStorage.setItem('d2em_icon', v); } catch (e) { } if (LIVE.M) LIVE.M.iconMode = v; const l = document.getElementById('liconlbl'); if (l) l.textContent = v === 'player' ? 'นักแข่ง' : 'ฮีโร่'; break; }
     case 'lspeed': LIVE.speed = +el.dataset.v; LIVE.paused = false; document.querySelectorAll('[data-act=lspeed]').forEach(b => b.classList.toggle('primary', b === el)); break;
     case 'lpause': LIVE.paused = !LIVE.paused; el.textContent = LIVE.paused ? '▶' : '⏸'; break;
-    case 'lskip': runToEnd(LIVE.M); break;
+    case 'lskip': if (LIVE.M.pvpRng) pvpRunToEnd(LIVE.M); else runToEnd(LIVE.M); break;
     case 'lcall': { const r = userShotcall(LIVE.M, el.dataset.v); if (r !== 'ok') toast(esc(r)); updateHud(LIVE.M); break; }
   }
 };
@@ -4569,7 +4612,7 @@ const TH_DICT = {
   // ฮีโร่ที่ถอดเสียงยาก
   'anti-mage': 'แอนตี้เมจ', antimage: 'แอนตี้เมจ', invoker: 'อินโวคเกอร์', pudge: 'พัดจ์', puck: 'พัค', axe: 'แอ็กซ์', io: 'ไอโอ', chen: 'เฉิน', enigma: 'อีนิกม่า', tidehunter: 'ไทด์ฮันเตอร์', magnus: 'แม็กนัส', mars: 'มาร์ส', zeus: 'ซุส', lina: 'ลีน่า', lion: 'ไลออน', rubick: 'รูบิค', earthshaker: 'เอิร์ธเชคเกอร์', 'earth spirit': 'เอิร์ธสปิริต', 'storm spirit': 'สตอร์มสปิริต', 'ember spirit': 'เอ็มเบอร์สปิริต', 'void spirit': 'วอยด์สปิริต', 'faceless void': 'เฟซเลสวอยด์', juggernaut: 'จั๊กเกอร์นอต', 'phantom assassin': 'แฟนทอมแอสแซสซิน', 'phantom lancer': 'แฟนทอมแลนเซอร์', 'templar assassin': 'เทมพลาร์แอสแซสซิน', 'shadow fiend': 'แชโดว์ฟีนด์', 'monkey king': 'มังกี้คิง', morphling: 'มอร์ฟลิง', terrorblade: 'เทอเรอร์เบลด', medusa: 'เมดูซ่า', spectre: 'สเปกเตอร์', 'naga siren': 'นาก้าไซเรน', 'lone druid': 'โลนดรูอิด', "nature's prophet": 'เนเจอร์สพรอเฟท', 'troll warlord': 'โทรลวอร์ลอร์ด', lifestealer: 'ไลฟ์สตีลเลอร์', sven: 'สเวน', slark: 'สลาร์ค', luna: 'ลูน่า', gyrocopter: 'ไจโรคอปเตอร์', weaver: 'วีฟเวอร์', 'crystal maiden': 'คริสตัลเมเดน', 'shadow shaman': 'แชโดว์ชาแมน', 'witch doctor': 'วิชด็อกเตอร์', 'treant protector': 'ทรีแอนท์โพรเทคเตอร์', 'ancient apparition': 'เอนเชียนต์แอพพาริชั่น', 'ogre magi': 'โอเกอร์เมไจ', enchantress: 'เอนชานเทรส', oracle: 'ออราเคิล', dazzle: 'แดซเซิล', mirana: 'มิราน่า', tusk: 'ทัสก์', 'dark seer': 'ดาร์กเซียร์', batrider: 'แบทไรเดอร์', beastmaster: 'บีสต์มาสเตอร์', 'centaur warrunner': 'เซนทอร์', timbersaw: 'ทิมเบอร์ซอว์', underlord: 'อันเดอร์ลอร์ด', clockwerk: 'คล็อกเวิร์ก', windranger: 'วินด์เรนเจอร์', 'queen of pain': 'ควีนออฟเพน', 'outworld destroyer': 'เอาท์เวิลด์เดสทรอยเยอร์', leshrac: 'เลชแร็ค', visage: 'วิซาจ', 'night stalker': 'ไนท์สตอล์คเกอร์', pugna: 'พักน่า', disruptor: 'ดิสรัปเตอร์', undying: 'อันดายอิ้ง', 'elder titan': 'เอลเดอร์ไททัน', 'sand king': 'แซนด์คิง', meepo: 'มีโป้', brewmaster: 'บรูว์มาสเตอร์', hoodwink: 'ฮู้ดวิงก์', snapfire: 'สแนปไฟร์', 'nyx assassin': 'นิกซ์แอสแซสซิน', 'bounty hunter': 'บาวน์ตี้ฮันเตอร์', 'spirit breaker': 'สปิริตเบรกเกอร์', 'keeper of the light': 'คีปเปอร์ออฟเดอะไลท์', silencer: 'ไซเลนเซอร์', venomancer: 'วีโนแมนเซอร์', 'dragon knight': 'ดราก้อนไนท์', razor: 'เรเซอร์', sniper: 'สไนเปอร์', marci: 'มาร์ซี', primal: 'ไพรมอล', 'primal beast': 'ไพรมอลบีสต์', muerta: 'มูเอร์ตา', ringmaster: 'ริงมาสเตอร์', kez: 'เคซ', dawnbreaker: 'ดอว์นเบรกเกอร์', 'death prophet': 'เดธพรอเฟท', bristleback: 'บริสเทิลแบ็ค', 'wraith king': 'เรธคิง', 'legion commander': 'ลีเจียนคอมมานเดอร์', 'skywrath mage': 'สกายเรธเมจ', 'winter wyvern': 'วินเทอร์ไวเวิร์น', 'vengeful spirit': 'เวนจ์ฟูลสปิริต', 'arc warden': 'อาร์ควอร์เดน', 'abaddon': 'อาบัดดอน', 'alchemist': 'อัลเคมิสต์', 'kunkka': 'คุนก้า', 'tinker': 'ทิงเกอร์', 'techies': 'เทคกี้ส์', 'grimstroke': 'กริมสโตรก', 'pangolier': 'แพงโกลิเออร์', 'phoenix': 'ฟีนิกซ์', 'slardar': 'สลาร์ดาร์', 'ursa': 'เออร์ซ่า', 'viper': 'ไวเปอร์', 'huskar': 'ฮัสการ์', 'chaos knight': 'เคออสไนท์', 'drow ranger': 'โดรว์เรนเจอร์', 'riki': 'ริกิ', 'clinkz': 'คลิงซ์', 'broodmother': 'บรูดมาเธอร์', 'jakiro': 'จาคิโร่', 'lich': 'ลิช', 'necrophos': 'เนโครฟอส', 'omniknight': 'ออมนิไนท์', 'tiny': 'ไทนี่', 'zeus ': 'ซุส',
   // นักแข่งดัง (ออกเสียงจริง)
-  yatoro: 'ยาโทโร่', collapse: 'คอลแลปส์', larl: 'ลาร์ล', 'miracle-': 'มิราเคิล', miracle: 'มิราเคิล', dendi: 'เดนดิ', puppey: 'ปั๊ปปี้', n0tail: 'โนเทล', notail: 'โนเทล', topson: 'ท็อปสัน', ana: 'อานา', arteezy: 'อาร์ทีซี่', sumail: 'ซูไมล์', xboct: 'ฮวอสต์', ame: 'อาเมะ', satanic: 'ซาตานิก', 'no[o]ne': 'นูน', noone: 'นูน', skiter: 'สไกเตอร์', '23savage': 'ทเวนตี้ทรีซาเวจ', masaros: 'มาซารอส', kuroky: 'คุโรกิ', miposhka: 'มิโปชก้า', torontotokyo: 'โตรอนโตโตเกียว', mira: 'มิร่า', nisha: 'นิชา', '33': 'เธอร์ตี้ทรี', ceb: 'เซ็บ', jerax: 'เจอแร็กซ์', s4: 'เอสโฟร์', loda: 'โลดา', akke: 'อัคเคะ', egm: 'อีจีเอ็ม', admiralbulldog: 'แอดมิรัลบูลด็อก', fear: 'เฟียร์', universe: 'ยูนิเวิร์ส', ppd: 'พีพีดี', maybe: 'เมย์บี', fy: 'เอฟวาย', burning: 'เบิร์นนิ่ง', xiao8: 'เสี่ยวปา', mu: 'มู', hao: 'ห่าว', zhou: 'โจว', yyf: 'วายวายเอฟ', faith: 'เฟธ', chuan: 'ชวน', 'ferrari_430': 'เฟอร์รารี่', sylar: 'ไซลาร์', 'malr1ne': 'มัลไรน์', atf: 'เอทีเอฟ', 'cr1t-': 'คริต', sneyking: 'สเนย์คิง', watson: 'วัตสัน', pure: 'เพียว', micke: 'มิคกี้', boxi: 'บ็อกซี่', insania: 'อินซาเนีย', quinn: 'ควินน์', dukalis: 'ดูกาลิส', '9class': 'ไนน์คลาส', noticed: 'โนติซด์', rue: 'รู', saksa: 'ซักซา', resolut1on: 'เรโซลูชั่น', 'mind_control': 'มายด์คอนโทรล', matumbaman: 'มาทุมบาแมน', gh: 'จีเอช', 'faith_bian': 'เฟธเปียน', 'y`': 'วาย', blink: 'บลิงก์', jabz: 'แจ๊บซ์', boombui: 'บูมบุ้ย', lionax: 'ไลโอแน็กซ์', fearless: 'เฟียร์เลส', tigger: 'ทิกเกอร์', knp: 'เคเอ็นพี', jenggy: 'เจ๋งกี้', aomqu: 'อ้อมคิว', tnt: 'ทีเอ็นที', mypro: 'มายโปร', noctisak47: 'น็อกติสเอเคโฟร์ตี้เซเว่น', 'neverdie_t': 'เนเวอร์ดาย', whatthe: 'วอทเดอะ', solotic: 'โซโลติก', potnoy: 'พจน้อย', 'nine nz': 'ไนน์เอ็นแซด', q: 'คิว',
+  yatoro: 'ยาโทโร่', collapse: 'คอลแลปส์', larl: 'ลาร์ล', 'miracle-': 'มิราเคิล', miracle: 'มิราเคิล', dendi: 'เดนดิ', puppey: 'ปั๊ปปี้', n0tail: 'โนเทล', notail: 'โนเทล', topson: 'ท็อปสัน', ana: 'อานา', arteezy: 'อาร์ทีซี่', sumail: 'ซูไมล์', xboct: 'ฮวอสต์', ame: 'อาเมะ', satanic: 'ซาตานิก', 'no[o]ne': 'นูน', noone: 'นูน', skiter: 'สไกเตอร์', '23savage': 'ทเวนตี้ทรีซาเวจ', masaros: 'มาซารอส', kuroky: 'คุโรกิ', miposhka: 'มิโปชก้า', torontotokyo: 'โตรอนโตโตเกียว', mira: 'มิร่า', nisha: 'นิชา', '33': 'เธอร์ตี้ทรี', ceb: 'เซ็บ', jerax: 'เจอแร็กซ์', s4: 'เอสโฟร์', loda: 'โลดา', akke: 'อัคเคะ', egm: 'อีจีเอ็ม', admiralbulldog: 'แอดมิรัลบูลด็อก', fear: 'เฟียร์', universe: 'ยูนิเวิร์ส', ppd: 'พีพีดี', maybe: 'เมย์บี', fy: 'เอฟวาย', burning: 'เบิร์นนิ่ง', xiao8: 'เสี่ยวปา', mu: 'มู', hao: 'ห่าว', zhou: 'โจว', yyf: 'วายวายเอฟ', faith: 'เฟธ', chuan: 'ชวน', 'ferrari_430': 'เฟอร์รารี่', sylar: 'ไซลาร์', 'malr1ne': 'มัลไรน์', atf: 'เอทีเอฟ', 'cr1t-': 'คริต', sneyking: 'สเนย์คิง', watson: 'วัตสัน', pure: 'เพียว', micke: 'มิคกี้', boxi: 'บ็อกซี่', insania: 'อินซาเนีย', quinn: 'ควินน์', dukalis: 'ดูกาลิส', '9class': 'ไนน์คลาส', noticed: 'โนติซด์', rue: 'รู', saksa: 'ซักซา', resolut1on: 'เรโซลูชั่น', 'mind_control': 'มายด์คอนโทรล', matumbaman: 'มาทุมบาแมน', gh: 'จีเอช', 'faith_bian': 'เฟธเปียน', 'y`': 'วาย', blink: 'บลิงก์', jabz: 'แจ๊บซ์', boombui: 'บูมบุ้ย', lionax: 'ไลโอแน็กซ์', fearless: 'เฟียร์เลส', tigger: 'ทิกเกอร์', knp: 'เคเอ็นพี', jenggy: 'เจ๋งกี้', dogbrian666: 'ด็อกไบรอัน666', toy: 'ทอย', aomqu: 'อ้อมคิว', tnt: 'ทีเอ็นที', mypro: 'มายโปร', noctisak47: 'น็อกติสเอเคโฟร์ตี้เซเว่น', 'neverdie_t': 'เนเวอร์ดาย', whatthe: 'วอทเดอะ', solotic: 'โซโลติก', potnoy: 'พจน้อย', 'nine nz': 'ไนน์เอ็นแซด', q: 'คิว',
 };
 const TH_ON = { b: 'บ', c: 'ค', d: 'ด', f: 'ฟ', g: 'ก', h: 'ฮ', j: 'จ', k: 'ค', l: 'ล', m: 'ม', n: 'น', p: 'พ', q: 'ค', r: 'ร', s: 'ซ', t: 'ท', v: 'ว', w: 'ว', x: 'ซ', y: 'ย', z: 'ซ', ch: 'ช', sh: 'ช', th: 'ธ', ph: 'ฟ', kh: 'ค', gh: 'ก', wh: 'ว', zh: 'จ', ck: 'ค', qu: 'คว', ts: 'ทซ' };
 const TH_CODA = { b: 'บ', c: 'ก', d: 'ด', f: 'ฟ', g: 'ก', k: 'ก', l: 'ล', m: 'ม', n: 'น', p: 'ป', q: 'ก', s: 'ส', t: 'ต', v: 'ฟ', x: 'กซ์', z: 'ซ', ch: 'ช', sh: 'ช', th: 'ธ', ck: 'ก', ng: 'ง', nk: 'งค์', ph: 'ฟ', ts: 'ทส์', ss: 'ส', ll: 'ล', tt: 'ต', nd: 'นด์', nt: 'นต์', rd: 'ร์ด', rt: 'ร์ต', rk: 'ร์ก', rn: 'ร์น', rl: 'ร์ล', st: 'สต์', ks: 'กซ์', ld: 'ลด์', lt: 'ลต์', ft: 'ฟต์', mp: 'มป์', ps: 'ปส์' };
@@ -4660,7 +4703,7 @@ function annTick(M, now) {
 }
 function annShow(M, a, now) {
   const el = document.getElementById('lann'); if (!el) return;
-  const us = M.cfg.userSide || 'R', ally = a.side === us;
+  const us = M.viewSide || M.cfg.userSide || 'R', ally = a.side === us;
   const dur = Math.max(900, (a.prio >= 4 ? 2700 : a.prio >= 3 ? 2100 : 1600) / Math.sqrt(LIVE.speed || 1));
   ANN.cur = a; ANN.until = now + dur;
   el.className = `annlayer k-${a.k} ${a.side === 'R' ? 'sR' : 'sD'} ${ally ? 'ally' : 'enemy'} p${a.prio}`;
@@ -4672,7 +4715,7 @@ function annShow(M, a, now) {
 }
 function annKillFeed(M, a) {
   const f = document.getElementById('lkfeed'); if (!f) return;
-  const us = M.cfg.userSide || 'R';
+  const us = M.viewSide || M.cfg.userSide || 'R';
   const d = document.createElement('div'); d.className = `kfi ${a.side === 'R' ? 'sR' : 'sD'} ${a.side === us ? 'ally' : 'enemy'}`;
   d.innerHTML = `${a.kh ? annHero(a.kh, 'sm') : `<span class="annhero sm ini">${a.kp === 'ครีปป่า' ? '🐺' : '🏰'}</span>`}<b>${esc(a.kp)}</b><span class="kfx">${a.shut ? '💰' : '⚔'}</span>${annHero(a.vh, 'sm dead')}<b class="dim">${esc(a.vp)}</b>`;
   f.prepend(d); while (f.children.length > 4) f.lastChild.remove();
@@ -6507,7 +6550,7 @@ const utClub = () => Object.values(S.players).filter(p => p.card && p.teamId ===
 // ---- สร้าง/โหลดโหมด ----
 function onlineNew() {
   UID = 1;
-  S = { mode: 'online', version: 1, legendsVer: 4, season: 2027, week: 1, userTeam: 'ONU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now(),
+  S = { mode: 'online', version: 1, legendsVer: 5, season: 2027, week: 1, userTeam: 'ONU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now(),
     ut: { catVer: 5, coins: 10000, div: 10, pts: 0, w: 0, l: 0, best: 10, log: [], opened: 0, starter: false } };
   const nm = (typeof webName === 'function' && typeof WEB !== 'undefined' && WEB.user) ? webName() : 'ผู้จัดการ';
   S.teams.ONU = { id: 'ONU', name: `${nm} FC`, manager: nm, region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: 'hsl(170 60% 50%)', results: [], trophies: [], balance: 0, seasonPrize: 0 };
@@ -6516,11 +6559,12 @@ async function enterOnlineMode(view) {
   closeModal(); if (S && !S.mode) { save(); if (typeof webFlushStory === 'function') webFlushStory(); }
   const st = await modeLoad(ONLINE_KEY); if (st && st.mode === 'online') S = st; else onlineNew();
   UID = Object.keys(S.players).length + 20000;
-  for (const p of Object.values(S.players)) if (p.card === 'CUR|naive-') p.card = 'CUR|TA2000'; // naive- = TA2000
+  applyRenames();
   if ((S.ut.catVer || 1) < 5) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
     for (const p of utClub()) { const c = utCard(p); if (!c) continue; const keep = { id: p.id }; delete S.players[p.id]; const np = utMakePlayer(c); delete S.players[np.id]; np.id = keep.id; S.players[keep.id] = np; }
     S.ut.catVer = 5; utRefresh();
   }
+  if (typeof pvpCleanup === 'function') pvpCleanup();
   hydrateImages();
   VIEW = view || 'ohub'; save(); renderShell();
   if (!S.ut.starter) setTimeout(() => toast('🎁 รับแพ็กเริ่มต้นฟรีที่ร้านค้า!'), 300);
@@ -6530,7 +6574,7 @@ async function enterOnlineMode(view) {
 function utChem(t) {
   const st = [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]).filter(Boolean);
   let ch = 30; const det = [];
-  [1, 2, 3, 4, 5].forEach(i => { const p = S.players[t.lineup[i]]; if (p) ch += p.pos === i ? 6 : -6; });
+  [1, 2, 3, 4, 5].forEach(i => { const p = S.players[t.lineup[i]]; if (p) ch += posOk(p, i) ? 6 : -6; });
   for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
     const a = utCard(st[i]) || {}, b = utCard(st[j]) || {};
     if (a.set && a.set === b.set && a.team === b.team) ch += 7; else if (a.team && a.team === b.team) ch += 4;
@@ -6633,13 +6677,14 @@ function vOnlineHub() {
     <div class="panel"><h3>ตัวจริงของคุณ <span class="muted" style="font-size:13px">เคมี ${t.chem}/100 • OVR ${xi.every(Boolean) ? teamOvr(t).toFixed(1) : '-'}</span></h3>
       <div class="oxi">${[1, 2, 3, 4, 5].map(i => { const p = xi[i - 1]; return p ? ucardHtml(utCard(p), p, { size: 'sm', act: 'nav', id: '' }).replace('data-act="nav"', 'data-act="nav" data-view="osquad"') : `<button class="oslot" data-act="nav" data-view="osquad">+ ${POS_SHORT[i]}</button>`; }).join('')}</div></div>
   </div>
+  ${typeof pvpPanel === 'function' ? pvpPanel() : ''}
   <div class="panel" style="margin-top:14px"><h3>ผลแข่งล่าสุด</h3>${U.log.length ? `<table><tbody>${U.log.slice(0, 10).map(r => `<tr><td>${r.won ? '<b class="good">ชนะ</b>' : '<b class="bad">แพ้</b>'}</td><td class="num">${r.s}</td><td>${esc(r.vs)}</td><td class="dim">ดิว ${r.div}</td><td class="r gold num">+${r.coins.toLocaleString()}</td><td class="muted">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่เคยแข่ง — รับแพ็กเริ่มต้นฟรีที่ร้านค้า แล้วกดแข่งเลย</p>'}</div>`;
 }
 function vOnlineSquad() {
   const t = S.teams.ONU; utRefresh();
   return `<div class="viewhead"><div><h1>ทีมของฉัน</h1><p>กดช่องเพื่อเปลี่ยนการ์ด • เคมี: ตำแหน่งตรง +, การ์ดปีเดียวกัน/ทีมเดียวกัน ++, ชาติเดียวกัน + • เคมีสูง = พลังทีมมากขึ้น</p></div><div class="row"><button data-act="oauto">⚡ จัดทีมอัตโนมัติ</button></div></div>
   <div class="panel"><div class="row between"><h3>ตัวจริง</h3><span>เคมีทีม <b class="${t.chem >= 70 ? 'good' : t.chem >= 45 ? 'warn' : 'bad'}">${t.chem}/100</b></span></div>
-  <div class="osquad">${[1, 2, 3, 4, 5].map(i => { const p = S.players[t.lineup[i]]; return `<div class="oslotw"><div class="muted" style="text-align:center;font-size:12px">${POS_LABEL[i]}</div>${p ? ucardHtml(utCard(p), p, { act: 'oslot', id: i, cls: p.pos !== i ? 'offpos' : '' }) : `<button class="oslot big" data-act="oslot" data-id="${i}">+ เลือกการ์ด</button>`}${p && p.pos !== i ? '<div class="bad" style="font-size:12px;text-align:center">⚠️ ผิดตำแหน่ง</div>' : ''}</div>`; }).join('')}</div></div>`;
+  <div class="osquad">${[1, 2, 3, 4, 5].map(i => { const p = S.players[t.lineup[i]]; return `<div class="oslotw"><div class="muted" style="text-align:center;font-size:12px">${POS_LABEL[i]}</div>${p ? ucardHtml(utCard(p), p, { act: 'oslot', id: i, cls: !posOk(p, i) ? 'offpos' : '' }) : `<button class="oslot big" data-act="oslot" data-id="${i}">+ เลือกการ์ด</button>`}${p && p.pos !== i ? '<div class="bad" style="font-size:12px;text-align:center">⚠️ ผิดตำแหน่ง</div>' : ''}</div>`; }).join('')}</div></div>`;
 }
 let OCF = { f: 'all', sort: 'ovr' };
 function vOnlineClub() {
@@ -6779,6 +6824,418 @@ document.addEventListener('change', async e => {
   if (el.dataset.act === 'oyear') { OSHOP_YEAR = +el.value; return; }
   if (el.files[0]) utSetPhoto(el.dataset.name, el.files[0], el.dataset.set);
 });
+
+// =====================================================================
+// PvP ออนไลน์ — สุ่มหาคู่ / ห้องเล่นกับเพื่อน (Supabase Realtime: broadcast + presence)
+// • ทีม Ultimate (ใช้ทีมการ์ดของตัวเอง) หรือ ดราฟต์นักแข่ง (ผลัดกันเลือกจากกองกลาง)
+// • ดราฟต์ฮีโร่แบน/พิกสด (ใช้หน้าดราฟต์เดิม) → เลือกแผน → ทั้งสองเครื่องจำลองแมตช์ด้วย seed เดียวกัน (ผลตรงกัน)
+// • เจ้าของห้อง (host) เป็นผู้ตัดสินลำดับการกระทำทั้งหมด
+// =====================================================================
+const PVP_TURN = 30, PVP_PTURN = 25, PVP_PLAN = 75;
+const PVP_PD_SEQ = ['R', 'D', 'D', 'R', 'R', 'D', 'D', 'R', 'R', 'D'];
+const PVP_REWARD = { mm: [2000, 600], room: [600, 200] };
+let PVP = null, PVP_RNG = null;
+
+// ---- สุ่มแบบกำหนด seed (ให้ทั้งสองเครื่องได้ผลเหมือนกัน) ----
+function pvpRng(seed, fn) { const keep = Math.random; if (seed) PVP_RNG = seeded(seed); Math.random = PVP_RNG; try { return fn(); } finally { Math.random = keep; } }
+function pvpStep(M) { const keep = Math.random; Math.random = M.pvpRng; try { stepMatch(M, 0.25); } finally { Math.random = keep; } }
+function pvpRunToEnd(M) { const keep = Math.random; Math.random = M.pvpRng; try { runToEnd(M); } finally { Math.random = keep; } }
+let PVP_SIG_C = null;
+const pvpSig = () => PVP_SIG_C || (PVP_SIG_C = hashStr(JSON.stringify(HEROES.map(h => [h.name, h.metaMod, h.pos])) + POS_VER + LEGENDS_VER).toString(36));
+
+// ---- ช่องทางสื่อสาร (Supabase หรือ mock สำหรับทดสอบ) ----
+function pvpReady() { return !!(window.PVP_MOCK || (typeof WEB !== 'undefined' && WEB.sb && WEB.user)); }
+function pvpMe() {
+  if (window.PVP_MOCK) return window.PVP_MOCK.me();
+  return { uid: WEB.user.id, name: (typeof webName === 'function' ? webName() : 'ผู้เล่น').slice(0, 24) };
+}
+function pvpOpen(topic, key, onEv, onPres, onErr) {
+  if (window.PVP_MOCK) return window.PVP_MOCK.open(topic, key, onEv, onPres);
+  const ch = WEB.sb.channel(topic, { config: { presence: { key }, broadcast: { self: false, ack: false } } });
+  ch.on('broadcast', { event: 'm' }, m => { const p = m.payload || {}; onEv(p.e, p.d || {}, p.f); });
+  ch.on('presence', { event: 'sync' }, () => { const st = ch.presenceState(); onPres(Object.values(st).map(a => a[0]).filter(Boolean)); });
+  let meta = null, joined = false;
+  ch.subscribe(st => { if (st === 'SUBSCRIBED') { joined = true; if (meta) ch.track(meta); } else if ((st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') && onErr) onErr(st); });
+  return {
+    send: (e, d) => ch.send({ type: 'broadcast', event: 'm', payload: { e, d, f: key } }),
+    track: m => { meta = m; if (joined) ch.track(m); },
+    close: () => { try { WEB.sb.removeChannel(ch); } catch (e) { } }
+  };
+}
+
+// ---- สแนปช็อตทีม ----
+function pvpSnapPlayer(p, slot) {
+  return { name: p.name, cc: p.country || '', pos: p.pos, slot, age: p.age || 24, attrs: Object.fromEntries(ATTRS.map(a => [a, Math.round(p.attrs[a] * 10) / 10])),
+    heroes: Object.fromEntries(Object.entries(p.heroes).sort((a, b) => b[1] - a[1]).slice(0, 24)), card: p.card || null, pa: p.pa || 80 };
+}
+function pvpMySnap() {
+  const t = S.teams.ONU; utRefresh();
+  const ps = [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]);
+  if (ps.some(p => !p)) return null;
+  return { name: t.name, color: t.color, chem: t.chem, players: ps.map((p, i) => pvpSnapPlayer(p, i + 1)) };
+}
+function pvpSnapFromCards(keys, name, color) {
+  const C = utCatalog(); const t = { id: 'PVTMP', lineup: {} };
+  const ps = keys.map((k, i) => { const c = C.byKey[k]; const p = utMakePlayer(c); delete S.players[p.id]; p.teamId = null; return p; });
+  ps.forEach((p, i) => { S.players[p.id] = p; t.lineup[i + 1] = p.id; });
+  const chem = clamp(utChem(t), 10, 100); ps.forEach(p => delete S.players[p.id]);
+  return { name, color, chem, players: ps.map((p, i) => pvpSnapPlayer(p, i + 1)) };
+}
+function pvpBuildTeam(tag, snap) {
+  for (const p of Object.values(S.players)) if (p.teamId === tag) delete S.players[p.id];
+  const t = { id: tag, name: snap.name, manager: '', region: 'PVP', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: snap.chem || 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: snap.color || (tag === 'PVR' ? 'hsl(140 60% 45%)' : 'hsl(0 60% 50%)'), results: [], pvp: true };
+  snap.players.forEach(sp => {
+    const id = tag + sp.slot;
+    S.players[id] = { id, name: sp.name, country: sp.cc, pos: sp.pos, age: sp.age, attrs: { ...sp.attrs }, heroes: { ...sp.heroes }, pa: sp.pa, prof: 14, teamId: tag, joined: null, wage: 0, contractEnd: 9999,
+      morale: 70, fitness: 100, form: [], photo: libPhoto(sp.name), isRegen: false, retired: false, stats: { games: 0, wins: 0, k: 0, d: 0, a: 0 }, seasonLog: [], card: sp.card, pvpTmp: true };
+    t.lineup[sp.slot] = id;
+  });
+  S.teams[tag] = t;
+}
+function pvpCleanup() {
+  if (!S) return;
+  for (const p of Object.values(S.players)) if (p.pvpTmp || p.teamId === 'PVR' || p.teamId === 'PVD') delete S.players[p.id];
+  delete S.teams.PVR; delete S.teams.PVD;
+}
+
+// ---- สถานะ ----
+function pvpNew(extra) { return Object.assign({ me: pvpMe(), ch: null, mm: null, phase: 'idle', role: null, opp: null, code: null, mode: 'ut', kind: 'room', snaps: {}, timers: [] }, extra); }
+function pvpClearTimers() { if (!PVP) return; PVP.timers.forEach(clearTimeout); PVP.timers = []; clearInterval(PVP.iv); }
+function pvpLater(fn, ms) { const id = setTimeout(fn, ms); PVP.timers.push(id); return id; }
+function pvpSend(e, d) { if (PVP && PVP.ch) PVP.ch.send(e, d); }
+function pvpLeave(ask) {
+  if (ask && PVP && ['pdraft', 'hdraft', 'plan'].includes(PVP.phase) && !confirm('ออกจากห้อง? แมตช์นี้จะถูกยกเลิก')) return;
+  if (PVP) { pvpSend('bye', {}); pvpClearTimers(); if (PVP.ch) PVP.ch.close(); if (PVP.mm) PVP.mm.close(); }
+  PVP = null; stopDraftTimer && stopDraftTimer(); if (DR && DR.pvp) DR = null;
+  pvpCleanup(); hideMatchScreen(); SER = null; save(); renderShell();
+}
+function pvpOppGone(msg) {
+  if (!PVP) return;
+  if (PVP.phase === 'match' || PVP.phase === 'done') { PVP.oppLeft = true; return; } // แมตช์จำลองในเครื่องต่อจนจบได้
+  const p = PVP; pvpClearTimers(); if (p.ch) p.ch.close(); PVP = null; if (DR && DR.pvp) { stopDraftTimer(); DR = null; }
+  pvpCleanup(); hideMatchScreen(); SER = null; renderShell(); toast(msg || '🚪 คู่แข่งออกจากห้อง — ยกเลิกแมตช์');
+}
+
+// ---- สุ่มหาคู่ ----
+function pvpQueue() {
+  if (!pvpReady()) return toast('🔒 PvP ใช้ได้ในเวอร์ชันเว็บ และต้องเข้าสู่ระบบก่อน');
+  const snap = pvpMySnap(); if (!snap) return toast('จัดตัวจริงให้ครบ 5 ตำแหน่งก่อน (หน้า "ทีมของฉัน")');
+  if (PVP) pvpLeave();
+  PVP = pvpNew({ phase: 'queue', kind: 'mm', mode: 'ut', mySnap: snap, qAt: Date.now(), qn: 1 });
+  const P = PVP;
+  P.mm = pvpOpen('d2m-mm-' + pvpSig(), P.me.uid, (e, d) => {
+    if (PVP !== P || P.phase !== 'queue') return;
+    if (e === 'pair' && d.guest === P.me.uid) { P.mm.close(); P.mm = null; pvpJoin(d.code, true); }
+  }, list => {
+    if (PVP !== P || P.phase !== 'queue') return;
+    const q = list.filter(m => m.q).sort((a, b) => a.t - b.t || (a.uid < b.uid ? -1 : 1)); P.qn = q.length; pvpQueueView();
+    for (let i = 0; i + 1 < q.length; i += 2) {
+      if (q[i].uid !== P.me.uid || q[i + 1].uid === P.me.uid) continue;
+      if (P.proposed && Date.now() - P.proposed < 9000) return;
+      P.proposed = Date.now(); const code = pvpCode();
+      P.mm.send('pair', { host: P.me.uid, guest: q[i + 1].uid, code });
+      pvpCreateRoom('ut', 'mm', code);
+      return;
+    }
+  });
+  P.mm.track({ uid: P.me.uid, name: P.me.name, t: Date.now(), q: 1 });
+  pvpQueueView();
+}
+function pvpQueueView() {
+  if (!PVP || PVP.phase !== 'queue') return;
+  const s = Math.floor((Date.now() - PVP.qAt) / 1000);
+  showMatchScreen(`<div class="mwrap pvbox"><div class="panel" style="text-align:center;padding:30px">
+    <div class="pvspin"></div><h2 style="margin:14px 0 6px">กำลังหาคู่แข่ง…</h2>
+    <p class="muted">ผู้เล่นในคิว <b class="num">${PVP.qn}</b> คน • รอแล้ว <b class="num" id="pvqs">${s}</b> วินาที</p>
+    <p class="dim" style="font-size:13px">ใช้ทีม Ultimate ของคุณ • ดราฟต์ฮีโร่แบน/พิกสด • ชนะ +${PVP_REWARD.mm[0].toLocaleString()} เหรียญ</p>
+    <button class="ghost" data-act="pvcancel">ยกเลิก</button></div></div>`);
+  clearInterval(PVP.iv); PVP.iv = setInterval(() => { const el = document.getElementById('pvqs'); if (!el || !PVP) return clearInterval(PVP && PVP.iv); el.textContent = Math.floor((Date.now() - PVP.qAt) / 1000); }, 1000);
+}
+const pvpCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+// ---- ห้อง ----
+function pvpCreateRoom(mode, kind = 'room', code = null) {
+  if (!pvpReady()) return toast('🔒 PvP ใช้ได้ในเวอร์ชันเว็บ และต้องเข้าสู่ระบบก่อน');
+  let snap = null;
+  if (mode === 'ut') { snap = pvpMySnap(); if (!snap) return toast('จัดตัวจริงให้ครบ 5 ตำแหน่งก่อน (หน้า "ทีมของฉัน")'); }
+  const keep = PVP && PVP.kind === 'mm' ? PVP : null;
+  if (PVP && !keep) pvpLeave();
+  PVP = pvpNew({ phase: 'lobby', role: 'host', mode, kind, code: code || pvpCode(), mySnap: snap });
+  if (keep) { PVP.me = keep.me; if (keep.mm) keep.mm.close(); clearInterval(keep.iv); }
+  pvpConnect();
+  if (kind === 'mm') pvpLater(() => { if (PVP && PVP.role === 'host' && !PVP.opp) { toast('คู่ที่จับได้ไม่ตอบรับ — หาใหม่'); pvpLeave(); pvpQueue(); } }, 12000);
+  pvpLobbyView();
+}
+function pvpJoin(code, fromMM) {
+  if (!pvpReady()) return toast('🔒 PvP ใช้ได้ในเวอร์ชันเว็บ และต้องเข้าสู่ระบบก่อน');
+  code = String(code || '').trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(code)) return toast('รหัสห้องต้องเป็น 5 ตัวอักษร');
+  const snap = pvpMySnap();
+  const keep = PVP && PVP.kind === 'mm' ? PVP : null;
+  if (PVP && !keep) pvpLeave();
+  PVP = pvpNew({ phase: 'joining', role: 'guest', code, kind: fromMM ? 'mm' : 'room', mySnap: snap });
+  if (keep) { PVP.me = keep.me; clearInterval(keep.iv); }
+  pvpConnect();
+  const P = PVP;
+  pvpLater(() => { if (PVP === P && P.phase === 'joining') { pvpLeave(); toast(fromMM ? 'จับคู่ไม่สำเร็จ — ลองใหม่' : '❌ ไม่พบห้องนี้ หรือเจ้าของห้องออกไปแล้ว'); if (fromMM) pvpQueue(); } }, 9000);
+  pvpLobbyView();
+}
+function pvpConnect() {
+  const P = PVP;
+  P.ch = pvpOpen('d2m-r-' + P.code, P.me.uid, (e, d, from) => { if (PVP === P) pvpOnMsg(e, d, from); }, list => { if (PVP === P) pvpOnPresence(list); });
+  P.ch.track({ uid: P.me.uid, name: P.me.name, role: P.role, t: Date.now() });
+  if (P.role === 'guest') { const hello = () => { if (PVP === P && P.phase === 'joining') { pvpSend('hello', { uid: P.me.uid, name: P.me.name, snap: P.mySnap, sig: pvpSig() }); pvpLater(hello, 1500); } }; pvpLater(hello, 400); }
+}
+function pvpOnPresence(list) {
+  const P = PVP; P.present = list;
+  if (P.opp && !list.some(m => m.uid === P.opp.uid) && P.seenOpp) { if (P.phase === 'lobby' && P.role === 'host' && P.kind === 'room') { P.opp = null; P.oppSnap = null; P.seenOpp = false; toast('เพื่อนออกจากห้อง'); } else return pvpOppGone(); }
+  if (P.opp && list.some(m => m.uid === P.opp.uid)) P.seenOpp = true;
+  if (P.phase === 'lobby') pvpLobbyView();
+}
+function pvpOnMsg(e, d, from) {
+  const P = PVP;
+  if (e === 'bye') { if (P.opp && from === P.opp.uid) pvpOppGone(); return; }
+  if (P.role === 'host') {
+    if (e === 'hello') {
+      if (P.opp && P.opp.uid !== d.uid) return pvpSend('full', { to: d.uid });
+      if (d.sig !== pvpSig()) return pvpSend('reject', { to: d.uid, why: 'เวอร์ชันเกมไม่ตรงกัน — ให้ทั้งสองฝั่งรีเฟรชหน้าเว็บ' });
+      if (P.mode === 'ut' && !d.snap) return pvpSend('reject', { to: d.uid, why: 'จัดตัวจริง Ultimate ให้ครบ 5 ตำแหน่งก่อน' });
+      const fresh = !P.opp; P.opp = { uid: d.uid, name: String(d.name || 'ผู้เล่น').slice(0, 24) }; P.oppSnap = d.snap;
+      pvpSend('welcome', { to: d.uid, mode: P.mode, host: P.me.name, kind: P.kind });
+      if (fresh && P.kind === 'mm') pvpLater(pvpStart, 700); else if (P.phase === 'lobby') pvpLobbyView();
+      return;
+    }
+    if (e === 'pact') return pvpPdApply(P.oppSide, d.step, d.key);
+    if (e === 'dact') return pvpHostDraft(P.oppSide, d.step, d.kind, d.hero, d.pos);
+    if (e === 'ready') { P.styles = P.styles || {}; P.styles[P.oppSide] = d.style; return pvpMaybeGo(); }
+    if (e === 'result') return;
+    return;
+  }
+  // guest
+  if (d.to && d.to !== P.me.uid) return;
+  if (e === 'full') { pvpLeave(); return toast('ห้องนี้เต็มแล้ว'); }
+  if (e === 'reject') { pvpLeave(); return toast('❌ ' + d.why); }
+  if (e === 'welcome') { if (P.phase === 'joining') { P.phase = 'lobby'; P.mode = d.mode; P.opp = { uid: from, name: d.host }; P.kind = d.kind || P.kind; pvpLobbyView(); } return; }
+  if (e === 'pstart') return pvpPdBegin(d);
+  if (e === 'papply') return pvpPdApplied(d);
+  if (e === 'hstart') return pvpHeroBegin(d);
+  if (e === 'dapply') return pvpDraftApplied(d);
+  if (e === 'go') return pvpGo(d);
+}
+function pvpLobbyView() {
+  const P = PVP; if (!P || !['lobby', 'joining'].includes(P.phase)) return;
+  const modeTxt = P.mode === 'pd' ? '🃏 ดราฟต์นักแข่ง (ผลัดกันเลือกจากกองกลาง)' : '🏆 ทีม Ultimate ของแต่ละคน';
+  const slot = (nm, tag, me) => `<div class="pvslot ${nm ? 'on' : ''}"><div class="avatar" style="width:46px;height:46px">${nm ? esc(initials(nm)) : '…'}</div><div><b>${nm ? esc(nm) : 'รอผู้เล่น…'}</b><div class="muted" style="font-size:12px">${tag}${me ? ' • คุณ' : ''}</div></div></div>`;
+  const hostName = P.role === 'host' ? P.me.name : P.opp && P.opp.name, guestName = P.role === 'guest' ? P.me.name : P.opp && P.opp.name;
+  const canStart = P.role === 'host' && P.opp;
+  showMatchScreen(`<div class="mwrap pvbox"><div class="panel" style="padding:22px">
+    <div class="row between"><h2 style="margin:0">${P.kind === 'mm' ? '⚔️ เจอคู่แข่งแล้ว!' : '🎮 ห้องเล่นกับเพื่อน'}</h2><button class="small ghost" data-act="pvcancel">ออกจากห้อง</button></div>
+    ${P.kind === 'room' ? `<div class="pvcode"><span class="muted">รหัสห้อง</span><b class="num">${P.code}</b><button class="small" data-act="pvcopy">📋 คัดลอก</button></div><p class="muted" style="text-align:center;font-size:13px;margin:0">ส่งรหัสนี้ให้เพื่อน → เพื่อนกด "เข้าห้องด้วยรหัส" ในหน้า Ultimate Team</p>` : ''}
+    <p style="text-align:center;margin:14px 0 6px">โหมด: <b class="gold">${modeTxt}</b></p>
+    <div class="pvslots">${slot(hostName, 'เจ้าของห้อง', P.role === 'host')}<b class="display" style="font-size:22px">VS</b>${slot(guestName, 'ผู้ท้าชิง', P.role === 'guest')}</div>
+    <div style="text-align:center;margin-top:14px">${P.phase === 'joining' ? '<span class="muted">กำลังเชื่อมต่อห้อง…</span>' : canStart ? (P.kind === 'mm' ? '<span class="muted">กำลังเริ่ม…</span>' : '<button class="primary" data-act="pvstart" style="padding:12px 26px">▶ เริ่มเกม</button>') : P.role === 'host' ? '<span class="muted">รอเพื่อนเข้าห้อง…</span>' : '<span class="muted">รอเจ้าของห้องกดเริ่ม…</span>'}</div>
+    <p class="dim" style="font-size:12.5px;text-align:center;margin:14px 0 0">ดราฟต์ฮีโร่ผลัดกันแบน/พิก (ตาละ ${PVP_TURN} วิ) → เลือกแผน → ดูแมตช์สดพร้อมกัน • ระหว่างแมตช์สั่งแผนไม่ได้ ต้องวางแผนก่อนเริ่ม</p>
+  </div></div>`);
+}
+
+// ---- host: เริ่มเกม ----
+function pvpStart() {
+  const P = PVP; if (!P || P.role !== 'host' || !P.opp || P.phase !== 'lobby') return;
+  P.mySide = Math.random() < 0.5 ? 'R' : 'D'; P.oppSide = other(P.mySide);
+  if (P.mode === 'pd') {
+    const C = utCatalog(); const pool = []; const used = new Set();
+    for (let pos = 1; pos <= 5; pos++) {
+      const cand = C.filter(c => c.pos === pos && c.ovr >= 80 && c.ovr <= 93 && !used.has(c.name)).sort(() => Math.random() - 0.5);
+      const take = []; for (const c of cand) { if (used.has(c.name)) continue; used.add(c.name); take.push(c.key); if (take.length >= 5) break; }
+      pool.push(...take);
+    }
+    const d = { pool: pool.sort(() => Math.random() - 0.5), hostSide: P.mySide, names: { [P.mySide]: P.me.name, [P.oppSide]: P.opp.name } };
+    pvpSend('pstart', d); pvpPdBegin(d);
+  } else {
+    const d = { snaps: { [P.mySide]: P.mySnap, [P.oppSide]: P.oppSnap }, hostSide: P.mySide, names: { [P.mySide]: P.me.name, [P.oppSide]: P.opp.name } };
+    pvpSend('hstart', d); pvpHeroBegin(d);
+  }
+}
+
+// ---- ดราฟต์นักแข่ง (โหมด pd) ----
+function pvpPdBegin(d) {
+  const P = PVP; P.phase = 'pdraft';
+  if (P.role === 'guest') { P.oppSide = d.hostSide; P.mySide = other(d.hostSide); }
+  P.names = d.names; P.pd = { pool: d.pool, step: 0, picks: { R: {}, D: {} }, taken: new Set(), end: Date.now() + PVP_PTURN * 1000 };
+  pvpPdView(); pvpPdTimer();
+}
+function pvpPdTurn() { const P = PVP; return P.pd.step < PVP_PD_SEQ.length ? PVP_PD_SEQ[P.pd.step] : null; }
+function pvpPdAuto(side) { // เลือกการ์ด OVR สูงสุดที่ยังว่างตำแหน่ง
+  const P = PVP, C = utCatalog(); const open = [1, 2, 3, 4, 5].filter(i => !P.pd.picks[side][i]);
+  return P.pd.pool.filter(k => !P.pd.taken.has(k) && open.includes(C.byKey[k].pos)).sort((a, b) => C.byKey[b].ovr - C.byKey[a].ovr)[0];
+}
+function pvpPdTimer() {
+  const P = PVP; clearInterval(P.iv);
+  P.iv = setInterval(() => {
+    if (PVP !== P || P.phase !== 'pdraft') return clearInterval(P.iv);
+    const left = Math.max(0, Math.ceil((P.pd.end - Date.now()) / 1000));
+    document.querySelectorAll('.pvtimer').forEach(el => el.textContent = left);
+    const side = pvpPdTurn(); if (!side) return;
+    if (left <= 0 && side === P.mySide && !P.pd.sent) { P.pd.sent = true; pvpPdMine(pvpPdAuto(side)); }
+    if (P.role === 'host' && side === P.oppSide && Date.now() > P.pd.end + 4000) pvpPdApply(side, P.pd.step, pvpPdAuto(side));
+  }, 300);
+}
+function pvpPdMine(key) {
+  const P = PVP; if (!P || P.phase !== 'pdraft' || pvpPdTurn() !== P.mySide) return;
+  if (P.role === 'host') pvpPdApply(P.mySide, P.pd.step, key); else { P.pd.sent = true; pvpSend('pact', { step: P.pd.step, key }); }
+}
+function pvpPdApply(side, step, key) { // host เท่านั้น
+  const P = PVP, C = utCatalog(); if (P.phase !== 'pdraft' || step !== P.pd.step || pvpPdTurn() !== side) return;
+  const c = C.byKey[key]; if (!c || P.pd.taken.has(key) || !P.pd.pool.includes(key) || P.pd.picks[side][c.pos]) key = pvpPdAuto(side);
+  const d = { step, side, key }; pvpSend('papply', d); pvpPdApplied(d);
+}
+function pvpPdApplied(d) {
+  const P = PVP, C = utCatalog(); if (!P || P.phase !== 'pdraft' || d.step !== P.pd.step) return;
+  const c = C.byKey[d.key]; P.pd.picks[d.side][c.pos] = d.key; P.pd.taken.add(d.key); P.pd.step++; P.pd.sent = false; P.pd.end = Date.now() + PVP_PTURN * 1000;
+  if (P.pd.step >= PVP_PD_SEQ.length) {
+    pvpPdView();
+    if (P.role === 'host') {
+      const mk = side => pvpSnapFromCards([1, 2, 3, 4, 5].map(i => P.pd.picks[side][i]), (side === P.mySide ? P.me.name : P.opp.name) + ' Draft', side === 'R' ? 'hsl(140 60% 45%)' : 'hsl(0 60% 50%)');
+      const hd = { snaps: { R: mk('R'), D: mk('D') }, hostSide: P.mySide, names: P.names };
+      pvpLater(() => { if (PVP === P) { pvpSend('hstart', hd); pvpHeroBegin(hd); } }, 1200);
+    }
+    return;
+  }
+  pvpPdView();
+}
+function pvpPdView() {
+  const P = PVP, C = utCatalog(); const turn = pvpPdTurn(); const mine = turn === P.mySide;
+  const open = [1, 2, 3, 4, 5].filter(i => !P.pd.picks[P.mySide][i]);
+  const col = side => `<div class="panel pvpdcol ${side}"><h3 class="${side === 'R' ? 'rad' : 'dire'}">${esc(P.names[side])}${side === P.mySide ? ' (คุณ)' : ''}</h3>${[1, 2, 3, 4, 5].map(i => { const k = P.pd.picks[side][i]; const c = k && C.byKey[k];
+    return `<div class="pvpdslot"><span class="muted">${POS_SHORT[i]}</span>${c ? `<b>${esc(c.name)}</b><span class="num gold">${c.ovr}</span>` : '<span class="dim">—</span>'}</div>`; }).join('')}</div>`;
+  const pool = [1, 2, 3, 4, 5].map(pos => `<div class="pvprow"><div class="muted pvplbl">${POS_LABEL[pos]}</div><div class="pvpcards">${P.pd.pool.filter(k => C.byKey[k].pos === pos).map(k => {
+    const c = C.byKey[k]; const taken = P.pd.taken.has(k); const can = mine && !taken && open.includes(pos);
+    return ucardHtml(c, null, { size: 'sm', act: can ? 'pvpick' : '', id: '', cls: taken ? 'pvtaken' : can ? 'pvcan' : 'pvdim' }); }).join('')}</div></div>`).join('');
+  const done = !turn;
+  showMatchScreen(`<div class="dhead"><div class="row" style="gap:10px"><b class="display" style="font-size:20px">🃏 ดราฟต์นักแข่ง</b><span class="tag">${done ? 'ครบแล้ว — กำลังเข้าสู่ดราฟต์ฮีโร่…' : `ตาที่ ${P.pd.step + 1}/10`}</span></div>
+    <div class="row" style="gap:10px">${done ? '' : `<b class="${mine ? 'good' : 'muted'}">${mine ? '👉 ตาคุณเลือก' : `รอ ${esc(P.names[turn])} เลือก…`}</b><b class="num pvtimer" style="font-size:22px">${Math.max(0, Math.ceil((P.pd.end - Date.now()) / 1000))}</b>`}<button class="small ghost" data-act="pvcancel">ออก</button></div></div>
+  <div class="mwrap" style="max-width:1400px"><div class="pvpdgrid">${col('R')}<div class="panel">${pool}</div>${col('D')}</div>
+  <p class="dim" style="font-size:12.5px;text-align:center">ผลัดกันเลือกแบบงู R-D-D-R-R-D-D-R-R-D • ต้องได้ครบทุกตำแหน่ง • หมดเวลา = ระบบเลือก OVR สูงสุดให้</p></div>`);
+}
+
+// ---- ดราฟต์ฮีโร่ (ใช้หน้าดราฟต์เดิม) ----
+function pvpHeroBegin(d) {
+  const P = PVP; if (!P) return; P.phase = 'hdraft'; P.names = d.names;
+  if (P.role === 'guest') { P.oppSide = d.hostSide; P.mySide = other(d.hostSide); }
+  P.snaps = d.snaps; pvpBuildTeam('PVR', d.snaps.R); pvpBuildTeam('PVD', d.snaps.D);
+  SER = { m: { id: 'pvp', a: 'PVR', b: 'PVD', bo: 1, round: 'PVP', friendly: true, pvp: true, evName: P.kind === 'mm' ? 'PvP จัดอันดับ' : 'PvP ห้องเพื่อน', liveGames: [] } };
+  DR = { step: 0, bans: { R: [], D: [] }, picks: { R: {}, D: {} }, used: new Set(), us: P.mySide, teams: { R: 'PVR', D: 'PVD' }, sel: null, f: { pos: '', q: '', tab: 'pool' }, timerEnd: 0, aiPlanHint: 'PUSH',
+    pvp: { oppName: P.opp.name, seed: 0, ready: false } };
+  if (typeof musicContext === 'function') musicContext('draft');
+  renderDraft(); draftTick();
+}
+function pvpDraftTick(kind, side) { // เรียกจาก draftTick()
+  const P = PVP; if (!P) return;
+  DR.timerEnd = Date.now() + PVP_TURN * 1000; DR.pvpSent = false;
+  DR.iv = setInterval(() => {
+    if (!DR || !DR.pvp || PVP !== P) return clearInterval(DR && DR.iv);
+    const left = Math.max(0, Math.ceil((DR.timerEnd - Date.now()) / 1000));
+    document.querySelectorAll('.dtimer').forEach(el => el.textContent = left);
+    const pb = document.getElementById('dprog'); if (pb) pb.style.width = (left / PVP_TURN * 100) + '%';
+    if (left <= 0 && side === DR.us && !DR.pvpSent) { const c = aiChoose(side, kind); pvpDraftMine(kind, c.hero, c.pos); }
+    if (P.role === 'host' && side !== DR.us && Date.now() > DR.timerEnd + 4000) { const c = aiChoose(side, kind); pvpHostDraft(side, DR.step, kind, c.hero, c.pos); }
+  }, 250);
+}
+function pvpDraftMine(kind, hero, pos) {
+  const P = PVP; if (!P || !DR || DR.step >= CM_SEQ.length) return; const [k, side] = CM_SEQ[DR.step]; if (side !== DR.us || k !== kind || DR.pvpSent) return;
+  DR.pvpSent = true;
+  if (P.role === 'host') pvpHostDraft(side, DR.step, kind, hero, pos); else pvpSend('dact', { step: DR.step, kind, hero, pos });
+}
+function pvpHostDraft(side, step, kind, hero, pos) {
+  if (!DR || !DR.pvp || step !== DR.step || DR.step >= CM_SEQ.length) return;
+  const [k, s] = CM_SEQ[DR.step]; if (s !== side || k !== kind) return;
+  if (!HERO[hero] || DR.used.has(hero)) { const c = aiChoose(side, kind); hero = c.hero; pos = c.pos; }
+  stopDraftTimer(); applyDraft(side, kind, hero, kind === 'P' ? pos : null);
+  const fpos = kind === 'P' ? +Object.keys(DR.picks[side]).find(i => DR.picks[side][i] === hero) : null;
+  const d = { step, side, kind, hero, pos: fpos }; pvpSend('dapply', d);
+  pvpAfterDraftStep();
+}
+function pvpDraftApplied(d) { // guest
+  if (!DR || !DR.pvp || d.step !== DR.step) return;
+  stopDraftTimer(); applyDraft(d.side, d.kind, d.hero, d.pos); pvpAfterDraftStep();
+}
+function pvpAfterDraftStep() {
+  if (DR.step >= CM_SEQ.length) { PVP.phase = 'plan'; PVP.planEnd = Date.now() + PVP_PLAN * 1000; toStrategy(); pvpPlanTimer(); return; }
+  renderDraft(); draftTick();
+}
+
+// ---- เลือกแผน & เริ่ม ----
+function pvpPlanTimer() {
+  const P = PVP; clearInterval(P.iv);
+  P.iv = setInterval(() => {
+    if (PVP !== P || P.phase !== 'plan') return clearInterval(P.iv);
+    const left = Math.max(0, Math.ceil((P.planEnd - Date.now()) / 1000));
+    document.querySelectorAll('.pvst').forEach(el => el.textContent = `เหลือ ${left} วิ`);
+    if (left <= 0 && !DR.pvp.ready) pvpReadyMine();
+    if (P.role === 'host' && Date.now() > P.planEnd + 6000) { P.styles = P.styles || {}; if (!P.styles[P.oppSide]) { P.styles[P.oppSide] = { variant: 'PUSH', opening: 'STANDARD', tempo: 'BAL', fight: 'F2B' }; pvpMaybeGo(); } }
+  }, 500);
+}
+function pvpReadyMine() {
+  const P = PVP; if (!P || P.phase !== 'plan' || !DR || DR.pvp.ready) return;
+  const st = { variant: fixVariant(DR.style.variant), opening: OPENINGS[DR.style.opening] ? DR.style.opening : 'STANDARD', tempo: TEMPOS[DR.style.tempo] ? DR.style.tempo : 'BAL', fight: fixFight(DR.style.fight) };
+  DR.pvp.ready = true; toStrategy();
+  if (P.role === 'host') { P.styles = P.styles || {}; P.styles[P.mySide] = st; pvpMaybeGo(); } else pvpSend('ready', { style: st });
+}
+function pvpMaybeGo() {
+  const P = PVP; if (!P || P.role !== 'host' || P.phase !== 'plan' || !P.styles || !P.styles.R || !P.styles.D) return;
+  const d = { seed: (Math.random() * 4294967295) >>> 0 || 7, styles: P.styles };
+  pvpSend('go', d); pvpGo(d);
+}
+function pvpGo(d) {
+  const P = PVP; if (!P || P.phase === 'match' || !DR || !DR.pvp) return;
+  const fix = s => ({ variant: fixVariant(s.variant), opening: OPENINGS[s.opening] ? s.opening : 'STANDARD', tempo: TEMPOS[s.tempo] ? s.tempo : 'BAL', fight: fixFight(s.fight) });
+  P.phase = 'match'; clearInterval(P.iv);
+  DR.pvp.seed = d.seed; DR.style = fix(d.styles[DR.us]); DR.ai = fix(d.styles[other(DR.us)]);
+  loadingScreen();
+}
+function pvpGameEnded(M, res) {
+  const P = PVP; if (!P) return;
+  P.phase = 'done'; P.result = { won: res.winner === M.viewSide, score: `${res.kills[M.viewSide]}:${res.kills[other(M.viewSide)]}` };
+  pvpSend('result', { winner: res.winner, kills: res.kills, t: Math.round(res.duration) });
+}
+function pvpFinish() {
+  const P = PVP, r = P && P.result; LAST_PVP_DR = null;
+  if (r && S && S.ut) {
+    const rw = PVP_REWARD[P.kind === 'mm' ? 'mm' : 'room']; const coins = r.won ? rw[0] : rw[1];
+    S.ut.coins += coins; S.ut.pvp = S.ut.pvp || { w: 0, l: 0 }; r.won ? S.ut.pvp.w++ : S.ut.pvp.l++;
+    S.ut.log.unshift({ won: r.won, s: r.score, vs: '🌐 ' + (P.opp ? P.opp.name : 'PvP'), coins, div: S.ut.div, note: P.kind === 'mm' ? 'PvP' : 'PvP ห้องเพื่อน' }); S.ut.log.length = Math.min(S.ut.log.length, 20);
+    toast(`${r.won ? '🏆 ชนะ PvP' : '💀 แพ้ PvP'} +${coins.toLocaleString()} เหรียญ`);
+  }
+  if (P) { pvpClearTimers(); if (P.ch) P.ch.close(); if (P.mm) P.mm.close(); }
+  PVP = null; DR = null; SER = null; pvpCleanup(); hideMatchScreen(); save(); renderShell();
+}
+
+// ---- แผงในหน้า Ultimate Team ----
+function pvpPanel() {
+  const pv = (S.ut && S.ut.pvp) || { w: 0, l: 0 };
+  const ok = pvpReady();
+  return `<div class="panel pvpanel" style="margin-top:14px"><div class="row between"><h3 style="margin:0">🌐 PvP ออนไลน์ <span class="muted" style="font-size:13px">ชนะ ${pv.w} • แพ้ ${pv.l}</span></h3>${ok ? '' : '<span class="tag r">ต้องเข้าสู่ระบบ (เวอร์ชันเว็บ)</span>'}</div>
+    <div class="pvbtns">
+      <button class="primary" data-act="pvqueue" ${ok ? '' : 'disabled'}>🎲 สุ่มหาคู่<small>ทีม Ultimate • ชนะ +${PVP_REWARD.mm[0].toLocaleString()}</small></button>
+      <button data-act="pvcreate" data-v="ut" ${ok ? '' : 'disabled'}>➕ สร้างห้อง: ทีม Ultimate<small>เล่นกับเพื่อนด้วยทีมการ์ดของตัวเอง</small></button>
+      <button data-act="pvcreate" data-v="pd" ${ok ? '' : 'disabled'}>🃏 สร้างห้อง: ดราฟต์นักแข่ง<small>ผลัดกันเลือกนักแข่งจากกองกลาง</small></button>
+      <div class="pvjoin"><input id="pvcodein" maxlength="5" placeholder="รหัสห้อง" autocomplete="off" ${ok ? '' : 'disabled'}><button data-act="pvjoin" ${ok ? '' : 'disabled'}>🔑 เข้าห้อง</button></div>
+    </div></div>`;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+  if (!/^pv(queue|create|join|cancel|copy|start|pick|ready)$/.test(a)) return;
+  e.stopPropagation();
+  if (a === 'pvqueue') return pvpQueue();
+  if (a === 'pvcreate') return pvpCreateRoom(el.dataset.v === 'pd' ? 'pd' : 'ut');
+  if (a === 'pvjoin') { const i = document.getElementById('pvcodein'); return pvpJoin(i && i.value); }
+  if (a === 'pvcancel') return pvpLeave(true);
+  if (a === 'pvcopy') { try { navigator.clipboard.writeText(PVP.code); toast('คัดลอกรหัสห้องแล้ว'); } catch (er) { toast('รหัส: ' + PVP.code); } return; }
+  if (a === 'pvstart') return pvpStart();
+  if (a === 'pvpick') return pvpPdMine(el.dataset.key);
+  if (a === 'pvready') return pvpReadyMine();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'pvcodein') pvpJoin(e.target.value); });
 
 {
   const WEBMODE = !(window.claude && window.claude.use) && typeof supabase !== 'undefined' && !!supabase.createClient;
