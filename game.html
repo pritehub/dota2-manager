@@ -567,22 +567,52 @@ td.r{text-align:right}td.c{text-align:center}
 .thf{display:inline-block;width:1.35em;height:.9em;vertical-align:-.1em;border-radius:2px;background:linear-gradient(180deg,#a51931 0 16.6%,#f4f5f8 16.6% 33.3%,#2d2a4a 33.3% 66.6%,#f4f5f8 66.6% 83.3%,#a51931 83.3%);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .thf.big{width:96px;height:64px;border-radius:6px}
 .coin{display:inline-block;width:1em;height:1em;vertical-align:-.12em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e9bd45 45%,#a8771c);box-shadow:inset 0 0 0 2px #b8862b}
-@media (max-width:760px){.ucard{--w:128px}.uc-lg{--w:160px}.uc-sm{--w:84px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.uc-lg{--w:170px}.osets{grid-template-columns:repeat(2,minmax(0,1fr))}.odiff button{min-width:0;flex:1}.opacks{grid-template-columns:1fr}.packcards{gap:10px}}
 
 .ophoto{margin-top:4px;font-size:11.5px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;min-height:26px}
 
 /* สีธีมการ์ด TI ตามปี (อันดับยังแยกด้วยขอบ: ทอง/เงิน/ทองแดง/เขียวน้ำทะเล) */
-.ucard.uc-ti{background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 85%,#fff 15%),color-mix(in srgb,var(--yc) 30%,#060606) 70%,#060606);color:#fff}
+.ucard.uc-ti{background:radial-gradient(120% 85% at 50% 8%,var(--yc),#060606 75%);background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 85%,#fff 15%),color-mix(in srgb,var(--yc) 30%,#060606) 70%,#060606);color:#fff}
 .ucard.uc-ti .ucname{text-shadow:0 2px 4px rgba(0,0,0,.6)}.ucard.uc-ti .uclabel,.ucard.uc-ti .ucstats{text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .ucard.uc-ti.uc-champ{box-shadow:0 0 22px color-mix(in srgb,var(--yc) 60%,#ffc850),0 8px 22px rgba(0,0,0,.5),inset 0 0 0 3px #f3c36a}
 .ucard.uc-ti.uc-champ .ucrib{background:linear-gradient(90deg,#8a6420,#f3c36a,#8a6420);color:#2a1a04}
 .ucard.uc-ti.uc-final{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #d8e2ea}.ucard.uc-ti.uc-final .ucrib{background:linear-gradient(90deg,#6c7a86,#e6eef4,#6c7a86);color:#1d252c}
 .ucard.uc-ti.uc-third{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #d39a6a}.ucard.uc-ti.uc-third .ucrib{background:linear-gradient(90deg,#7a4a28,#e0a878,#7a4a28);color:#2a160a}
 .ucard.uc-ti.uc-fourth{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.45)}.ucard.uc-ti.uc-fourth .ucrib{background:rgba(0,0,0,.5);color:#fff}
-.ucard.uc-ti.uc-locked{background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 22%,#111),#070808 70%);color:#6c7a7e;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--yc) 35%,#222)}
+.ucard.uc-ti.uc-locked{background:linear-gradient(160deg,#1a1f22,#070808);background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 22%,#111),#070808 70%);color:#6c7a7e;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--yc) 35%,#222)}
 .ucard.uc-ti.uc-locked .ucrib{background:rgba(255,255,255,.05);color:#7d8b8f}
 
 .ophz{border-radius:12px;padding:4px;outline:none;cursor:pointer}.ophz.ophon{box-shadow:0 0 0 2px var(--gold2);background:rgba(224,160,74,.08)}.ophz.ophon::after{content:'Ctrl+V วางรูป';display:block;text-align:center;font-size:11px;color:var(--gold2);margin-top:3px}.ophz.izok{box-shadow:0 0 0 3px var(--good)}
+
+.odiff button{display:flex;flex-direction:column;line-height:1.15;align-items:center;min-width:86px}.odiff button small{font-size:10.5px;opacity:.8;font-weight:400}
+
+/* ---- การ์ดปรับขนาดตามความกว้าง (ทุกขนาดจอ/มือถือ) — ทุกอย่างคิดจาก --w ---- */
+.ucard{padding:calc(var(--w)*.067) calc(var(--w)*.067) calc(var(--w)*.053);border-radius:calc(var(--w)*.093) calc(var(--w)*.093) calc(var(--w)*.147) calc(var(--w)*.147)}
+.ucard .ucrib{font-size:calc(var(--w)*.063);line-height:1.9}
+.ucard .uctop{left:calc(var(--w)*.06);top:calc(var(--w)*.12)}
+.ucard .ucovr{font-size:calc(var(--w)*.2)}
+.ucard .ucpos{font-size:calc(var(--w)*.07)}
+.ucard .uccc{font-size:calc(var(--w)*.066)}
+.ucard .uccap{width:calc(var(--w)*.107);height:calc(var(--w)*.107);font-size:calc(var(--w)*.066);line-height:calc(var(--w)*.107)}
+.ucard .uclogo{right:calc(var(--w)*.053);top:calc(var(--w)*.12);width:calc(var(--w)*.173);height:calc(var(--w)*.173)}
+.ucard .ucface{margin-top:calc(var(--w)*.12)}
+.ucard .ucface .avatar,.ucard .ucsil{width:calc(var(--w)*.44)!important;height:calc(var(--w)*.44)!important;font-size:calc(var(--w)*.15)!important}
+.ucard .ucname{font-size:calc(var(--w)*.1);margin-top:calc(var(--w)*.04);width:100%;min-width:0;display:block}
+.ucard .uclabel{font-size:calc(var(--w)*.063);width:100%;min-width:0;display:block}
+.ucard .ucheroes{gap:calc(var(--w)*.02);margin-top:calc(var(--w)*.033)}
+.ucard .ucheroes>span{width:calc(var(--w)*.133)!important;height:calc(var(--w)*.133)!important;min-width:0!important}
+.ucard .ucstats{font-size:calc(var(--w)*.058);gap:1px calc(var(--w)*.04)}
+.ucard .ucstats span{gap:calc(var(--w)*.016);white-space:nowrap}
+.ucard .ucstats b{font-size:calc(var(--w)*.08)}
+.uc-sm .ucname{margin-top:calc(var(--w)*.03)}
+@media (max-width:760px){
+ .ucard{--w:min(150px,calc((100vw - 58px)/2))}
+ .uc-sm{--w:min(96px,calc((100vw - 70px)/3))}
+ .uc-lg{--w:min(190px,calc(100vw - 120px))}
+ .ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .osquad{gap:10px}.oslot.big{width:var(--w,150px)}
+ #webbadge button[data-act=webmenu]{max-width:40px;overflow:hidden;white-space:nowrap;padding:4px 9px;opacity:.85}
+}
 </style>
 </head>
 <body>
@@ -710,7 +740,50 @@ const LIB_KEY = 'd2em_images_v1', BACKUP_KEY = 'd2em_backup_v1';
 // คลังรูป (แยกจากเซฟ — เริ่มเกมใหม่รูปไม่หาย): โลโก้ตามตัวย่อทีม, รูปนักแข่งตามชื่อ, รูปฮีโร่ + การปรับ
 let LIB = { teams: {}, players: {}, heroes: {}, heroAdj: {}, items: {} };
 function libLoadLocal() { try { const r = localStorage.getItem(LIB_KEY); if (r) LIB = Object.assign({ teams: {}, players: {}, heroes: {}, heroAdj: {}, items: {} }, JSON.parse(r)); } catch (e) { } }
-function libSaveLocal() { try { localStorage.setItem(LIB_KEY, JSON.stringify(LIB)); } catch (e) { } }
+// ---- IndexedDB (พื้นที่ใหญ่กว่า localStorage มาก) — คลังรูป + เซฟโหมดดราฟต์/ออนไลน์ ----
+const KV = {};
+function kvOpen() { if (KV.p) return KV.p; KV.p = new Promise((res, rej) => { setTimeout(() => rej(new Error('kv timeout')), 6000); try { const r = indexedDB.open('d2em_kv', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); KV.p.catch(() => { }); return KV.p; }
+async function kvGet(k) { const db = await kvOpen(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function kvSet(k, v) { const db = await kvOpen(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); if (v == null) tx.objectStore('kv').delete(k); else tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+// โหลดเซฟโหมดแยก: เลือกอันใหม่สุดระหว่าง localStorage กับ IndexedDB
+const modeUid = () => (typeof WEB !== 'undefined' && WEB.user) ? WEB.user.id : null;
+const modeKeyOf = key => modeUid() ? key + '@' + modeUid() : key; // เซฟโหมดแยกตามบัญชี (สลับไอดีแล้วไม่ปนกัน)
+async function modeReadLocal(k) { let a = null, b = null; try { const r = localStorage.getItem(k); if (r) a = JSON.parse(r); } catch (e) { } try { const r = await kvGet(k); if (r) b = JSON.parse(r); } catch (e) { } if (a && b) return (a.savedAt || 0) >= (b.savedAt || 0) ? a : b; return a || b; }
+function modeDropLocal(k) { try { localStorage.removeItem(k); localStorage.removeItem(k + '_has'); } catch (e) { } return kvSet(k, null).catch(() => { }); }
+function modeSummary(st) { if (!st) return ''; if (st.ut) return (Object.keys(st.players || {}).filter(id => st.players[id] && st.players[id].card && st.players[id].teamId === 'ONU').length) + ' การ์ด • ดิวิชั่น ' + (st.ut.div || 10); if (st.draft) return 'ทัวร์ดราฟต์ ซีซัน ' + (st.season || 1); return ''; }
+async function modeLoad(key) {
+  const uid = modeUid(); const list = [];
+  const own = await modeReadLocal(modeKeyOf(key)); if (own && (!uid || !own.owner || own.owner === uid)) list.push(own);
+  let c = null; if (uid && typeof webModePull === 'function') { try { c = await webModePull(key); } catch (e) { console.warn('cloud mode', e); } } if (c) list.push(c);
+  if (uid) { // เซฟเก่าที่ยังไม่ผูกบัญชี (ก่อนมีระบบนี้ / ตอนเล่นแบบผู้เยี่ยมชม)
+    const leg = await modeReadLocal(key);
+    if (leg && leg.owner === uid) { list.push(leg); modeDropLocal(key); }
+    else if (leg && !leg.owner && !list.length) {
+      const nm = typeof webName === 'function' ? webName() : 'บัญชีนี้';
+      if (confirm('พบเซฟเก่าในเครื่องนี้ที่ยังไม่ผูกกับบัญชี (' + modeSummary(leg) + ')\n\nเป็นของบัญชี "' + nm + '" ใช่ไหม?\n• ตกลง = ย้ายเข้าบัญชีนี้\n• ยกเลิก = ไม่ใช่ (เก็บไว้ให้บัญชีอื่น แล้วเริ่มใหม่)')) { leg.owner = uid; list.push(leg); modeDropLocal(key); }
+    }
+  }
+  list.sort((x, y) => (y.savedAt || 0) - (x.savedAt || 0)); return list[0] || null;
+}
+const modeHas = key => { if (typeof WEB !== 'undefined' && WEB.modeMeta && WEB.modeMeta[key]) return true; const k = modeKeyOf(key); try { return !!(localStorage.getItem(k) || localStorage.getItem(k + '_has') || (k !== key && (localStorage.getItem(key) || localStorage.getItem(key + '_has')))); } catch (e) { return false; } };
+let LIB_SAVE_T = null, LIB_KV_DONE = false, LIB_SAVE_WAIT = false;
+function libSaveLocal() { // เขียน IndexedDB ก่อน ยืนยันแล้วค่อยลบสำเนาใน localStorage (ไม่ให้รูปหาย)
+  if (!LIB_KV_DONE) { LIB_SAVE_WAIT = true; return; } // ยังโหลดคลังจาก IndexedDB ไม่เสร็จ → ห้ามเขียนทับ (กันรูปหายบนเครื่องช้า)
+  clearTimeout(LIB_SAVE_T); LIB_SAVE_T = setTimeout(async () => {
+    const str = JSON.stringify(LIB);
+    try { await kvSet(LIB_KEY, str); const back = await kvGet(LIB_KEY); if (back && back.length === str.length) { try { localStorage.removeItem(LIB_KEY); localStorage.setItem(LIB_KEY + '_kv', '1'); } catch (e) { } return; } } catch (e) { }
+    try { localStorage.setItem(LIB_KEY, str); } catch (e) { toast('⚠️ พื้นที่เก็บรูปในเครื่องเต็ม'); }
+  }, 300);
+}
+async function libLoadKv() { // รวมคลังรูปจาก IndexedDB เข้ากับที่โหลดจาก localStorage
+  try {
+    const r = await kvGet(LIB_KEY); let legacy = false; try { legacy = !!localStorage.getItem(LIB_KEY); } catch (e) { }
+    if (r) { const k = JSON.parse(r); for (const cat of ['teams', 'players', 'heroes', 'heroAdj', 'items']) LIB[cat] = Object.assign({}, k[cat] || {}, LIB[cat] || {}); }
+    LIB_KV_DONE = true; if (legacy || !r || LIB_SAVE_WAIT) { LIB_SAVE_WAIT = false; libSaveLocal(); } // ย้ายของเก่าเข้า IndexedDB
+    if (typeof LIB_LC !== 'undefined') LIB_LC = null;
+    if (r && S) { hydrateImages(); const sm = document.getElementById('screen-match'); if (typeof ONMENU !== 'undefined' && ONMENU === true) renderStart(); else if (!ONMENU && (!sm || sm.classList.contains('hidden'))) renderShell(); }
+  } catch (e) { } finally { if (!LIB_KV_DONE) { LIB_KV_DONE = true; if (LIB_SAVE_WAIT) { LIB_SAVE_WAIT = false; libSaveLocal(); } } }
+}
 // ดึงรูปที่ฝังอยู่ในเซฟเก่า (ถ้ามี) เข้าคลัง โดยไม่ทับของที่มีอยู่
 function libAbsorb(st) {
   if (!st) return;
@@ -732,6 +805,7 @@ function hydrateImages() {
 function libSync() {
   if (!S) return;
   if (S.mode) return libSaveLocal(); // โหมดดราฟต์/ออนไลน์: ไม่เขียนทับคลังรูปจากเซฟ
+  if (!LIB_KV_DONE) return; // คลังยังโหลดไม่ครบ → อย่าตีความว่ารูปถูกลบ
   for (const t of Object.values(S.teams)) { if (t.logo) LIB.teams[t.id] = t.logo; else delete LIB.teams[t.id]; }
   for (const p of Object.values(S.players)) { if (p.photo) LIB.players[p.name] = p.photo; else if (!p.retired) delete LIB.players[p.name]; }
   LIB.heroes = Object.assign({}, S.heroImages || {}); LIB.heroAdj = Object.assign({}, S.heroImgAdj || {});
@@ -750,7 +824,7 @@ function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
 function seeded(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const fmtMoney = v => (v < 0 ? '-$' : '$') + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e3 ? Math.round(Math.abs(v) / 1e3) + 'K' : Math.round(Math.abs(v)));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let UID = 1; const uid = p => p + (UID++).toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+let UID = 1; const uid = p => { let id, n = 0; do { id = p + (UID++).toString(36) + Math.floor(Math.random() * 1e4).toString(36); } while (n++ < 50 && typeof S !== 'undefined' && S && ((S.players && S.players[id]) || (S.coaches && S.coaches[id]) || (S.teams && S.teams[id]))); return id; }; // กัน id ชน (ชนแล้วการ์ด/นักแข่งเดิมถูกทับ)
 
 // ---------- heroes ----------
 const HEROES = HERO_RAW.map(r => {
@@ -1359,8 +1433,10 @@ function endSeason() {
 }
 
 // ---------- save / load ----------
-const aiHard = () => !!(S && (S.mode === 'online' || (typeof SET !== 'undefined' && SET.aiHard)));
-function save() { if (!S) return false; S.savedAt = Date.now(); if (S.mode === 'draft' || S.mode === 'online') { try { localStorage.setItem(S.mode === 'draft' ? DRAFT_KEY : ONLINE_KEY, stateForStore(S)); return true; } catch (e) { return false; } } libSync(); if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); if (typeof webScheduleSave === 'function') webScheduleSave(); try { localStorage.setItem(SAVE_KEY, stateForStore(S)); return true; } catch (e) { return false; } }
+const aiDiff = () => S && S.mode === 'online' ? ((S.ut && S.ut.diff) || 'hard') : (typeof SET !== 'undefined' && SET.aiHard ? 'hard' : 'normal');
+const aiHard = () => !!S && aiDiff() === 'hard';
+const aiEasy = () => !!S && aiDiff() === 'easy';
+function save() { if (!S) return false; S.savedAt = Date.now(); if (S.mode === 'draft' || S.mode === 'online') { const base = S.mode === 'draft' ? DRAFT_KEY : ONLINE_KEY, key = modeKeyOf(base); if (modeUid()) S.owner = modeUid(); const str = stateForStore(S); let ok = false; try { localStorage.setItem(key, str); ok = true; } catch (e) { try { localStorage.removeItem(key); } catch (er) { } } try { localStorage.setItem(key + '_has', '1'); } catch (e) { } kvSet(key, str).catch(() => { if (!ok) toast('⚠️ เซฟไม่สำเร็จ — พื้นที่ในเครื่องเต็ม'); }); if (typeof webModeSchedule === 'function') webModeSchedule(base); return true; } libSync(); if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); if (typeof webScheduleSave === 'function') webScheduleSave(); try { localStorage.setItem(SAVE_KEY, stateForStore(S)); return true; } catch (e) { return false; } }
 function load() { libLoadLocal(); try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false; S = JSON.parse(raw); libAbsorb(S); libSaveLocal(); hydrateImages(); UID = Object.keys(S.players).length + 5000; return true; } catch (e) { return false; } }
 function exportSave() { return JSON.stringify(S); }
 function importSave(txt) { const o = JSON.parse(txt); if (!o || !o.teams || !o.players) throw new Error('ไฟล์เซฟไม่ถูกต้อง'); libAbsorb(o); S = o; hydrateImages(); UID = Object.keys(S.players).length + 5000; save(); }
@@ -1775,7 +1851,7 @@ function createMatch(cfg) {
       let power = (eff / 86) * ms.mult * hero.metaMod * (1 + (team.chem - 50) / 1000);
       if (coach) power *= 1 + (coach.tactic - 70) / 900 + (coach.style === cfg.plans[side] ? 0.025 : 0);
       if (team.id === S.userTeam && typeof staffSkill === 'function') power *= 1 + Math.max(0, staffSkill('analyst') - 50) / 2500;
-      if (aiHard() && team.id !== S.userTeam && (cfg.R === S.userTeam || cfg.D === S.userTeam)) power *= 1.04; // AI HARD
+      if (team.id !== S.userTeam && (cfg.R === S.userTeam || cfg.D === S.userTeam)) { if (aiHard()) power *= 1.04; else if (aiEasy()) power *= 0.95; } // ระดับความยาก AI
       if (pm[side] === 'WIN') power *= 1.01; else if (pm[side] === 'LOSE') power *= 0.995;
       if (!isFinite(power)) power = 1;
       const u = {
@@ -2869,6 +2945,7 @@ function openingTick(M) {
 }
 function aiAdapt(M, s) {
   const st = M.cfg.style[s]; const lead = teamNW(M, s) - teamNW(M, other(s));
+  if (aiEasy() && M.cfg.userSide) { st.tempo = lead < -7000 ? 'SAFE' : 'BAL'; return; } // EASY: ไม่แก้เกมสวนทาง
   if (aiHard() && M.cfg.userSide) { // HARD: อ่านเกมไว ปรับจังหวะ/ไฟต์สวนทางบ่อย
     st.tempo = lead < -4000 ? 'SAFE' : lead > 3500 ? 'AGGRO' : (M.t > 1500 && lead > -1500 ? 'AGGRO' : 'BAL');
     const opp = M.cfg.style[other(s)].fight; const counter = Object.values(FIGHT_STYLES).find(f => f.beats === opp);
@@ -3981,7 +4058,7 @@ function aiChoose(side, kind) {
     const opp = other(side); const ps = draftPlayers(opp); const oppPicked = Object.values(DR.picks[opp]);
     let best = null, bv = -1e9;
     for (const h of cand) {
-      const hn = aiHard() ? 0.25 : 1;
+      const hn = aiHard() ? 0.25 : aiEasy() ? 2.2 : 1;
       let v = (h.proPick + h.proBan) * 0.5 + rand(0, 10 * hn);
       for (const i of openSlots(opp)) if (h.pos.includes(i) && ps[i]) v = Math.max(v, mastery(ps[i], h.name, i).v * (aiHard() ? 1.05 : 0.9) + (h.proPick + h.proBan) * 0.3 + rand(0, 8 * hn));
       if (activeCombos([...oppPicked, h.name]).length > activeCombos(oppPicked).length) v += 14;
@@ -3992,7 +4069,7 @@ function aiChoose(side, kind) {
   const ps = draftPlayers(side); const own = Object.values(DR.picks[side]);
   let best = null, bp = null, bv = -1e9;
   for (const h of cand) for (const i of openSlots(side)) {
-    const p = ps[i]; let v = mastery(p, h.name, i).v + ({ S: 7, A: 4, B: 1, C: 0 }[h.meta]) + (h.style === plan ? 5 : 0) + rand(0, aiHard() ? 2 : 8);
+    const p = ps[i]; let v = mastery(p, h.name, i).v + ({ S: 7, A: 4, B: 1, C: 0 }[h.meta]) + (h.style === plan ? 5 : 0) + rand(0, aiHard() ? 2 : aiEasy() ? 18 : 8);
     if (!h.pos.includes(i)) v -= 25;
     if (activeCombos([...own, h.name]).length > activeCombos(own).length) v += 10;
     if (v > bv) { bv = v; best = h; bp = i; }
@@ -5146,6 +5223,11 @@ async function cloudBoot() {
     if (cloudState) { const before = JSON.stringify(Object.keys(LIB.heroes)); libAbsorb(cloudState); if (JSON.stringify(Object.keys(LIB.heroes)) !== before) libChanged = true; }
     libSaveLocal();
     CLOUD.hasBackup = !!docs.bak_meta;
+    if (S && S.mode) { // กำลังเล่น Ultimate/Draft อยู่ → อย่าสลับจอ แค่อัปเดตเซฟเนื้อเรื่องในเครื่องถ้าคลาวด์ใหม่กว่า
+      let lat = 0; try { const r = localStorage.getItem(SAVE_KEY); if (r) lat = JSON.parse(r).savedAt || 0; } catch (e) { }
+      if (cloudState && (md.savedAt || 0) > lat) { try { localStorage.setItem(SAVE_KEY, stateForStore(cloudState)); } catch (e) { } }
+      hydrateImages(); CLOUD.at = Date.now(); setCloudStatus('saved'); if (libChanged && !ONMENU) renderShell(); await cloudSaveNow(); return;
+    }
     const localAt = S ? (S.savedAt || 0) : 0;
     if (cloudState && (!S || (md.savedAt || 0) > localAt)) {
       S = cloudState; UID = Object.keys(S.players).length + 5000; hydrateImages();
@@ -5165,7 +5247,6 @@ function scheduleCloudSave(delay = 2500) {
   setCloudStatus('saving');
 }
 async function cloudSaveNow() {
-  if (S && S.mode === 'draft') return;
   if (!CLOUD.ready) return;
   if (CLOUD.busy) { CLOUD.again = true; return; }
   CLOUD.busy = true; setCloudStatus('saving');
@@ -5175,7 +5256,7 @@ async function cloudSaveNow() {
     for (const [did, v] of Object.entries(ents)) { const sg = sigOf(v.url); if (CLOUD.libSent[did] === sg) continue; await withRetry(() => CLOUD.col.doc(did).set(v)); CLOUD.libSent[did] = sg; }
     for (const did of Object.keys(CLOUD.libSent)) if (!ents[did]) { await withRetry(() => CLOUD.col.doc(did).delete()); delete CLOUD.libSent[did]; }
     const adj = JSON.stringify(LIB.heroAdj || {}); if (CLOUD.adjSent !== adj) { await withRetry(() => CLOUD.col.doc('lib_adj').set({ adj: LIB.heroAdj || {} })); CLOUD.adjSent = adj; }
-    if (S) {
+    if (S && !S.mode) { // อัปเฉพาะเซฟเนื้อเรื่อง (โหมดอื่นอัปแค่คลังรูป)
       const packed = await gz(stateForStore(S));
       const n = Math.ceil(packed.length / CHUNK);
       for (let i = 0; i < n; i++) { const part = packed.slice(i * CHUNK, (i + 1) * CHUNK); await withRetry(() => CLOUD.col.doc('save_c' + i).set({ d: part })); }
@@ -5531,6 +5612,44 @@ async function webLoadStatic() {
   }
   return false;
 }
+// ----- เซฟโหมด Ultimate Team / Shuffle Draft บนคลาวด์ (ตาราง mode_saves) — เล่นต่อได้ทุกเครื่อง -----
+const MODE_TBL_MISSING = e => e && (e.code === '42P01' || e.code === 'PGRST205' || /mode_saves/.test(e.message || ''));
+async function webModeIndex() { // รู้ว่ามีเซฟโหมดไหนบนคลาวด์บ้าง (ให้เมนูขึ้น "เล่นต่อ" ในเครื่องใหม่)
+  WEB.modeMeta = {}; if (!WEB.user || WEB.noModeTbl) return;
+  const { data, error } = await WEB.sb.from('mode_saves').select('mode,meta').eq('user_id', WEB.user.id);
+  if (error) { if (MODE_TBL_MISSING(error)) WEB.noModeTbl = true; console.warn('mode_saves', error); return; }
+  for (const r of data || []) WEB.modeMeta[r.mode] = r.meta || {};
+}
+async function webModePull(key) {
+  if (!WEB.user || WEB.noModeTbl) return null;
+  const { data, error } = await WEB.sb.from('mode_saves').select('data,meta').eq('user_id', WEB.user.id).eq('mode', key).maybeSingle();
+  if (error) { if (MODE_TBL_MISSING(error)) WEB.noModeTbl = true; throw error; }
+  if (!data) return null;
+  const st = JSON.parse(await gunz(data.data)); if (!st.owner) st.owner = WEB.user.id; return st;
+}
+const MODE_PENDING = {};
+function webModeSchedule(key) {
+  if (!WEB.user || WEB.noModeTbl) return;
+  MODE_PENDING[key] = true; clearTimeout(WEB.modeTimer); WEB.modeTimer = setTimeout(webModeFlush, 2000); webSetStatus('saving');
+}
+async function webModeFlush() {
+  clearTimeout(WEB.modeTimer);
+  for (const key of Object.keys(MODE_PENDING)) {
+    delete MODE_PENDING[key];
+    const want = key === DRAFT_KEY ? 'draft' : 'online';
+    try {
+      let str = null; if (S && S.mode === want) str = stateForStore(S); else { const lk = modeKeyOf(key); try { str = localStorage.getItem(lk); } catch (e) { } if (!str) str = await kvGet(lk); }
+      if (!str) continue;
+      const o = JSON.parse(str); if (o.owner && o.owner !== WEB.user.id) continue;
+      const meta = { savedAt: o.savedAt || Date.now(), cards: o.ut ? Object.keys(o.ut.cards || {}).length : undefined, div: o.ut ? o.ut.div : undefined };
+      const { error } = await WEB.sb.from('mode_saves').upsert({ user_id: WEB.user.id, mode: key, data: await gz(str), meta, updated_at: new Date().toISOString() });
+      if (error) { if (MODE_TBL_MISSING(error)) { WEB.noModeTbl = true; if (!WEB.modeWarned) { WEB.modeWarned = true; toast('⚠️ ยังไม่ได้เปิดเซฟคลาวด์ของโหมด Ultimate — ให้แอดมินรัน SQL mode_saves'); } } throw error; }
+      (WEB.modeMeta = WEB.modeMeta || {})[key] = meta; WEB.at = Date.now(); webSetStatus('saved');
+    } catch (e) { console.error(e); webSetStatus('error'); }
+  }
+}
+async function webModeDelete(key) { if (!WEB.user || WEB.noModeTbl) return; delete MODE_PENDING[key]; if (WEB.modeMeta) delete WEB.modeMeta[key]; try { await WEB.sb.from('mode_saves').delete().eq('user_id', WEB.user.id).eq('mode', key); } catch (e) { console.warn(e); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Object.keys(MODE_PENDING).length) webModeFlush(); });
 const OWNER_KEY = 'd2em_owner_v1';
 async function webAfterLogin() {
   if (WEB.busy) return; WEB.busy = true;
@@ -5545,6 +5664,7 @@ async function webAfterLogin() {
     webGateLoading('กำลังโหลดรูปจากคลังกลาง…');
     await webPullLibrary();
     webGateLoading('กำลังโหลดเซฟ…');
+    try { await webModeIndex(); } catch (e) { console.warn(e); }
     const { data: row, error } = await WEB.sb.from('saves').select('data,meta,updated_at').eq('user_id', WEB.user.id).maybeSingle();
     if (error) throw error;
     const localAt = (S && S.savedAt) || 0, cloudAt = row && row.meta ? (row.meta.savedAt || 0) : 0;
@@ -5561,8 +5681,8 @@ async function webAfterLogin() {
   } finally { WEB.busy = false; webBadge(); }
 }
 function webAfterLogout() {
-  clearTimeout(WEB.timer); clearTimeout(WEB.libTimer);
-  WEB.admin = false; WEB.libSent = {}; S = null; webSetStatus('off'); webGate('login', 'ออกจากระบบแล้ว');
+  clearTimeout(WEB.timer); clearTimeout(WEB.libTimer); clearTimeout(WEB.modeTimer); for (const k of Object.keys(MODE_PENDING)) delete MODE_PENDING[k];
+  WEB.admin = false; WEB.libSent = {}; WEB.modeMeta = {}; S = null; webSetStatus('off'); webGate('login', 'ออกจากระบบแล้ว');
 }
 // ----- หน้าเข้าสู่ระบบ (ต้องล็อกอินก่อนเล่น) -----
 function webGateWrap(inner) {
@@ -5591,23 +5711,27 @@ function webGate(mode, msg) {
   const f = document.querySelector('.gatecard input'); if (f) f.focus();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.gatecard')) { const b = document.querySelector('.gatecard button.primary'); if (b) b.click(); } });
-function webScheduleSave() { if (!WEB.user || (S && S.mode === 'draft')) return; clearTimeout(WEB.timer); WEB.timer = setTimeout(webSaveNow, 2500); webSetStatus('saving'); if (WEB.admin) { clearTimeout(WEB.libTimer); WEB.libTimer = setTimeout(webPushLibrary, 3500); } }
+function webScheduleSave() { if (!WEB.user || (S && S.mode)) return; /* โหมด Ultimate/Draft ใช้ตาราง mode_saves แยก — ห้ามทับเซฟเนื้อเรื่อง */ clearTimeout(WEB.timer); WEB.timer = setTimeout(webSaveNow, 2500); webSetStatus('saving'); if (WEB.admin) { clearTimeout(WEB.libTimer); WEB.libTimer = setTimeout(webPushLibrary, 3500); } }
 async function webSaveNow() {
-  if (S && S.mode === 'draft') return;
+  clearTimeout(WEB.timer); WEB.timer = null;
+  if (S && S.mode) return; // กันเซฟโหมดอื่นไปทับเซฟเนื้อเรื่องบนคลาวด์
   if (!WEB.user || !S) return;
   try {
-    const data = await gz(stateForStore(S));
-    const meta = { savedAt: S.savedAt || Date.now(), team: S.userTeam, season: S.season, week: S.week };
+    // เก็บภาพรวมทั้งหมดก่อน await (สลับโหมดระหว่างอัปโหลดแล้วข้อมูลไม่ปนกัน)
+    const st = S, raw = stateForStore(st);
+    const meta = { savedAt: st.savedAt || Date.now(), team: st.userTeam, season: st.season, week: st.week };
+    const t = st.teams[st.userTeam]; const rank = (rankList().findIndex(r => r.id === t.id) + 1) || null;
+    const prof = { user_id: WEB.user.id, name: webName(), team: t.id, team_name: t.name, season: st.season, week: st.week, titles: (t.trophies || []).length, world_rank: rank, ovr: Math.round(teamPower(t)), updated_at: new Date().toISOString() };
+    const ext = typeof careerProfileExtra === 'function' ? careerProfileExtra() : {};
+    const data = await gz(raw);
     const { error } = await WEB.sb.from('saves').upsert({ user_id: WEB.user.id, data, meta, updated_at: new Date().toISOString() });
     if (error) throw error;
-    const t = S.teams[S.userTeam]; const rank = (rankList().findIndex(r => r.id === t.id) + 1) || null;
-    const prof = { user_id: WEB.user.id, name: webName(), team: t.id, team_name: t.name, season: S.season, week: S.week, titles: (t.trophies || []).length, world_rank: rank, ovr: Math.round(teamPower(t)), updated_at: new Date().toISOString() };
-    const ext = typeof careerProfileExtra === 'function' ? careerProfileExtra() : {};
     let pr = WEB.noProfExt ? { error: 1 } : await WEB.sb.from('profiles').upsert({ ...prof, ...ext });
     if (pr.error) { WEB.noProfExt = true; await WEB.sb.from('profiles').upsert(prof); } // ยังไม่ได้รัน SQL คอลัมน์ใหม่ → บันทึกแบบเดิม
     WEB.at = Date.now(); webSetStatus('saved');
   } catch (e) { console.error(e); webSetStatus('error'); }
 }
+function webFlushStory() { if (WEB.timer && S && !S.mode) webSaveNow(); } // ก่อนสลับไปโหมดอื่น อัปเซฟเนื้อเรื่องที่ค้างทันที
 const webName = () => ((WEB.user && WEB.user.user_metadata && WEB.user.user_metadata.name) || (WEB.user && WEB.user.email || '').split('@')[0]);
 // ----- shared image library -----
 const libKey = (kind, key) => kind + '|' + key;
@@ -5709,14 +5833,14 @@ const DFORMATS = { ko: 'น็อกเอาต์ Bo3', groups: 'แบ่ง�
 const DTEAM_NAMES = ['Aegis Hunters', 'Dire Wolves', 'Radiant Rebels', 'Rapier Club', 'Midas Touch', 'Smoke Gankers', 'Divine Heroes', 'Roshan Pit Crew', 'Tormentor Gang', 'Glimmer Squad', 'Bottle Crows', 'Ancient Defenders', 'Lotus Order', 'Fountain Divers', 'Buyback Boys'];
 const DAI_MANAGERS = ['AI Kuro-bot', 'AI Puppetmaster', 'AI Dr. Draft', 'AI Bulldog Jr.', 'AI xiao9', 'AI Notail-ish', 'AI Ceb Clone', 'AI Mr. Meta', 'AI Lord Ban', 'AI Rampage', 'AI Wombo', 'AI Smurf', 'AI Coach K', 'AI Pickles', 'AI Tilt'];
 const dGrade = o => o >= 92 ? 'A+' : o >= 87 ? 'A' : o >= 81 ? 'B' : 'C';
-const draftHas = () => { try { return !!localStorage.getItem(DRAFT_KEY); } catch (e) { return false; } };
+const draftHas = () => modeHas(DRAFT_KEY);
 const isDraft = () => !!(S && S.mode === 'draft');
 let DSET = { preset: 'all', quality: 'mixed', n: 8, squad: 7, format: 'ko', redrafts: 2, swap: 2, name: '' };
 
 // ---------- เข้า/ออกโหมด ----------
-function enterDraftMode() {
-  closeModal(); if (S && !isDraft()) save();
-  try { const raw = localStorage.getItem(DRAFT_KEY); if (raw) { S = JSON.parse(raw); libAbsorb(S); hydrateImages(); UID = Object.keys(S.players).length + 9000; VIEW = 'dhub'; return renderShell(); } } catch (e) { console.error(e); }
+async function enterDraftMode() {
+  closeModal(); if (S && !isDraft()) { save(); if (!S.mode && typeof webFlushStory === 'function') webFlushStory(); }
+  const st = await modeLoad(DRAFT_KEY); if (st && st.mode === 'draft' && st.draft) { S = st; libAbsorb(S); hydrateImages(); UID = Object.keys(S.players).length + 9000; VIEW = 'dhub'; return renderShell(); }
   draftSetup();
 }
 function exitDraftMode() { goMenu(); }
@@ -5885,6 +6009,7 @@ function dSimSeries(m) { const need = Math.ceil(m.bo / 2); let sa = 0, sb = 0; w
 function dRecord(m, sa, sb) { m.done = true; S.draft.results.push({ id: m.id, md: S.draft.md, a: m.a, b: m.b, sa, sb, stage: m.stage, label: m.label }); }
 function draftPlayUser() {
   const m = dCurrentUserMatch(); if (!m) return;
+  if (S.friendly && S.friendly.draft && S.friendly.id === m.id) return openSeries(S.friendly); // รีเฟรชกลางซีรีส์ → เล่นต่อจากเกมที่ค้าง
   const ser = { id: m.id, a: m.a, b: m.b, bo: m.bo, round: m.label, friendly: true, draft: true, evName: `Shuffle Draft • ${m.label === 'F' ? 'รอบชิงชนะเลิศ' : m.label === 'SF' ? 'รอบรองชนะเลิศ' : m.label === 'QF' ? 'รอบ 8 ทีม' : m.label}`, liveGames: [] };
   S.friendly = ser; save(); openSeries(ser);
 }
@@ -6002,7 +6127,7 @@ document.addEventListener('click', e => {
   if (a === 'dexit') return goMenu();
   if (a === 'dset') { const nm = document.getElementById('dname'); if (nm) DSET.name = nm.value; const v = el.dataset.v; DSET[el.dataset.k] = isNaN(+v) ? v : +v; if (DSET.format === 'groups' && DSET.n === 4) DSET.n = 8; return draftSetup(); }
   if (a === 'dstart') { const nm = document.getElementById('dname'); if (nm) DSET.name = nm.value; if (DSET.format === 'groups' && DSET.n < 6) DSET.n = 8; if (S && !isDraft()) save(); const r = draftBuild(); if (r.err) return toast(r.err); S = r.W; hydrateImages(); VIEW = 'dhub'; save(); return renderShell(); }
-  if (a === 'dnew') { if (!confirm('เริ่มดราฟต์ใหม่? ทัวร์ปัจจุบันจะหายไป')) return; try { localStorage.removeItem(DRAFT_KEY); } catch (er) { } return draftSetup(); }
+  if (a === 'dnew') { if (!confirm('เริ่มดราฟต์ใหม่? ทัวร์ปัจจุบันจะหายไป')) return; modeDropLocal(modeKeyOf(DRAFT_KEY)); if (typeof webModeDelete === 'function') webModeDelete(DRAFT_KEY); return draftSetup(); }
   if (!isDraft()) return;
   if (a === 'dpick') return draftPick(el.dataset.id);
   if (a === 'dautopick') { const p = dAutoPick(S.teams.DRU, dSetFor(0)); if (p) draftPick(p.id); return; }
@@ -6023,7 +6148,7 @@ const ONLINE_KEY = 'd2em_online_v1';
 const utFree = () => typeof canEdit === 'function' && canEdit(); // แอดมิน = เหรียญไม่จำกัด
 const coinTxt = () => utFree() ? '∞' : S.ut.coins.toLocaleString();
 const isOnline = () => !!(S && S.mode === 'online');
-const onlineHas = () => { try { return !!localStorage.getItem(ONLINE_KEY); } catch (e) { return false; } };
+const onlineHas = () => modeHas(ONLINE_KEY);
 
 // ---- ข้อมูลชุดการ์ด TI: [ปี, ทีมแชมป์, [[ชื่อ,ประเทศ,ตำแหน่ง,กัปตัน?]x5], ทีมรองแชมป์, [...]] ----
 // ทีม 4 อันดับแรกของแต่ละปี: [ปี, [[อันดับ, ทีม, [[ชื่อ,ประเทศ,ตำแหน่ง,กัปตัน?]x5]], ...]] (อันดับที่หาแหล่งยืนยันตำแหน่งไม่ได้ ไม่ใส่)
@@ -6182,10 +6307,9 @@ function onlineNew() {
   const nm = (typeof webName === 'function' && typeof WEB !== 'undefined' && WEB.user) ? webName() : 'ผู้จัดการ';
   S.teams.ONU = { id: 'ONU', name: `${nm} FC`, manager: nm, region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: 'hsl(170 60% 50%)', results: [], trophies: [], balance: 0, seasonPrize: 0 };
 }
-function enterOnlineMode(view) {
-  closeModal(); if (S && !S.mode) save();
-  let ok = false; try { const raw = localStorage.getItem(ONLINE_KEY); if (raw) { S = JSON.parse(raw); ok = true; } } catch (e) { }
-  if (!ok) onlineNew();
+async function enterOnlineMode(view) {
+  closeModal(); if (S && !S.mode) { save(); if (typeof webFlushStory === 'function') webFlushStory(); }
+  const st = await modeLoad(ONLINE_KEY); if (st && st.mode === 'online') S = st; else onlineNew();
   UID = Object.keys(S.players).length + 20000;
   if ((S.ut.catVer || 1) < 4) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
     for (const p of utClub()) { const c = utCard(p); if (!c) continue; const keep = { id: p.id }; delete S.players[p.id]; const np = utMakePlayer(c); delete S.players[np.id]; np.id = keep.id; S.players[keep.id] = np; }
@@ -6219,10 +6343,13 @@ function utAutoLineup() {
 
 // ---- คู่แข่ง AI ----
 const UT_AI_NAMES = ['Neon Ravens', 'Ancient Apparition FC', 'Bangkok Tuskers', 'Iron Talon', 'Void Walkers', 'Dire Syndicate', 'Radiant Order', 'Cosmic Rapiers', 'Midnight Pugnas', 'Golden Aegis', 'Storm Riders', 'Shadow Council', 'Phoenix Rising', 'Frost Giants', 'Siam Nagas'];
-const divTarget = d => 73 + (10 - d) * 2.2;
+const DIFF = { easy: { name: 'EASY', th: 'ง่าย', coin: 0.45, ovr: -5, desc: 'AI อ่อนลง ไม่แก้เกม' }, normal: { name: 'NORMAL', th: 'ปกติ', coin: 0.7, ovr: -2, desc: 'AI ปรับเกมตามปกติ' }, hard: { name: 'HARD', th: 'ยาก', coin: 1, ovr: 0, desc: 'AI แก้เกมสวนทาง + เก่งกว่า' } };
+const utDiff = () => DIFF[(S && S.ut && S.ut.diff) || 'hard'];
+const divTarget = d => 73 + (10 - d) * 2.2 + (S && S.ut ? utDiff().ovr : 0);
+const utReward = (won, d) => Math.round((won ? 1500 + (10 - d) * 300 : 450 + (10 - d) * 80) * utDiff().coin / 10) * 10;
 function utMakeOpponent() {
   for (const p of Object.values(S.players)) if (p.teamId === 'ONX') delete S.players[p.id];
-  const C = utCatalog(), tgt = divTarget(S.ut.div); const t = { id: 'ONX', name: pick(UT_AI_NAMES), manager: 'AI • HARD', region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: pick(['PUSH', 'GANK', 'FARM']), points: 0, logo: null, color: `hsl(${Math.floor(Math.random() * 360)} 60% 50%)`, results: [], trophies: [], balance: 0, seasonPrize: 0 };
+  const C = utCatalog(), tgt = divTarget(S.ut.div); const t = { id: 'ONX', name: pick(UT_AI_NAMES), manager: 'AI • ' + utDiff().name, region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: pick(['PUSH', 'GANK', 'FARM']), points: 0, logo: null, color: `hsl(${Math.floor(Math.random() * 360)} 60% 50%)`, results: [], trophies: [], balance: 0, seasonPrize: 0 };
   S.teams.ONX = t;
   // ทีม AI ใช้การ์ดชุดเดียวกันบ่อย ๆ เพื่อเคมี (เลือกปี/ทีมเป็นแกน)
   for (let pos = 1; pos <= 5; pos++) {
@@ -6234,18 +6361,19 @@ function utMakeOpponent() {
     p.card = c.key; p.teamId = 'ONX'; p.morale = 75; p.fitness = 100; p.photo = libPhoto(c.name);
     S.players[p.id] = p; t.lineup[pos] = p.id;
   }
-  t.chem = utChem(t) + 8; // AI HARD จัดทีมเข้าขากว่า
+  t.chem = clamp(utChem(t) + ({ hard: 8, normal: 3, easy: -4 }[S.ut.diff || 'hard'] || 0), 10, 100); // HARD จัดทีมเข้าขากว่า • EASY เข้าขาน้อยกว่า
 }
 function onlinePlay() {
   const t = S.teams.ONU;
   if ([1, 2, 3, 4, 5].some(i => !S.players[t.lineup[i]])) return toast('จัดตัวจริงให้ครบ 5 ตำแหน่งก่อน (หน้า "ทีมของฉัน")');
+  if (S.friendly && S.friendly.online && S.teams.ONX && [1, 2, 3, 4, 5].every(i => S.players[S.teams.ONX.lineup[i]])) { utRefresh(); toast('▶️ แข่งแมตช์ที่ค้างไว้ต่อ'); return openSeries(S.friendly); } // ออกกลางคัน → กลับมาแข่งคู่เดิม (กันสุ่มคู่ใหม่)
   utRefresh(); utMakeOpponent();
-  const ser = { id: uid('on'), a: 'ONU', b: 'ONX', bo: 1, round: 'ON', friendly: true, online: true, evName: `ดิวิชั่น ${S.ut.div} • vs AI ระดับ HARD`, liveGames: [] };
+  const ser = { id: uid('on'), a: 'ONU', b: 'ONX', bo: 1, round: 'ON', friendly: true, online: true, evName: `ดิวิชั่น ${S.ut.div} • vs AI ระดับ ${utDiff().name}`, liveGames: [] };
   S.friendly = ser; save(); openSeries(ser);
 }
 function onlineSeriesDone(ser, a, b) {
   const U = S.ut, won = a > b, d = U.div;
-  const coins = won ? 1500 + (10 - d) * 300 : 450 + (10 - d) * 80;
+  const coins = utReward(won, d);
   U.coins += coins; won ? U.w++ : U.l++;
   let note = '';
   U.pts = Math.max(0, U.pts + (won ? 3 : -1));
@@ -6278,7 +6406,7 @@ const ONAV = [['ohub', '🏠', 'หน้าหลัก'], ['osquad', '👥', '
 function renderOnlineShell() {
   if (!ONAV.some(n => n[0] === VIEW)) VIEW = 'ohub';
   const U = S.ut, t = S.teams.ONU;
-  $('#app').innerHTML = `<header class="top"><div class="brand">ULTIMATE TEAM<small>โหมดออนไลน์ • ตอนนี้แข่งกับ AI ระดับ HARD</small></div>
+  $('#app').innerHTML = `<header class="top"><div class="brand">ULTIMATE TEAM<small>โหมดออนไลน์ • ตอนนี้แข่งกับ AI (เลือกระดับได้)</small></div>
     <div class="club">${badge(t, 38)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12.5px">ดิวิชั่น ${U.div} • ${U.pts}/9 แต้ม • ชนะ ${U.w} แพ้ ${U.l}</div></div></div>
     <div class="stats"><div class="stat"><b class="num gold">${COIN} ${coinTxt()}</b><span>${utFree() ? 'เหรียญ (แอดมิน)' : 'เหรียญ'}</span></div><div class="stat"><b class="num">${utClub().length}</b><span>การ์ด</span></div>
     <button class="ghost small" data-act="gomenu">🏠 เมนูหลัก</button><button class="primary" data-act="oplay">⚔️ แข่งเลย</button></div></header>
@@ -6291,10 +6419,11 @@ function vOnlineHub() {
   const xi = [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]);
   return `<div class="viewhead"><div><h1>Ultimate Team</h1><p>เปิดแพ็กสะสมการ์ดนักแข่งทุกยุค จัดทีมในฝัน แล้วไต่ดิวิชั่น • ชนะ = เหรียญ + แต้ม (9 แต้มเลื่อนขั้น) • แพ้ −1 แต้ม</p></div></div>
   <div class="grid g2">
-    <div class="panel odiv"><div class="row between"><div><div class="muted">ดิวิชั่นปัจจุบัน</div><div class="odivnum">${U.div}</div></div><div style="text-align:right"><div class="muted">คู่แข่งระดับ</div><b class="num" style="font-size:22px">OVR ~${Math.round(divTarget(U.div))}</b><div class="dim" style="font-size:12px">AI HARD • แก้เกมสวนทาง</div></div></div>
+    <div class="panel odiv"><div class="row between"><div><div class="muted">ดิวิชั่นปัจจุบัน</div><div class="odivnum">${U.div}</div></div><div style="text-align:right"><div class="muted">คู่แข่งระดับ</div><b class="num" style="font-size:22px">OVR ~${Math.round(divTarget(U.div))}</b><div class="dim" style="font-size:12px">AI ${utDiff().name} • ${utDiff().desc}</div></div></div>
+      <div class="row odiff" style="margin-top:10px;gap:6px">${Object.entries(DIFF).map(([k, d]) => `<button class="small ${utDiff() === d ? 'primary' : ''}" data-act="odiff" data-v="${k}">${d.name}<small>เงิน ${Math.round(d.coin * 100)}%</small></button>`).join('')}</div>
       <div class="obar"><i style="width:${U.pts / 9 * 100}%"></i></div><div class="muted" style="font-size:13px">${U.pts}/9 แต้ม → ${U.div > 1 ? `ดิวิชั่น ${U.div - 1}` : 'โบนัสแชมป์ดิวิชั่น 1'} • สูงสุดที่เคยถึง: ดิวิชั่น ${U.best}</div>
-      <div class="row" style="margin-top:12px"><button class="primary" data-act="oplay" style="padding:12px 22px">⚔️ แข่ง Bo1 (vs AI HARD)</button><button data-act="nav" data-view="oshop">🛒 ร้านค้า</button></div>
-      <p class="dim" style="font-size:12.5px;margin:10px 0 0">รางวัล: ชนะ ${(1500 + (10 - U.div) * 300).toLocaleString()} • แพ้ ${(450 + (10 - U.div) * 80).toLocaleString()} เหรียญ</p></div>
+      <div class="row" style="margin-top:12px"><button class="primary" data-act="oplay" style="padding:12px 22px">${S.friendly && S.friendly.online ? '▶️ แข่งแมตช์ที่ค้างต่อ' : `⚔️ แข่ง Bo1 (vs AI ${utDiff().name})`}</button><button data-act="nav" data-view="oshop">🛒 ร้านค้า</button></div>
+      <p class="dim" style="font-size:12.5px;margin:10px 0 0">รางวัล (${utDiff().th}): ชนะ ${utReward(true, U.div).toLocaleString()} • แพ้ ${utReward(false, U.div).toLocaleString()} เหรียญ • แต้มดิวิชั่นเท่ากันทุกระดับ</p></div>
     <div class="panel"><h3>ตัวจริงของคุณ <span class="muted" style="font-size:13px">เคมี ${t.chem}/100 • OVR ${xi.every(Boolean) ? teamOvr(t).toFixed(1) : '-'}</span></h3>
       <div class="oxi">${[1, 2, 3, 4, 5].map(i => { const p = xi[i - 1]; return p ? ucardHtml(utCard(p), p, { size: 'sm', act: 'nav', id: '' }).replace('data-act="nav"', 'data-act="nav" data-view="osquad"') : `<button class="oslot" data-act="nav" data-view="osquad">+ ${POS_SHORT[i]}</button>`; }).join('')}</div></div>
   </div>
@@ -6378,7 +6507,7 @@ function osetView(set) {
   const groups = set === 'TH' ? [['', cards]] : [1, 2, 3, 4].map(pl => [pl, cards.filter(c => c.place === pl)]).filter(g => g[1].length);
   const PL = { 1: '🏆 แชมป์', 2: '🥈 รองแชมป์', 3: '🥉 อันดับ 3', 4: 'อันดับ 4' };
   openModal(`<h2>${esc(title)} <span class="muted" style="font-size:15px">สะสมแล้ว ${have}/${cards.length}</span></h2>${canEdit() ? '<p class="muted" style="font-size:13px">⭐ แอดมิน: คลิกการ์ดแล้วกด <b>Ctrl+V</b> วางรูปได้เลย • ลากไฟล์รูปมาวางบนการ์ด • หรือกด 📷 เลือกไฟล์ — — รูปเดียวใช้กับทุกการ์ดของคนนั้น ทุกปี และทุกโหมด (ขึ้นคลังกลางให้ทุกคนเห็น)</p>' : ''}<div class="obar"><i style="width:${have / cards.length * 100}%"></i></div>
-    ${groups.map(([pl, list]) => `${pl ? `<h3 style="margin:14px 0 8px">${PL[pl]} • ${esc(list[0].team)}</h3>` : ''}<div class="ogrid">${list.map(c => { const ps = own[c.key]; return `<div class="ocw ${canEdit() ? 'ophz' : ''} ${OPH_ACTIVE === c.name ? 'ophon' : ''}" ${canEdit() ? `tabindex="0" data-ophname="${esc(c.name)}" data-set="${esc(set)}" title="คลิกเลือก แล้วกด Ctrl+V วางรูป หรือลากไฟล์รูปมาวาง"` : ''}>${ps ? ucardHtml(c, ps[0], { size: 'sm' }) + (ps.length > 1 ? `<span class="tag">x${ps.length}</span>` : '') : ucardLocked(c)}${canEdit() ? `<label class="btnlike small ophoto" title="ใส่รูปนักแข่ง (ใช้กับทุกการ์ดของคนนี้ + โหมดอื่น)">📷 ${esc(c.name)}${libPhoto(c.name) ? ' ✓' : ''}<input type="file" accept="image/*" data-act="ophoto" data-name="${esc(c.name)}" data-set="${esc(set)}" hidden></label>` : ''}</div>`; }).join('')}</div>`).join('')}`);
+    ${groups.map(([pl, list]) => `${pl ? `<h3 style="margin:14px 0 8px">${PL[pl]} • ${esc(list[0].team)}</h3>` : ''}<div class="ogrid">${list.map(c => { const ps = own[c.key]; return `<div class="ocw ${canEdit() ? 'ophz' : ''} ${OPH_ACTIVE === c.name ? 'ophon' : ''}" ${canEdit() ? `tabindex="0" data-ophname="${esc(c.name)}" data-set="${esc(set)}" title="คลิกเลือก แล้วกด Ctrl+V วางรูป หรือลากไฟล์รูปมาวาง"` : ''}>${ps ? ucardHtml(c, ps[0], { size: 'sm' }) + (ps.length > 1 ? `<span class="tag">x${ps.length}</span>` : '') : ucardLocked(c)}${canEdit() ? `<label class="btnlike small ophoto" title="ใส่รูปนักแข่ง (ใช้กับทุกการ์ดของคนนี้ + โหมดอื่น)">📷 ${esc(c.name)}${libPhoto(c.name) ? ' ✓' : ''}<input type="file" accept="image/*" data-act="ophoto" data-name="${esc(c.name)}" data-set="${esc(set)}" hidden></label><button class="small ophoto" data-act="opaste" data-name="${esc(c.name)}" data-set="${esc(set)}" title="วางรูปจากคลิปบอร์ด (มือถือ/คอม)">📋 วาง</button>` : ''}</div>`; }).join('')}</div>`).join('')}`);
 }
 function ucardLocked(c) {
   return `<div class="ucard uc-sm uc-locked ${c.year ? 'uc-ti' : ''}" ${c.year ? `style="--yc:${YEAR_COL[c.year] || '#777'}"` : ''}><div class="ucrib">${c.place ? (c.place === 1 ? 'CHAMPION' : c.place === 2 ? 'FINALIST' : 'TOP ' + c.place) : 'THAILAND'}</div><div class="uctop"><div class="ucovr num">??</div><div class="ucpos">${POS_SHORT[c.pos]}</div></div><div class="ucface">${canEdit() && libPhoto(c.name) ? `<span class="avatar" style="width:46px;height:46px;filter:brightness(0) opacity(.85)"><img src="${libPhoto(c.name)}" alt=""></span>` : '<span class="ucsil"></span>'}</div><div class="ucname">???</div><div class="uclabel">ยังไม่มีการ์ดใบนี้</div></div>`;
@@ -6393,12 +6522,14 @@ function oslotPick(slot) {
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
-  if (!/^o(mode|play|buy|packdone|packopen|packall|sell|slot|setslot|auto|cf|shopgo|set)$/.test(a)) return;
+  if (!/^o(mode|play|buy|packdone|packopen|packall|sell|slot|setslot|auto|cf|shopgo|set|diff|paste)$/.test(a)) return;
   e.stopPropagation();
   if (a === 'omode') return enterOnlineMode(el.dataset.view);
   if (!isOnline()) return;
   if (a === 'oplay') return onlinePlay();
   if (a === 'oset') return osetView(el.dataset.set);
+  if (a === 'opaste') { (async () => { try { if (!navigator.clipboard || !navigator.clipboard.read) throw 0; const items = await navigator.clipboard.read(); for (const it of items) { const ty = it.types.find(x => x.startsWith('image/')); if (ty) { const blob = await it.getType(ty); return utSetPhoto(el.dataset.name, new File([blob], 'paste', { type: ty }), el.dataset.set); } } toast('คลิปบอร์ดไม่มีรูป — กดค้างที่รูปแล้วเลือก "คัดลอกรูปภาพ" ก่อน'); } catch (e) { toast('เบราว์เซอร์นี้ไม่ให้อ่านคลิปบอร์ด — ใช้ปุ่ม 📷 เลือกรูปแทน'); } })(); return; }
+  if (a === 'odiff') { if (!DIFF[el.dataset.v]) return; if (S.friendly && S.friendly.online) return toast('มีแมตช์ค้างอยู่ — แข่งให้จบก่อนค่อยเปลี่ยนระดับ'); S.ut.diff = el.dataset.v; save(); return renderShell(); }
   if (a === 'obuy') { const sel = document.querySelector('[data-act=oyear]'); if (sel) OSHOP_YEAR = +sel.value; return onlineBuy(el.dataset.id); }
   if (a === 'opackopen') return packOpen(el.closest('.packov'));
   if (a === 'opackall') return packOpen(el.closest('.packov'), true);
@@ -6420,7 +6551,7 @@ async function utSetPhoto(name, file, set) {
   try {
     const url = await fileToDataURL(file, 120, 'image/jpeg');
     LIB.players[name] = url; LIB_LC = null; libSaveLocal(); if (S) hydrateImages();
-    if (typeof webOn === 'function' && webOn() && WEB.admin && typeof webPushLibrary === 'function') webPushLibrary();
+    if (typeof webOn === 'function' && webOn() && WEB.admin && typeof webPushLibrary === 'function') webPushLibrary(); else if (typeof scheduleCloudSave === 'function') scheduleCloudSave(800);
     toast(`ใส่รูป ${name} แล้ว`); if (S && S.mode === 'online') save(); OPH_ACTIVE = name; osetView(set);
     setTimeout(() => { const z = document.querySelector(`.ophz[data-ophname="${CSS.escape(name)}"]`); if (z) { z.focus({ preventScroll: true }); z.classList.add('izok'); setTimeout(() => z.classList.remove('izok'), 900); } }, 30);
   } catch (err) { toast('อ่านไฟล์รูปไม่ได้'); }
@@ -6445,7 +6576,7 @@ document.addEventListener('change', async e => {
 
 {
   const WEBMODE = !(window.claude && window.claude.use) && typeof supabase !== 'undefined' && !!supabase.createClient;
-  try { libLoadLocal(); if (WEBMODE) webGateLoading('กำลังเชื่อมต่อ…'); else { load(); renderStart(); } } catch (e) { console.error(e); renderStart(); }
+  try { libLoadLocal(); libLoadKv(); if (WEBMODE) webGateLoading('กำลังเชื่อมต่อ…'); else { load(); renderStart(); } } catch (e) { console.error(e); renderStart(); }
   cloudBoot();
   if (typeof webBoot === 'function') webBoot();
 }
