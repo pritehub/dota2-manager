@@ -491,6 +491,11 @@ td.r{text-align:right}td.c{text-align:center}
 .uc-thai .ucrib{background:linear-gradient(90deg,#a51931,#2d2a4a 30% 70%,#a51931);color:#ffe08a}
 .uc-thai .ucname{color:#ffe08a}.uc-thai .uclabel{color:#fff}
 .uc-final{background:radial-gradient(120% 90% at 50% 0%,#5d7184,#1c2733 70%);color:#e6eef5;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #c9d6e2}
+.uc-third{background:radial-gradient(120% 90% at 50% 0%,#7a5236,#2a1810 72%);color:#f6dcc4;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #d39a6a}
+.uc-fourth{background:radial-gradient(120% 90% at 50% 0%,#2f5d5a,#10211f 72%);color:#d7f2ee;box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #7fc7bd}
+.uc-locked{background:linear-gradient(160deg,#1a1f22,#0b0e10);color:#5b6a6e;box-shadow:inset 0 0 0 2px #2c3a3e}.uc-locked .ucrib{background:rgba(255,255,255,.04);color:#6f7f83}
+.ucsil{display:block;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#000 0 30%,transparent 31%),radial-gradient(ellipse 70% 45% at 50% 100%,#000 0 98%,transparent 100%);background-color:#14191b;box-shadow:inset 0 0 0 2px #263236}
+.oset[data-act]{cursor:pointer}.oset[data-act]:hover{border-color:var(--gold2);transform:translateY(-1px)}
 .uc-champ{background:radial-gradient(120% 90% at 50% 10%,#5a3b12,#140c04 72%);color:#ffe7a6;box-shadow:0 0 22px rgba(255,196,80,.45),0 8px 22px rgba(0,0,0,.5),inset 0 0 0 3px #f3c36a}
 .uc-champ::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 38%,rgba(255,210,110,.35),transparent 70%);pointer-events:none}
 .ucshine{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-60%);animation:ucshine 4.5s ease-in-out infinite;pointer-events:none}
@@ -563,6 +568,19 @@ td.r{text-align:right}td.c{text-align:center}
 .thf.big{width:96px;height:64px;border-radius:6px}
 .coin{display:inline-block;width:1em;height:1em;vertical-align:-.12em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e9bd45 45%,#a8771c);box-shadow:inset 0 0 0 2px #b8862b}
 @media (max-width:760px){.ucard{--w:128px}.uc-lg{--w:160px}.uc-sm{--w:84px}.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ophoto{margin-top:4px;font-size:11.5px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 7px;min-height:26px}
+
+/* สีธีมการ์ด TI ตามปี (อันดับยังแยกด้วยขอบ: ทอง/เงิน/ทองแดง/เขียวน้ำทะเล) */
+.ucard.uc-ti{background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 85%,#fff 15%),color-mix(in srgb,var(--yc) 30%,#060606) 70%,#060606);color:#fff}
+.ucard.uc-ti .ucname{text-shadow:0 2px 4px rgba(0,0,0,.6)}.ucard.uc-ti .uclabel,.ucard.uc-ti .ucstats{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.ucard.uc-ti.uc-champ{box-shadow:0 0 22px color-mix(in srgb,var(--yc) 60%,#ffc850),0 8px 22px rgba(0,0,0,.5),inset 0 0 0 3px #f3c36a}
+.ucard.uc-ti.uc-champ .ucrib{background:linear-gradient(90deg,#8a6420,#f3c36a,#8a6420);color:#2a1a04}
+.ucard.uc-ti.uc-final{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #d8e2ea}.ucard.uc-ti.uc-final .ucrib{background:linear-gradient(90deg,#6c7a86,#e6eef4,#6c7a86);color:#1d252c}
+.ucard.uc-ti.uc-third{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 3px #d39a6a}.ucard.uc-ti.uc-third .ucrib{background:linear-gradient(90deg,#7a4a28,#e0a878,#7a4a28);color:#2a160a}
+.ucard.uc-ti.uc-fourth{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.45)}.ucard.uc-ti.uc-fourth .ucrib{background:rgba(0,0,0,.5);color:#fff}
+.ucard.uc-ti.uc-locked{background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 22%,#111),#070808 70%);color:#6c7a7e;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--yc) 35%,#222)}
+.ucard.uc-ti.uc-locked .ucrib{background:rgba(255,255,255,.05);color:#7d8b8f}
 </style>
 </head>
 <body>
@@ -711,6 +729,7 @@ function hydrateImages() {
 // สะท้อนการเปลี่ยนรูปในเกมกลับเข้าคลัง (S ถูก hydrate จากคลังแล้ว ดังนั้นรูปที่หายจาก S = ผู้เล่นลบเอง)
 function libSync() {
   if (!S) return;
+  if (S.mode) return libSaveLocal(); // โหมดดราฟต์/ออนไลน์: ไม่เขียนทับคลังรูปจากเซฟ
   for (const t of Object.values(S.teams)) { if (t.logo) LIB.teams[t.id] = t.logo; else delete LIB.teams[t.id]; }
   for (const p of Object.values(S.players)) { if (p.photo) LIB.players[p.name] = p.photo; else if (!p.retired) delete LIB.players[p.name]; }
   LIB.heroes = Object.assign({}, S.heroImages || {}); LIB.heroAdj = Object.assign({}, S.heroImgAdj || {});
@@ -5906,23 +5925,66 @@ const isOnline = () => !!(S && S.mode === 'online');
 const onlineHas = () => { try { return !!localStorage.getItem(ONLINE_KEY); } catch (e) { return false; } };
 
 // ---- ข้อมูลชุดการ์ด TI: [ปี, ทีมแชมป์, [[ชื่อ,ประเทศ,ตำแหน่ง,กัปตัน?]x5], ทีมรองแชมป์, [...]] ----
+// ทีม 4 อันดับแรกของแต่ละปี: [ปี, [[อันดับ, ทีม, [[ชื่อ,ประเทศ,ตำแหน่ง,กัปตัน?]x5]], ...]] (อันดับที่หาแหล่งยืนยันตำแหน่งไม่ได้ ไม่ใส่)
 const TI_SETS = [
-  [2011, "Na'Vi", [['Artstyle', 'UA', 1, 1], ['Dendi', 'UA', 2], ['LighTofHeaveN', 'RU', 3], ['XBOCT', 'UA', 4], ['Puppey', 'EE', 5]], null, null],
-  [2012, 'Invictus Gaming', [['Zhou', 'CN', 1, 1], ['Ferrari_430', 'CN', 2], ['YYF', 'CN', 3], ['ChuaN', 'MY', 4], ['Faith', 'CN', 5]], "Na'Vi", [['XBOCT', 'UA', 1], ['Dendi', 'UA', 2], ['LighTofHeaveN', 'RU', 3], ['ARS-ART', 'RU', 4], ['Puppey', 'EE', 5, 1]]],
-  [2013, 'Alliance', [['Loda', 'SE', 1, 1], ['s4', 'SE', 2], ['AdmiralBulldog', 'SE', 3], ['Akke', 'SE', 4], ['EGM', 'SE', 5]], "Na'Vi", [['XBOCT', 'UA', 1], ['Dendi', 'UA', 2], ['Funn1k', 'UA', 3], ['KuroKy', 'DE', 4], ['Puppey', 'EE', 5, 1]]],
-  [2014, 'Newbee', [['Hao', 'CN', 1], ['Mu', 'CN', 2], ['xiao8', 'CN', 3, 1], ['Banana', 'CN', 4], ['SanSheng', 'CN', 5]], null, null],
-  [2015, 'Evil Geniuses', [['Fear', 'US', 1], ['SumaiL', 'PK', 2], ['UNiVeRsE', 'US', 3], ['Aui_2000', 'CA', 4], ['ppd', 'US', 5, 1]], 'CDEC', [['Agressif', 'CN', 1], ['Shiki', 'CN', 2], ['Xz', 'CN', 3], ['Q', 'CN', 4], ['garder', 'CN', 5]]],
-  [2016, 'Wings Gaming', [['shadow', 'CN', 1], ['bLink', 'CN', 2], ['Faith_bian', 'CN', 3], ['y`', 'CN', 4, 1], ['iceice', 'CN', 5]], 'Digital Chaos', [['Resolut1on', 'UA', 1], ['w33', 'RO', 2], ['Moo', 'US', 3], ['Saksa', 'MK', 4], ['MiSeRy', 'NL', 5, 1]]],
-  [2017, 'Team Liquid', [['MATUMBAMAN', 'FI', 1], ['Miracle-', 'JO', 2], ['MinD_ContRoL', 'BG', 3], ['GH', 'LB', 4], ['KuroKy', 'DE', 5, 1]], 'Newbee', [['Moogy', 'CN', 1], ['Sccc', 'CN', 2], ['kpii', 'CN', 3], ['Kaka', 'CN', 4, 1], ['Faith', 'CN', 5]]],
-  [2018, 'OG', [['ana', 'AU', 1], ['Topson', 'FI', 2], ['Ceb', 'FR', 3], ['JerAx', 'FI', 4], ['N0tail', 'DK', 5, 1]], 'PSG.LGD', [['Ame', 'CN', 1], ['Maybe', 'CN', 2], ['Chalice', 'CN', 3], ['fy', 'CN', 4, 1], ['xNova', 'MY', 5]]],
-  [2019, 'OG', [['ana', 'AU', 1], ['Topson', 'FI', 2], ['Ceb', 'FR', 3], ['JerAx', 'FI', 4], ['N0tail', 'DK', 5, 1]], 'Team Liquid', [['Miracle-', 'JO', 1], ['w33', 'RO', 2], ['MinD_ContRoL', 'BG', 3], ['GH', 'LB', 4], ['KuroKy', 'DE', 5, 1]]],
-  [2021, 'Team Spirit', [['Yatoro', 'UA', 1], ['TorontoTokyo', 'RU', 2], ['Collapse', 'RU', 3], ['Mira', 'UA', 4], ['Miposhka', 'RU', 5, 1]], 'PSG.LGD', [['Ame', 'CN', 1], ['NothingToSay', 'MY', 2], ['Faith_bian', 'CN', 3, 1], ['XinQ', 'CN', 4], ['y`', 'CN', 5]]],
-  [2022, 'Tundra Esports', [['Skiter', 'SK', 1], ['Nine', 'FI', 2], ['33', 'IL', 3], ['Saksa', 'MK', 4], ['Sneyking', 'US', 5, 1]], 'Team Secret', [['Crystallis', 'NL', 1], ['Nisha', 'PL', 2], ['Resolut1on', 'UA', 3], ['Zayac', 'KG', 4], ['Puppey', 'EE', 5, 1]]],
-  [2023, 'Team Spirit', [['Yatoro', 'UA', 1], ['Larl', 'RU', 2], ['Collapse', 'RU', 3], ['Mira', 'UA', 4], ['Miposhka', 'RU', 5, 1]], 'Gaimin Gladiators', [['dyrachyo', 'RU', 1], ['Quinn', 'US', 2], ['Ace', 'DK', 3], ['tOfu', 'DE', 4], ['Seleri', 'DK', 5, 1]]],
-  [2024, 'Team Liquid', [['miCKe', 'SE', 1], ['Nisha', 'PL', 2], ['33', 'IL', 3], ['Boxi', 'SE', 4], ['Insania', 'SE', 5, 1]], 'Gaimin Gladiators', [['dyrachyo', 'RU', 1], ['Quinn', 'US', 2], ['Ace', 'DK', 3], ['tOfu', 'DE', 4], ['Seleri', 'DK', 5, 1]]],
-  [2025, 'Team Falcons', [['Skiter', 'SK', 1], ['Malr1ne', 'RU', 2], ['ATF', 'JO', 3], ['Cr1t-', 'DK', 4], ['Sneyking', 'US', 5, 1]], 'Xtreme Gaming', [['Ame', 'CN', 1], ['Xm', 'CN', 2], ['Xxs', 'CN', 3], ['XinQ', 'CN', 4], ['xNova', 'MY', 5]]],
-  [2026, 'Team Spirit', [['Yatoro', 'UA', 1], ['Larl', 'RU', 2], ['Collapse', 'RU', 3], ['rue', 'RU', 4], ['not me', 'RU', 5]], 'Team Vision', [['Satanic', 'RU', 1], ['No[o]ne', 'UA', 2], ['Noticed', 'RU', 3], ['9Class', 'RU', 4], ['Dukalis', 'RU', 5]]],
+  [2011, [[1, "Na'Vi", [['Artstyle', 'UA', 1, 1], ['Dendi', 'UA', 2], ['LighTofHeaveN', 'RU', 3], ['XBOCT', 'UA', 4], ['Puppey', 'EE', 5]]]]],
+  [2012, [[1, 'Invictus Gaming', [['Zhou', 'CN', 1, 1], ['Ferrari_430', 'CN', 2], ['YYF', 'CN', 3], ['ChuaN', 'MY', 4], ['Faith', 'CN', 5]]],
+    [2, "Na'Vi", [['XBOCT', 'UA', 1], ['Dendi', 'UA', 2], ['LighTofHeaveN', 'RU', 3], ['ARS-ART', 'RU', 4], ['Puppey', 'EE', 5, 1]]],
+    [3, 'LGD Gaming', [['Sylar', 'CN', 1], ['xiao8', 'CN', 2], ['Yao', 'CN', 3], ['DD', 'CN', 4], ['DDC', 'MO', 5]]]]],
+  [2013, [[1, 'Alliance', [['Loda', 'SE', 1, 1], ['s4', 'SE', 2], ['AdmiralBulldog', 'SE', 3], ['Akke', 'SE', 4], ['EGM', 'SE', 5]]],
+    [2, "Na'Vi", [['XBOCT', 'UA', 1], ['Dendi', 'UA', 2], ['Funn1k', 'UA', 3], ['KuroKy', 'DE', 4], ['Puppey', 'EE', 5, 1]]],
+    [4, 'TongFu', [['Hao', 'CN', 1], ['Mu', 'CN', 2], ['KingJ', 'CN', 3], ['Banana', 'CN', 4], ['SanSheng', 'CN', 5]]]]],
+  [2014, [[1, 'Newbee', [['Hao', 'CN', 1], ['Mu', 'CN', 2], ['xiao8', 'CN', 3, 1], ['Banana', 'CN', 4], ['SanSheng', 'CN', 5]]],
+    [2, 'Vici Gaming', [['Sylar', 'CN', 1], ['Super', 'CN', 2], ['rOtK', 'CN', 3, 1], ['fy', 'CN', 4], ['Fenrir', 'CN', 5]]],
+    [3, 'Evil Geniuses', [['Mason', 'US', 1], ['Arteezy', 'CA', 2], ['UNiVeRsE', 'US', 3], ['zai', 'SE', 4], ['ppd', 'US', 5, 1]]],
+    [4, 'Team DK', [['BurNIng', 'CN', 1, 1], ['Mushi', 'MY', 2], ['iceiceice', 'SG', 3], ['LaNm', 'CN', 4], ['X!!', 'CN', 5]]]]],
+  [2015, [[1, 'Evil Geniuses', [['Fear', 'US', 1], ['SumaiL', 'PK', 2], ['UNiVeRsE', 'US', 3], ['Aui_2000', 'CA', 4], ['ppd', 'US', 5, 1]]],
+    [2, 'CDEC', [['Agressif', 'CN', 1], ['Shiki', 'CN', 2], ['Xz', 'CN', 3], ['Q', 'CN', 4], ['garder', 'CN', 5]]],
+    [3, 'LGD Gaming', [['Sylar', 'CN', 1], ['Maybe', 'CN', 2], ['Yao', 'CN', 3], ['xiao8', 'CN', 4, 1], ['MMY!', 'CN', 5]]],
+    [4, 'Vici Gaming', [['Hao', 'CN', 1], ['Super', 'CN', 2], ['iceiceice', 'SG', 3], ['fy', 'CN', 4], ['Fenrir', 'CN', 5]]]]],
+  [2016, [[1, 'Wings Gaming', [['shadow', 'CN', 1], ['bLink', 'CN', 2], ['Faith_bian', 'CN', 3], ['y`', 'CN', 4, 1], ['iceice', 'CN', 5]]],
+    [2, 'Digital Chaos', [['Resolut1on', 'UA', 1], ['w33', 'RO', 2], ['Moo', 'US', 3], ['Saksa', 'MK', 4], ['MiSeRy', 'NL', 5, 1]]],
+    [3, 'Evil Geniuses', [['Fear', 'US', 1], ['SumaiL', 'PK', 2], ['UNiVeRsE', 'US', 3], ['zai', 'SE', 4], ['ppd', 'US', 5, 1]]],
+    [4, 'Fnatic', [['Mushi', 'MY', 1, 1], ['MidOne', 'MY', 2], ['Ohaiyo', 'MY', 3], ['DJ', 'PH', 4], ['343', 'MY', 5]]]]],
+  [2017, [[1, 'Team Liquid', [['MATUMBAMAN', 'FI', 1], ['Miracle-', 'JO', 2], ['MinD_ContRoL', 'BG', 3], ['GH', 'LB', 4], ['KuroKy', 'DE', 5, 1]]],
+    [2, 'Newbee', [['Moogy', 'CN', 1], ['Sccc', 'CN', 2], ['kpii', 'CN', 3], ['Kaka', 'CN', 4, 1], ['Faith', 'CN', 5]]],
+    [3, 'LGD.Forever Young', [['Monet', 'CN', 1], ['Super', 'CN', 2], ['InFlame', 'CN', 3], ['Ah fu', 'MY', 4], ['DDC', 'MO', 5]]],
+    [4, 'LGD Gaming', [['Ame', 'CN', 1], ['Maybe', 'CN', 2], ['eLeVeN', 'CN', 3], ['fy', 'CN', 4, 1], ['Victoria', 'CN', 5]]]]],
+  [2018, [[1, 'OG', [['ana', 'AU', 1], ['Topson', 'FI', 2], ['Ceb', 'FR', 3], ['JerAx', 'FI', 4], ['N0tail', 'DK', 5, 1]]],
+    [2, 'PSG.LGD', [['Ame', 'CN', 1], ['Somnus', 'CN', 2], ['Chalice', 'CN', 3], ['fy', 'CN', 4, 1], ['xNova', 'MY', 5]]],
+    [3, 'Evil Geniuses', [['Arteezy', 'CA', 1], ['SumaiL', 'PK', 2], ['s4', 'SE', 3], ['Cr1t-', 'DK', 4], ['Fly', 'IL', 5, 1]]],
+    [4, 'Team Liquid', [['MATUMBAMAN', 'FI', 1], ['Miracle-', 'JO', 2], ['MinD_ContRoL', 'BG', 3], ['GH', 'LB', 4], ['KuroKy', 'DE', 5, 1]]]]],
+  [2019, [[1, 'OG', [['ana', 'AU', 1], ['Topson', 'FI', 2], ['Ceb', 'FR', 3], ['JerAx', 'FI', 4], ['N0tail', 'DK', 5, 1]]],
+    [2, 'Team Liquid', [['Miracle-', 'JO', 1], ['w33', 'RO', 2], ['MinD_ContRoL', 'BG', 3], ['GH', 'LB', 4], ['KuroKy', 'DE', 5, 1]]],
+    [3, 'PSG.LGD', [['Ame', 'CN', 1], ['Somnus', 'CN', 2], ['Chalice', 'CN', 3], ['fy', 'CN', 4, 1], ['xNova', 'MY', 5]]],
+    [4, 'Team Secret', [['MidOne', 'MY', 1], ['Nisha', 'PL', 2], ['zai', 'SE', 3], ['YapzOr', 'JO', 4], ['Puppey', 'EE', 5, 1]]]]],
+  [2021, [[1, 'Team Spirit', [['Yatoro', 'UA', 1], ['TorontoTokyo', 'RU', 2], ['Collapse', 'RU', 3], ['Mira', 'UA', 4], ['Miposhka', 'RU', 5, 1]]],
+    [2, 'PSG.LGD', [['Ame', 'CN', 1], ['NothingToSay', 'MY', 2], ['Faith_bian', 'CN', 3, 1], ['XinQ', 'CN', 4], ['y`', 'CN', 5]]],
+    [3, 'Team Secret', [['MATUMBAMAN', 'FI', 1], ['Nisha', 'PL', 2], ['zai', 'SE', 3], ['YapzOr', 'JO', 4], ['Puppey', 'EE', 5, 1]]],
+    [4, 'Invictus Gaming', [['flyfly', 'CN', 1], ['Emo', 'CN', 2], ['JT-', 'CN', 3], ['Kaka', 'CN', 4], ['Oli', 'CN', 5, 1]]]]],
+  [2022, [[1, 'Tundra Esports', [['Skiter', 'SK', 1], ['Nine', 'FI', 2], ['33', 'IL', 3], ['Saksa', 'MK', 4], ['Sneyking', 'US', 5, 1]]],
+    [2, 'Team Secret', [['Crystallis', 'NL', 1], ['Nisha', 'PL', 2], ['Resolut1on', 'UA', 3], ['Zayac', 'KG', 4], ['Puppey', 'EE', 5, 1]]],
+    [3, 'Team Liquid', [['MATUMBAMAN', 'FI', 1], ['miCKe', 'SE', 2], ['zai', 'SE', 3], ['Boxi', 'SE', 4], ['Insania', 'SE', 5, 1]]],
+    [4, 'Team Aster', [['Monet', 'CN', 1], ['Ori', 'CN', 2], ['Xxs', 'CN', 3], ['BoBoKa', 'CN', 4], ['Siamese.C', 'CN', 5]]]]],
+  [2023, [[1, 'Team Spirit', [['Yatoro', 'UA', 1], ['Larl', 'RU', 2], ['Collapse', 'RU', 3], ['Mira', 'UA', 4], ['Miposhka', 'RU', 5, 1]]],
+    [2, 'Gaimin Gladiators', [['dyrachyo', 'RU', 1], ['Quinn', 'US', 2], ['Ace', 'DK', 3], ['tOfu', 'DE', 4], ['Seleri', 'DK', 5, 1]]],
+    [3, 'LGD Gaming', [['shiro', 'CN', 1], ['NothingToSay', 'MY', 2], ['niu', 'CN', 3], ['planet', 'CN', 4], ['y`', 'CN', 5, 1]]],
+    [4, 'Team Liquid', [['miCKe', 'SE', 1], ['Nisha', 'PL', 2], ['zai', 'SE', 3], ['Boxi', 'SE', 4], ['Insania', 'SE', 5, 1]]]]],
+  [2024, [[1, 'Team Liquid', [['miCKe', 'SE', 1], ['Nisha', 'PL', 2], ['33', 'IL', 3], ['Boxi', 'SE', 4], ['Insania', 'SE', 5, 1]]],
+    [2, 'Gaimin Gladiators', [['dyrachyo', 'RU', 1], ['Quinn', 'US', 2], ['Ace', 'DK', 3], ['tOfu', 'DE', 4], ['Seleri', 'DK', 5, 1]]],
+    [3, 'Team Falcons', [['Skiter', 'SK', 1], ['Malr1ne', 'RU', 2], ['ATF', 'JO', 3], ['Cr1t-', 'DK', 4], ['Sneyking', 'US', 5, 1]]],
+    [4, 'Tundra Esports', [['Pure', 'RU', 1], ['bzm', 'UA', 2], ['33', 'IL', 3], ['Whitemon', 'ID', 4], ['Ari', '', 5]]]]],
+  [2025, [[1, 'Team Falcons', [['Skiter', 'SK', 1], ['Malr1ne', 'RU', 2], ['ATF', 'JO', 3], ['Cr1t-', 'DK', 4], ['Sneyking', 'US', 5, 1]]],
+    [2, 'Xtreme Gaming', [['Ame', 'CN', 1], ['Xm', 'CN', 2], ['Xxs', 'CN', 3], ['XinQ', 'CN', 4], ['xNova', 'MY', 5]]],
+    [3, 'PARIVISION', [['Satanic', 'RU', 1], ['No[o]ne', 'UA', 2], ['DM', 'RU', 3], ['9Class', 'RU', 4], ['Dukalis', 'RU', 5]]],
+    [4, 'BetBoom Team', [['Pure', 'RU', 1], ['gpk', 'RU', 2], ['MieRo', 'RU', 3], ['Save-', 'MD', 4], ['Kataomi', 'RU', 5]]]]],
+  [2026, [[1, 'Team Spirit', [['Yatoro', 'UA', 1], ['Larl', 'RU', 2], ['Collapse', 'RU', 3], ['not me', 'RU', 4], ['rue', 'RU', 5]]],
+    [2, 'Team Vision', [['Satanic', 'RU', 1], ['No[o]ne', 'UA', 2], ['Noticed', 'RU', 3], ['9Class', 'RU', 4], ['Dukalis', 'RU', 5]]],
+    [3, 'Team Yandex', [['Watson', 'KZ', 1], ['CHIRA_JUNIOR', 'RU', 2], ['DM', 'RU', 3], ['Saksa', 'MK', 4], ['Malady', 'KZ', 5]]],
+    [4, 'BoomBoys', [['Kiritych', 'RU', 1], ['gpk', 'RU', 2], ['MieRo', 'RU', 3], ['Save-', 'MD', 4], ['Kataomi', 'RU', 5]]]]],
 ];
+const YEAR_COL = { 2011: '#7a6552', 2012: '#8a7a66', 2013: '#3f9a80', 2014: '#8b5cc4', 2015: '#d0a73a', 2016: '#c8506a', 2017: '#5f9a9c', 2018: '#9fae45', 2019: '#a84a3c', 2021: '#b08a3e', 2022: '#d0342c', 2023: '#2aa3cc', 2024: '#9a9440', 2025: '#7d4ad0', 2026: '#dcae4c' };
+const PLACE_KIND = { 1: 'champ', 2: 'final', 3: 'third', 4: 'fourth' };
 const TI_NUM = y => y <= 2019 ? y - 2010 : y - 2011; // 2020 ไม่มี TI (โควิด)
 const CARD_STAR = { '23savage': 4, Jabz: 2, Masaros: 1, Dendi: 2, Puppey: 1, s4: 2, Loda: 1, 'Miracle-': 4, SumaiL: 3, ana: 3, Topson: 3, N0tail: 1, KuroKy: 1, Ame: 3, Maybe: 2, Yatoro: 4, Collapse: 3, Nisha: 2, Skiter: 2, '33': 1, Larl: 1, Satanic: 3, Quinn: 1, Zhou: 1, Hao: 2, Mu: 1, Ferrari_430: 2, Artstyle: 1, Malr1ne: 2, 'No[o]ne': 1, BurNIng: 2, w33: 1, Resolut1on: 1, XBOCT: 1, MinD_ContRoL: 1, GH: 1 };
 const THF = '<i class="thf"></i>', COIN = '<i class="coin"></i>';
@@ -5939,14 +6001,16 @@ function utCatalog() {
   // ค่าพลังปัจจุบันของทุกคนในวงการ = ฐานของทุกการ์ด (การ์ดพิเศษคือเวอร์ชันอัปเกรดจากฐานนี้)
   const curOvr = {};
   ROSTERS.forEach(([rank, tname, tag, region, elo, prize, wr, games, coach, roster]) => { const base = teamBaseOvr(elo, prize, wr); roster.forEach(e => { if (e && e[0]) curOvr[e[0]] = clamp(Math.round(base + ((hashStr(e[0]) % 7) - 3) * 0.7 + (STAR_BONUS[e[0]] || 0)), 60, 95); }); });
-  for (const [year, champ, cr, fin, fr] of TI_SETS) {
-    const add = (team, list, kind) => list && list.forEach(([n, cc, pos, cap]) => {
+  const ccLook = {}; ROSTERS.forEach(r => r[9].forEach(e => e && e[0] && (ccLook[e[0].toLowerCase()] = e[1]))); FREE_AGENTS.forEach(f => ccLook[f[0].toLowerCase()] = f[1]);
+  const BASE = { champ: [92, 90, 98, 4, 99], final: [88, 86, 95, 2, 96], third: [86, 84, 93, 1, 94], fourth: [84, 82, 91, 0, 93] }; // [ฐาน, ต่ำสุด, สูงสุด, +จากปัจจุบัน, เพดาน]
+  for (const [year, teams] of TI_SETS) for (const [place, team, list] of teams) {
+    const kind = PLACE_KIND[place], [bs, mn, mx, plus, cap] = BASE[kind];
+    list.forEach(([n, cc, pos, capt]) => {
       const name = nameFix(n); const star = CARD_STAR[name] || CARD_STAR[n] || 0, jit = (hashStr(name + year) % 3) - 1;
-      let ovr = kind === 'champ' ? clamp(92 + star + jit, 90, 98) : clamp(88 + star + jit, 86, 95);
-      if (curOvr[name] != null) ovr = Math.max(ovr, Math.min(kind === 'champ' ? 99 : 96, curOvr[name] + (kind === 'champ' ? 4 : 2))); // การ์ด TI ต้องโหดกว่าการ์ดปัจจุบันของคนเดียวกัน
-      out.push({ key: `TI${year}|${name}`, name, cc, pos, ovr, kind, set: `TI${year}`, year, team, cap: !!cap, label: `TI ${year} • ${team}`, heroes: legHeroes[name] || legHeroes[n] || null });
+      let ovr = clamp(bs + star + jit, mn, mx);
+      if (curOvr[name] != null) ovr = Math.max(ovr, Math.min(cap, curOvr[name] + plus)); // การ์ด TI ต้องโหดกว่าการ์ดปัจจุบันของคนเดียวกัน
+      out.push({ key: `TI${year}|${name}`, name, cc: cc || ccLook[name.toLowerCase()] || '', pos, ovr, kind, place, set: `TI${year}`, year, team, cap: !!capt, label: `TI ${year} • ${team}`, heroes: legHeroes[name] || legHeroes[n] || null });
     });
-    add(champ, cr, 'champ'); add(fin, fr, 'final');
   }
   // ไทย — การ์ดพิเศษ อัปเกรด +8 จากฝีมือจริง (ขั้นต่ำ 80 อยู่ระหว่างโกลด์กับ TI)
   const thaiSeen = new Set(); const thaiOvr = (b, n) => clamp(Math.max(b + 10, 82) + (CARD_STAR[n] || 0), 82, 94);
@@ -5965,7 +6029,7 @@ function utCatalog() {
 }
 const KIND_INFO = {
   bronze: { name: 'บรอนซ์', sell: 150 }, silver: { name: 'ซิลเวอร์', sell: 400 }, gold: { name: 'โกลด์', sell: 1000 },
-  thai: { name: 'ไทยแลนด์', sell: 1800 }, final: { name: 'TI Finalist', sell: 3500 }, champ: { name: 'TI Champion', sell: 6000 },
+  thai: { name: 'ไทยแลนด์', sell: 1800 }, fourth: { name: 'TI Top 4', sell: 2400 }, third: { name: 'TI Top 3', sell: 2900 }, final: { name: 'TI Finalist', sell: 3500 }, champ: { name: 'TI Champion', sell: 6000 },
 };
 const sellValue = c => Math.round(KIND_INFO[c.kind].sell * (1 + Math.max(0, c.ovr - 80) * 0.06));
 
@@ -5973,10 +6037,10 @@ const sellValue = c => Math.round(KIND_INFO[c.kind].sell * (1 + Math.max(0, c.ov
 const PACKS = [
   { id: 'starter', name: 'แพ็กเริ่มต้น', price: 0, n: 8, desc: 'ฟรีครั้งเดียว • ครบ 5 ตำแหน่ง', art: 'starter', once: true, odds: 'บรอนซ์/ซิลเวอร์ล้วน' },
   { id: 'cur', name: 'แพ็กนักแข่งปัจจุบัน', price: 2500, n: 5, desc: 'การ์ดปี 2026', art: 'cur', odds: 'ต่อใบ: โกลด์ 6% • ซิลเวอร์ 30% • บรอนซ์ 64%' },
-  { id: 'gold', name: 'แพ็กโกลด์พรีเมียม', price: 7500, n: 5, desc: 'การันตีโกลด์ 1 ใบ', art: 'gold', odds: 'ใบแรกโกลด์ • ใบอื่นโกลด์ 15% • TI Finalist 1.5%' },
+  { id: 'gold', name: 'แพ็กโกลด์พรีเมียม', price: 7500, n: 5, desc: 'การันตีโกลด์ 1 ใบ', art: 'gold', odds: 'ใบแรกโกลด์ • ใบอื่นโกลด์ 15% • การ์ด TI (Top 3–4) 1.5%' },
   { id: 'thai', name: 'แพ็กไทยแลนด์', price: 6000, n: 3, desc: 'การันตีการ์ดไทย 1 ใบ', art: 'thai', odds: 'ใบแรกไทย (ใบเก่ง ๆ ออกยาก) • ใบอื่นไทย 12% นอกนั้นการ์ดปัจจุบัน' },
-  { id: 'ti', name: 'แพ็ก The International (เลือกปี)', price: 15000, n: 3, desc: 'เลือกปี TI', art: 'ti', pickYear: true, odds: 'ใบแรก TI ปีนั้น (แชมป์ 10%) • ใบอื่น TI 20% นอกนั้นโกลด์' },
-  { id: 'mega', name: 'แพ็กตำนาน TI ทุกยุค', price: 32000, n: 5, desc: 'การ์ด TI ทุกปี', art: 'mega', odds: 'การันตี TI 2 ใบ (แชมป์ 12% ต่อใบ) • ที่เหลือโกลด์' },
+  { id: 'ti', name: 'แพ็ก The International (เลือกปี)', price: 15000, n: 3, desc: 'เลือกปี TI', art: 'ti', pickYear: true, odds: 'ใบแรก TI ปีนั้น: แชมป์ 10% • รองแชมป์ 25% • ที่ 3 30% • ที่ 4 35% | ใบอื่น TI 20% นอกนั้นโกลด์' },
+  { id: 'mega', name: 'แพ็กตำนาน TI ทุกยุค', price: 32000, n: 5, desc: 'การ์ด TI ทุกปี', art: 'mega', odds: 'การันตี TI 2 ใบ: แชมป์ 12% • รองแชมป์ 25% • ที่ 3 30% • ที่ 4 33% | ที่เหลือโกลด์' },
 ];
 // สุ่มแบบถ่วงน้ำหนัก: ยิ่ง OVR สูงยิ่งออกยาก
 function pickW(arr, f = 0.7) { if (!arr.length) return null; const mn = Math.min(...arr.map(c => c.ovr)); const w = arr.map(c => Math.pow(f, c.ovr - mn)); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < arr.length; i++) { r -= w[i]; if (r <= 0) return arr[i]; } return arr[arr.length - 1]; }
@@ -5985,11 +6049,11 @@ function packRoll(pack, year) {
   const cur = C.filter(c => c.set === 'CUR'), gold = cur.filter(c => c.kind === 'gold'), silver = cur.filter(c => c.kind === 'silver'), bronze = cur.filter(c => c.kind === 'bronze');
   const ti = C.filter(c => c.set.startsWith('TI')), th = C.filter(c => c.kind === 'thai');
   const curCard = () => { const r = Math.random(); return r < 0.06 ? pickW(gold) : r < 0.36 ? pickW(silver) : pickFrom(bronze); };
-  const tiCard = (list, champP) => { const ch = list.filter(c => c.kind === 'champ'), fi = list.filter(c => c.kind === 'final'); return pickW(Math.random() < champP || !fi.length ? ch : fi, 0.75); };
+  const tiCard = (list, champP) => { const r = Math.random(); const want = r < champP ? 'champ' : r < champP + 0.25 ? 'final' : r < champP + 0.55 ? 'third' : 'fourth'; let pool = list.filter(c => c.kind === want); if (!pool.length) pool = list; return pickW(pool, 0.75); };
   const res = [];
   if (pack.id === 'starter') { const low = cur.filter(c => c.ovr <= 79); for (let pos = 1; pos <= 5; pos++) res.push(pickFrom(low.filter(c => c.pos === pos))); for (let i = 0; i < 3; i++) res.push(pickFrom(cur.filter(c => c.ovr <= 78))); }
   if (pack.id === 'cur') for (let i = 0; i < pack.n; i++) res.push(curCard());
-  if (pack.id === 'gold') { res.push(pickW(gold)); for (let i = 1; i < pack.n; i++) { const r = Math.random(); res.push(r < 0.015 ? pickW(ti.filter(c => c.kind === 'final'), 0.75) : r < 0.165 ? pickW(gold) : curCard()); } }
+  if (pack.id === 'gold') { res.push(pickW(gold)); for (let i = 1; i < pack.n; i++) { const r = Math.random(); res.push(r < 0.015 ? pickW(ti.filter(c => c.kind === 'fourth' || c.kind === 'third'), 0.75) : r < 0.165 ? pickW(gold) : curCard()); } }
   if (pack.id === 'thai') { res.push(pickW(th, 0.6)); for (let i = 1; i < pack.n; i++) res.push(Math.random() < 0.12 ? pickW(th, 0.6) : curCard()); }
   if (pack.id === 'ti') { const ys = ti.filter(c => c.year === year); res.push(tiCard(ys, 0.10)); for (let i = 1; i < pack.n; i++) res.push(Math.random() < 0.2 ? tiCard(ys, 0.10) : pickW(gold)); }
   if (pack.id === 'mega') { for (let i = 0; i < 2; i++) res.push(tiCard(ti, 0.12)); for (let i = 2; i < pack.n; i++) res.push(pickW(gold)); }
@@ -6013,7 +6077,7 @@ const utClub = () => Object.values(S.players).filter(p => p.card && p.teamId ===
 function onlineNew() {
   UID = 1;
   S = { mode: 'online', version: 1, legendsVer: 4, season: 2027, week: 1, userTeam: 'ONU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now(),
-    ut: { catVer: 3, coins: 10000, div: 10, pts: 0, w: 0, l: 0, best: 10, log: [], opened: 0, starter: false } };
+    ut: { catVer: 4, coins: 10000, div: 10, pts: 0, w: 0, l: 0, best: 10, log: [], opened: 0, starter: false } };
   const nm = (typeof webName === 'function' && typeof WEB !== 'undefined' && WEB.user) ? webName() : 'ผู้จัดการ';
   S.teams.ONU = { id: 'ONU', name: `${nm} FC`, manager: nm, region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: 'hsl(170 60% 50%)', results: [], trophies: [], balance: 0, seasonPrize: 0 };
 }
@@ -6022,9 +6086,9 @@ function enterOnlineMode(view) {
   let ok = false; try { const raw = localStorage.getItem(ONLINE_KEY); if (raw) { S = JSON.parse(raw); ok = true; } } catch (e) { }
   if (!ok) onlineNew();
   UID = Object.keys(S.players).length + 20000;
-  if ((S.ut.catVer || 1) < 3) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
+  if ((S.ut.catVer || 1) < 4) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
     for (const p of utClub()) { const c = utCard(p); if (!c) continue; const keep = { id: p.id }; delete S.players[p.id]; const np = utMakePlayer(c); delete S.players[np.id]; np.id = keep.id; S.players[keep.id] = np; }
-    S.ut.catVer = 3; utRefresh();
+    S.ut.catVer = 4; utRefresh();
   }
   hydrateImages();
   VIEW = view || 'ohub'; save(); renderShell();
@@ -6096,8 +6160,8 @@ function ucardHtml(c, p, opts = {}) {
   const st = p ? [['LAN', p.attrs.laning], ['FAR', p.attrs.farming], ['MEC', p.attrs.mechanics], ['TF', p.attrs.teamfight], ['VIS', p.attrs.vision], ['MEN', p.attrs.mental]] : null;
   const heroes = (c.heroes || (p ? Object.entries(p.heroes).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([h]) => h) : [])).slice(0, 3);
   const face = p ? avatar(p, sz === 'lg' ? 92 : sz === 'sm' ? 46 : 66) : `<span class="avatar" style="width:66px;height:66px;font-size:24px">${esc(c.name.slice(0, 2).toUpperCase())}</span>`;
-  const ribbon = k === 'champ' ? `<div class="ucrib">🏆 CHAMPION TI${TI_NUM(c.year)}</div>` : k === 'final' ? `<div class="ucrib">🥈 FINALIST TI${TI_NUM(c.year)}</div>` : k === 'thai' ? `<div class="ucrib">${THF} THAILAND</div>` : '';
-  return `<div class="ucard uc-${k} uc-${sz} ${opts.cls || ''}" ${opts.act ? `data-act="${opts.act}" data-id="${opts.id || ''}" data-key="${esc(c.key)}"` : ''}>
+  const ribbon = k === 'champ' ? `<div class="ucrib">🏆 CHAMPION TI${TI_NUM(c.year)}</div>` : k === 'final' ? `<div class="ucrib">🥈 FINALIST TI${TI_NUM(c.year)}</div>` : k === 'third' ? `<div class="ucrib">🥉 TOP 3 • TI${TI_NUM(c.year)}</div>` : k === 'fourth' ? `<div class="ucrib">TOP 4 • TI${TI_NUM(c.year)}</div>` : k === 'thai' ? `<div class="ucrib">${THF} THAILAND</div>` : '';
+  return `<div class="ucard uc-${k} uc-${sz} ${c.year ? 'uc-ti' : ''} ${opts.cls || ''}" ${c.year ? `style="--yc:${YEAR_COL[c.year] || '#777'}"` : ''} ${opts.act ? `data-act="${opts.act}" data-id="${opts.id || ''}" data-key="${esc(c.key)}"` : ''}>
     <div class="ucshine"></div>${ribbon}${(() => { const lg = utTeamLogo(c.team); return lg ? `<img class="uclogo" src="${lg}" alt="">` : ''; })()}
     <div class="uctop"><div class="ucovr num">${c.ovr}</div><div class="ucpos">${POS_SHORT[c.pos]}</div><div class="uccc">${esc(c.cc)}</div>${c.cap ? '<div class="uccap" title="กัปตัน">C</div>' : ''}</div>
     <div class="ucface">${face}</div>
@@ -6147,10 +6211,10 @@ function vOnlineClub() {
   let list = ps.slice(); if (OCF.f !== 'all') list = list.filter(p => { const c = utCard(p); return OCF.f === 'ti' ? c.set.startsWith('TI') : OCF.f === 'thai' ? c.kind === 'thai' : c.set === 'CUR'; });
   list.sort((a, b) => OCF.sort === 'ovr' ? utCard(b).ovr - utCard(a).ovr : a.name.localeCompare(b.name));
   const inXI = new Set(Object.values(S.teams.ONU.lineup));
-  const sets = TI_SETS.map(([y, champ]) => { const all = C.filter(c => c.year === y); const have = all.filter(c => owned.has(c.key)).length; return `<div class="oset ${have === all.length ? 'done' : ''}"><b>TI ${y}</b><span>${esc(champ)}</span><div class="obar sm"><i style="width:${have / all.length * 100}%"></i></div><small>${have}/${all.length}</small></div>`; }).join('');
+  const sets = TI_SETS.map(([y, ts]) => { const all = C.filter(c => c.year === y); const have = all.filter(c => owned.has(c.key)).length; return `<div class="oset ${have === all.length ? 'done' : ''}" style="border-left:4px solid ${YEAR_COL[y]}" data-act="oset" data-set="TI${y}"><b>TI ${y}</b><span>${esc(ts[0][1])} • ${ts.length} ทีม</span><div class="obar sm"><i style="width:${have / all.length * 100}%"></i></div><small>${have}/${all.length}</small></div>`; }).join('');
   const th = C.filter(c => c.kind === 'thai'), thHave = th.filter(c => owned.has(c.key)).length;
   return `<div class="viewhead"><div><h1>คลับ & สมุดสะสม</h1><p>การ์ดทั้งหมด ${ps.length} ใบ • ขายการ์ดที่ไม่ใช้เพื่อเอาเหรียญไปเปิดแพ็กใหม่</p></div></div>
-  <div class="panel"><h3>สมุดสะสม</h3><div class="osets">${sets}<div class="oset th ${thHave === th.length ? 'done' : ''}"><b>${THF} ไทย</b><span>Thailand</span><div class="obar sm"><i style="width:${thHave / th.length * 100}%"></i></div><small>${thHave}/${th.length}</small></div></div></div>
+  <div class="panel"><h3>สมุดสะสม</h3><div class="osets">${sets}<div class="oset th ${thHave === th.length ? 'done' : ''}" data-act="oset" data-set="TH"><b>${THF} ไทย</b><span>Thailand</span><div class="obar sm"><i style="width:${thHave / th.length * 100}%"></i></div><small>${thHave}/${th.length}</small></div></div></div>
   <div class="row" style="margin:14px 0;gap:6px;flex-wrap:wrap">${[['all', 'ทั้งหมด'], ['ti', '🏆 TI'], ['thai', THF + ' ไทย'], ['cur', '2026']].map(([k, l]) => `<button class="small ${OCF.f === k ? 'primary' : ''}" data-act="ocf" data-k="f" data-v="${k}">${l}</button>`).join('')}<span style="flex:1"></span>${[['ovr', 'เรียง OVR'], ['name', 'เรียงชื่อ']].map(([k, l]) => `<button class="small ${OCF.sort === k ? 'primary' : ''}" data-act="ocf" data-k="sort" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="ogrid">${list.map(p => { const c = utCard(p); return `<div class="ocw">${ucardHtml(c, p)}<div class="row" style="justify-content:center;gap:4px;margin-top:6px">${inXI.has(p.id) ? '<span class="tag g">ตัวจริง</span>' : `<button class="small" data-act="osell" data-id="${p.id}">ขาย +${sellValue(c).toLocaleString()}</button>`}</div></div>`; }).join('') || '<p class="muted">ยังไม่มีการ์ด — ไปเปิดแพ็กที่ร้านค้า</p>'}</div>`;
 }
@@ -6160,9 +6224,9 @@ function vOnlineShop() {
   return `<div class="viewhead"><div><h1>ร้านค้าแพ็ก</h1><p>ใช้เหรียญจากการแข่งเปิดแพ็ก • การ์ด TI แต่ละปีเป็นคนละใบกัน (นักแข่งคนเดียวมีได้หลายปี) • การ์ดไทยแยกแพ็ก</p></div><div class="stat"><b class="num gold" style="font-size:22px">${COIN} ${U.coins.toLocaleString()}</b></div></div>
   <div class="opacks">${PACKS.filter(pk => !(pk.once && U.starter)).map(pk => `<div class="opack pk-${pk.art}"><div class="opackart"><span>${pk.art === 'thai' ? '<i class="thf big"></i>' : pk.art === 'ti' || pk.art === 'mega' ? '🏆' : pk.art === 'gold' ? '⭐' : pk.art === 'starter' ? '🎁' : '🃏'}</span><b>${pk.name}</b></div>
     <div class="opackinfo"><div class="muted" style="font-size:13px">${pk.desc} • ${pk.n} ใบ</div><div class="dim" style="font-size:12px">🎲 ${pk.odds}</div>
-    ${pk.pickYear ? `<select data-act="oyear">${TI_SETS.map(([y, ch]) => `<option value="${y}" ${y === OSHOP_YEAR ? 'selected' : ''}>TI${TI_NUM(y)} • ${y} • ${esc(ch)}</option>`).join('')}</select>` : ''}
+    ${pk.pickYear ? `<select data-act="oyear">${TI_SETS.map(([y, ts]) => `<option value="${y}" ${y === OSHOP_YEAR ? 'selected' : ''}>TI${TI_NUM(y)} • ${y} • แชมป์ ${esc(ts[0][1])} (${ts.length} ทีม)</option>`).join('')}</select>` : ''}
     <button class="primary" data-act="obuy" data-id="${pk.id}" ${U.coins < pk.price ? 'disabled' : ''}>${pk.price ? `${COIN} ${pk.price.toLocaleString()}` : 'รับฟรี'}</button></div></div>`).join('')}</div>
-  <div class="panel" style="margin-top:14px"><h3>ประเภทการ์ด</h3><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start">${['bronze', 'silver', 'gold', 'thai', 'final', 'champ'].map(k => { const c = utCatalog().find(x => x.kind === k && (k !== 'thai' || x.name === 'Masaros') && (k !== 'champ' || x.name === 'Yatoro')) || utCatalog().find(x => x.kind === k); const pv = makePlayer({ name: c.name, country: c.cc, pos: c.pos, target: c.ovr, age: 24, seedKey: c.key }); pv.photo = libPhoto(c.name); return `<div style="text-align:center">${ucardHtml(c, pv, { size: 'sm' })}<div class="muted" style="font-size:12px;margin-top:4px">${KIND_INFO[k].name}</div></div>`; }).join('')}</div></div>`;
+  <div class="panel" style="margin-top:14px"><h3>ประเภทการ์ด</h3><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start">${['bronze', 'silver', 'gold', 'thai', 'fourth', 'third', 'final', 'champ'].map(k => { const c = utCatalog().find(x => x.kind === k && (k !== 'thai' || x.name === 'Masaros') && (k !== 'champ' || x.name === 'Yatoro')) || utCatalog().find(x => x.kind === k); const pv = makePlayer({ name: c.name, country: c.cc, pos: c.pos, target: c.ovr, age: 24, seedKey: c.key }); pv.photo = libPhoto(c.name); return `<div style="text-align:center">${ucardHtml(c, pv, { size: 'sm' })}<div class="muted" style="font-size:12px;margin-top:4px">${KIND_INFO[k].name}</div></div>`; }).join('')}</div></div>`;
 }
 function onlineBuy(id) {
   const pk = PACKS.find(x => x.id === id), U = S.ut; if (!pk) return;
@@ -6205,6 +6269,19 @@ function packOpen(ov, instant) {
     });
   }, charge);
 }
+function osetView(set) {
+  const C = utCatalog(); const club = utClub(); const own = {}; club.forEach(p => { (own[p.card] = own[p.card] || []).push(p); });
+  const cards = C.filter(c => c.set === set).sort((a, b) => (a.place || 0) - (b.place || 0) || a.pos - b.pos || b.ovr - a.ovr);
+  const have = cards.filter(c => own[c.key]).length;
+  const title = set === 'TH' ? 'การ์ดไทยแลนด์' : `The International ${set.slice(2)} (TI${TI_NUM(+set.slice(2))})`;
+  const groups = set === 'TH' ? [['', cards]] : [1, 2, 3, 4].map(pl => [pl, cards.filter(c => c.place === pl)]).filter(g => g[1].length);
+  const PL = { 1: '🏆 แชมป์', 2: '🥈 รองแชมป์', 3: '🥉 อันดับ 3', 4: 'อันดับ 4' };
+  openModal(`<h2>${esc(title)} <span class="muted" style="font-size:15px">สะสมแล้ว ${have}/${cards.length}</span></h2>${canEdit() ? '<p class="muted" style="font-size:13px">⭐ แอดมิน: กด 📷 ใต้การ์ดเพื่อใส่รูปนักแข่ง — รูปเดียวใช้กับทุกการ์ดของคนนั้น ทุกปี และทุกโหมด (ขึ้นคลังกลางให้ทุกคนเห็น)</p>' : ''}<div class="obar"><i style="width:${have / cards.length * 100}%"></i></div>
+    ${groups.map(([pl, list]) => `${pl ? `<h3 style="margin:14px 0 8px">${PL[pl]} • ${esc(list[0].team)}</h3>` : ''}<div class="ogrid">${list.map(c => { const ps = own[c.key]; return `<div class="ocw">${ps ? ucardHtml(c, ps[0], { size: 'sm' }) + (ps.length > 1 ? `<span class="tag">x${ps.length}</span>` : '') : ucardLocked(c)}${canEdit() ? `<label class="btnlike small ophoto" title="ใส่รูปนักแข่ง (ใช้กับทุกการ์ดของคนนี้ + โหมดอื่น)">📷 ${esc(c.name)}${libPhoto(c.name) ? ' ✓' : ''}<input type="file" accept="image/*" data-act="ophoto" data-name="${esc(c.name)}" data-set="${esc(set)}" hidden></label>` : ''}</div>`; }).join('')}</div>`).join('')}`);
+}
+function ucardLocked(c) {
+  return `<div class="ucard uc-sm uc-locked ${c.year ? 'uc-ti' : ''}" ${c.year ? `style="--yc:${YEAR_COL[c.year] || '#777'}"` : ''}><div class="ucrib">${c.place ? (c.place === 1 ? 'CHAMPION' : c.place === 2 ? 'FINALIST' : 'TOP ' + c.place) : 'THAILAND'}</div><div class="uctop"><div class="ucovr num">??</div><div class="ucpos">${POS_SHORT[c.pos]}</div></div><div class="ucface">${canEdit() && libPhoto(c.name) ? `<span class="avatar" style="width:46px;height:46px;filter:brightness(0) opacity(.85)"><img src="${libPhoto(c.name)}" alt=""></span>` : '<span class="ucsil"></span>'}</div><div class="ucname">???</div><div class="uclabel">ยังไม่มีการ์ดใบนี้</div></div>`;
+}
 function oslotPick(slot) {
   const t = S.teams.ONU; const cur = t.lineup[slot]; const inXI = new Set(Object.values(t.lineup));
   const xiNames = new Set([...inXI].filter(id => id !== cur).map(id => S.players[id] && S.players[id].name));
@@ -6215,11 +6292,12 @@ function oslotPick(slot) {
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
-  if (!/^o(mode|play|buy|packdone|packopen|packall|sell|slot|setslot|auto|cf|shopgo)$/.test(a)) return;
+  if (!/^o(mode|play|buy|packdone|packopen|packall|sell|slot|setslot|auto|cf|shopgo|set)$/.test(a)) return;
   e.stopPropagation();
   if (a === 'omode') return enterOnlineMode(el.dataset.view);
   if (!isOnline()) return;
   if (a === 'oplay') return onlinePlay();
+  if (a === 'oset') return osetView(el.dataset.set);
   if (a === 'obuy') { const sel = document.querySelector('[data-act=oyear]'); if (sel) OSHOP_YEAR = +sel.value; return onlineBuy(el.dataset.id); }
   if (a === 'opackopen') return packOpen(el.closest('.packov'));
   if (a === 'opackall') return packOpen(el.closest('.packov'), true);
@@ -6235,7 +6313,17 @@ document.addEventListener('click', e => {
   if (a === 'oauto') { utAutoLineup(); save(); toast('จัดทีมที่ดีที่สุดให้แล้ว'); return renderShell(); }
   if (a === 'ocf') { OCF[el.dataset.k] = el.dataset.v; return renderView(); }
 }, true);
-document.addEventListener('change', e => { const el = e.target.closest && e.target.closest('[data-act=oyear]'); if (el) OSHOP_YEAR = +el.value; });
+document.addEventListener('change', async e => {
+  const el = e.target.closest && e.target.closest('[data-act=oyear],[data-act=ophoto]'); if (!el) return;
+  if (el.dataset.act === 'oyear') { OSHOP_YEAR = +el.value; return; }
+  if (!canEdit() || !el.files[0]) return;
+  try {
+    const url = await fileToDataURL(el.files[0], 120, 'image/jpeg'); const name = el.dataset.name;
+    LIB.players[name] = url; LIB_LC = null; libSaveLocal(); if (S) hydrateImages();
+    if (typeof webOn === 'function' && webOn() && WEB.admin && typeof webPushLibrary === 'function') webPushLibrary();
+    toast(`ใส่รูป ${name} แล้ว`); if (S && S.mode === 'online') save(); osetView(el.dataset.set);
+  } catch (err) { toast('อ่านไฟล์รูปไม่ได้'); }
+});
 
 {
   const WEBMODE = !(window.claude && window.claude.use) && typeof supabase !== 'undefined' && !!supabase.createClient;
