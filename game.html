@@ -3489,7 +3489,7 @@ function renderStart() {
         ${st ? `<div class="mcareer">${badge(t, 64)}<b>${esc(t.name)}</b></div><div class="mmeta"><div><small>วันที่แข่งขัน</small>${dateStr(st.season, st.week)}</div><div><small>บันทึกครั้งล่าสุด</small>${fmtD(st.savedAt)}</div><div><small>ซีซั่น</small>${st.season} • สัปดาห์ ${st.week}</div></div>` : '<div class="mmeta"><div>กดเพื่อเริ่มคุมทีม Dota 2 อาชีพทีมแรกของคุณ</div></div>'}</button>
       <div class="mrow3">
         <button class="mtile" data-act="mnew"><span class="mtt">เริ่มเกมใหม่</span><small>เริ่มอาชีพผู้จัดการทีม (โหมดเนื้อเรื่อง) เลือกทีมจริง ${ROSTERS.length} ทีม</small></button>
-        <button class="mtile" data-act="mload"><span class="mtt">โหลดเกม</span><small>เล่นต่อ / นำเข้าเซฟ / กู้คืนเซฟสำรอง</small></button>
+        <button class="mtile" data-act="menuload"><span class="mtt">โหลดเกม</span><small>เล่นต่อ / นำเข้าเซฟ / กู้คืนเซฟสำรอง</small></button>
         <button class="mtile" data-act="omode"><span class="mtt">ออนไลน์</span><small>Ultimate Team เปิดการ์ด ไต่ดิวิชั่น${on ? ' • มีเซฟอยู่' : ''}</small></button>
       </div>
       <div class="mrow2">
@@ -3814,7 +3814,7 @@ document.addEventListener('click', async e => {
     case 'mnew': if (S && S.mode) { save(); S = null; load(); } renderTeamPick(); break;
     case 'mpage': menuPage(el.dataset.v); break;
     case 'mwhatsnew': openModal(`<h2>มีอะไรใหม่?</h2>${WHATSNEW.map(([v, l]) => `<h3 style="margin-top:12px">เวอร์ชัน ${v}</h3><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`); break;
-    case 'mload': openModal(`<h2>โหลดเกม</h2><div class="mloadl">
+    case 'menuload': openModal(`<h2>โหลดเกม</h2><div class="mloadl">
       ${storyHas() ? '<button class="primary" data-act="loadgame">▶ เล่นอาชีพผู้จัดการต่อ</button>' : '<p class="muted">ยังไม่มีเซฟโหมดเนื้อเรื่อง</p>'}
       ${draftHas() ? '<button data-act="dmode">🔀 เล่น Shuffle Draft ต่อ</button>' : ''}${onlineHas() ? '<button data-act="omode">🃏 เล่น Ultimate Team ต่อ</button>' : ''}
       <button data-act="importopen">📥 นำเข้าเซฟ (.json)</button>
