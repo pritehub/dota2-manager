@@ -4280,6 +4280,79 @@ document.addEventListener('input', e => { if (e.target.dataset && e.target.datas
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.act === 'dpos') { DR.f.pos = e.target.value; renderDraft(); } });
 
 // =====================================================================
+// แปลงชื่ออังกฤษ → อักษรไทย ให้เสียงพากย์ไทยอ่านเป็นคำ (ไม่สะกดทีละตัวอักษร)
+// ใช้พจนานุกรมสำหรับชื่อดัง/ฮีโร่ + กฎถอดเสียงอัตโนมัติสำหรับชื่ออื่น
+// =====================================================================
+const TH_DICT = {
+  // ศัพท์เกม
+  gg: 'จีจี', spirit: 'สปิริต', liquid: 'ลิควิด', falcons: 'ฟัลคอนส์', secret: 'ซีเคร็ท', tundra: 'ทุนดรา', yandex: 'ยานเดกซ์', vision: 'วิชั่น', parivision: 'พาริวิชั่น', navi: 'นาวี', "na'vi": 'นาวี', og: 'โอจี', lgd: 'แอลจีดี', xtreme: 'เอกซ์ตรีม', gaming: 'เกมมิ่ง', esports: 'อีสปอร์ต', betboom: 'เบ็ทบูม', boomboys: 'บูมบอยส์', aurora: 'ออโรร่า', nigma: 'นิกม่า', galaxy: 'กาแล็กซี่', heroic: 'ฮีโร่อิก', tidebound: 'ไทด์บาวด์', tp: 'ทีพี', bkb: 'บีเคบี', mmr: 'เอ็มเอ็มอาร์', mvp: 'เอ็มวีพี', ti: 'ทีไอ', aegis: 'อีจิส', roshan: 'โรชาน', radiant: 'เรเดียนท์', dire: 'ไดร์', carry: 'แครี่', mid: 'มิด', offlane: 'ออฟเลน', support: 'ซัพพอร์ต', ancient: 'เอนเชียนต์', tormentor: 'ทอร์เมนเตอร์', smoke: 'สโม้ก', ward: 'วาร์ด', rapier: 'เรเปียร์', team: 'ทีม', vs: 'ปะทะ', game: 'เกม', push: 'พุช', gank: 'แก๊ง', farm: 'ฟาร์ม', buyback: 'บายแบ็ค', shard: 'ชาร์ด', aghanim: 'อากานิม',
+  // ฮีโร่ที่ถอดเสียงยาก
+  'anti-mage': 'แอนตี้เมจ', antimage: 'แอนตี้เมจ', invoker: 'อินโวคเกอร์', pudge: 'พัดจ์', puck: 'พัค', axe: 'แอ็กซ์', io: 'ไอโอ', chen: 'เฉิน', enigma: 'อีนิกม่า', tidehunter: 'ไทด์ฮันเตอร์', magnus: 'แม็กนัส', mars: 'มาร์ส', zeus: 'ซุส', lina: 'ลีน่า', lion: 'ไลออน', rubick: 'รูบิค', earthshaker: 'เอิร์ธเชคเกอร์', 'earth spirit': 'เอิร์ธสปิริต', 'storm spirit': 'สตอร์มสปิริต', 'ember spirit': 'เอ็มเบอร์สปิริต', 'void spirit': 'วอยด์สปิริต', 'faceless void': 'เฟซเลสวอยด์', juggernaut: 'จั๊กเกอร์นอต', 'phantom assassin': 'แฟนทอมแอสแซสซิน', 'phantom lancer': 'แฟนทอมแลนเซอร์', 'templar assassin': 'เทมพลาร์แอสแซสซิน', 'shadow fiend': 'แชโดว์ฟีนด์', 'monkey king': 'มังกี้คิง', morphling: 'มอร์ฟลิง', terrorblade: 'เทอเรอร์เบลด', medusa: 'เมดูซ่า', spectre: 'สเปกเตอร์', 'naga siren': 'นาก้าไซเรน', 'lone druid': 'โลนดรูอิด', "nature's prophet": 'เนเจอร์สพรอเฟท', 'troll warlord': 'โทรลวอร์ลอร์ด', lifestealer: 'ไลฟ์สตีลเลอร์', sven: 'สเวน', slark: 'สลาร์ค', luna: 'ลูน่า', gyrocopter: 'ไจโรคอปเตอร์', weaver: 'วีฟเวอร์', 'crystal maiden': 'คริสตัลเมเดน', 'shadow shaman': 'แชโดว์ชาแมน', 'witch doctor': 'วิชด็อกเตอร์', 'treant protector': 'ทรีแอนท์โพรเทคเตอร์', 'ancient apparition': 'เอนเชียนต์แอพพาริชั่น', 'ogre magi': 'โอเกอร์เมไจ', enchantress: 'เอนชานเทรส', oracle: 'ออราเคิล', dazzle: 'แดซเซิล', mirana: 'มิราน่า', tusk: 'ทัสก์', 'dark seer': 'ดาร์กเซียร์', batrider: 'แบทไรเดอร์', beastmaster: 'บีสต์มาสเตอร์', 'centaur warrunner': 'เซนทอร์', timbersaw: 'ทิมเบอร์ซอว์', underlord: 'อันเดอร์ลอร์ด', clockwerk: 'คล็อกเวิร์ก', windranger: 'วินด์เรนเจอร์', 'queen of pain': 'ควีนออฟเพน', 'outworld destroyer': 'เอาท์เวิลด์เดสทรอยเยอร์', leshrac: 'เลชแร็ค', visage: 'วิซาจ', 'night stalker': 'ไนท์สตอล์คเกอร์', pugna: 'พักน่า', disruptor: 'ดิสรัปเตอร์', undying: 'อันดายอิ้ง', 'elder titan': 'เอลเดอร์ไททัน', 'sand king': 'แซนด์คิง', meepo: 'มีโป้', brewmaster: 'บรูว์มาสเตอร์', hoodwink: 'ฮู้ดวิงก์', snapfire: 'สแนปไฟร์', 'nyx assassin': 'นิกซ์แอสแซสซิน', 'bounty hunter': 'บาวน์ตี้ฮันเตอร์', 'spirit breaker': 'สปิริตเบรกเกอร์', 'keeper of the light': 'คีปเปอร์ออฟเดอะไลท์', silencer: 'ไซเลนเซอร์', venomancer: 'วีโนแมนเซอร์', 'dragon knight': 'ดราก้อนไนท์', razor: 'เรเซอร์', sniper: 'สไนเปอร์', marci: 'มาร์ซี', primal: 'ไพรมอล', 'primal beast': 'ไพรมอลบีสต์', muerta: 'มูเอร์ตา', ringmaster: 'ริงมาสเตอร์', kez: 'เคซ', dawnbreaker: 'ดอว์นเบรกเกอร์', 'death prophet': 'เดธพรอเฟท', bristleback: 'บริสเทิลแบ็ค', 'wraith king': 'เรธคิง', 'legion commander': 'ลีเจียนคอมมานเดอร์', 'skywrath mage': 'สกายเรธเมจ', 'winter wyvern': 'วินเทอร์ไวเวิร์น', 'vengeful spirit': 'เวนจ์ฟูลสปิริต', 'arc warden': 'อาร์ควอร์เดน', 'abaddon': 'อาบัดดอน', 'alchemist': 'อัลเคมิสต์', 'kunkka': 'คุนก้า', 'tinker': 'ทิงเกอร์', 'techies': 'เทคกี้ส์', 'grimstroke': 'กริมสโตรก', 'pangolier': 'แพงโกลิเออร์', 'phoenix': 'ฟีนิกซ์', 'slardar': 'สลาร์ดาร์', 'ursa': 'เออร์ซ่า', 'viper': 'ไวเปอร์', 'huskar': 'ฮัสการ์', 'chaos knight': 'เคออสไนท์', 'drow ranger': 'โดรว์เรนเจอร์', 'riki': 'ริกิ', 'clinkz': 'คลิงซ์', 'broodmother': 'บรูดมาเธอร์', 'jakiro': 'จาคิโร่', 'lich': 'ลิช', 'necrophos': 'เนโครฟอส', 'omniknight': 'ออมนิไนท์', 'tiny': 'ไทนี่', 'zeus ': 'ซุส',
+  // นักแข่งดัง (ออกเสียงจริง)
+  yatoro: 'ยาโทโร่', collapse: 'คอลแลปส์', larl: 'ลาร์ล', 'miracle-': 'มิราเคิล', miracle: 'มิราเคิล', dendi: 'เดนดิ', puppey: 'ปั๊ปปี้', n0tail: 'โนเทล', notail: 'โนเทล', topson: 'ท็อปสัน', ana: 'อานา', arteezy: 'อาร์ทีซี่', sumail: 'ซูไมล์', xboct: 'ฮวอสต์', ame: 'อาเมะ', satanic: 'ซาตานิก', 'no[o]ne': 'นูน', noone: 'นูน', skiter: 'สไกเตอร์', '23savage': 'ทเวนตี้ทรีซาเวจ', masaros: 'มาซารอส', kuroky: 'คุโรกิ', miposhka: 'มิโปชก้า', torontotokyo: 'โตรอนโตโตเกียว', mira: 'มิร่า', nisha: 'นิชา', '33': 'เธอร์ตี้ทรี', ceb: 'เซ็บ', jerax: 'เจอแร็กซ์', s4: 'เอสโฟร์', loda: 'โลดา', akke: 'อัคเคะ', egm: 'อีจีเอ็ม', admiralbulldog: 'แอดมิรัลบูลด็อก', fear: 'เฟียร์', universe: 'ยูนิเวิร์ส', ppd: 'พีพีดี', maybe: 'เมย์บี', fy: 'เอฟวาย', burning: 'เบิร์นนิ่ง', xiao8: 'เสี่ยวปา', mu: 'มู', hao: 'ห่าว', zhou: 'โจว', yyf: 'วายวายเอฟ', faith: 'เฟธ', chuan: 'ชวน', 'ferrari_430': 'เฟอร์รารี่', sylar: 'ไซลาร์', 'malr1ne': 'มัลไรน์', atf: 'เอทีเอฟ', 'cr1t-': 'คริต', sneyking: 'สเนย์คิง', watson: 'วัตสัน', pure: 'เพียว', micke: 'มิคกี้', boxi: 'บ็อกซี่', insania: 'อินซาเนีย', quinn: 'ควินน์', dukalis: 'ดูกาลิส', '9class': 'ไนน์คลาส', noticed: 'โนติซด์', rue: 'รู', saksa: 'ซักซา', resolut1on: 'เรโซลูชั่น', 'mind_control': 'มายด์คอนโทรล', matumbaman: 'มาทุมบาแมน', gh: 'จีเอช', 'faith_bian': 'เฟธเปียน', 'y`': 'วาย', blink: 'บลิงก์', jabz: 'แจ๊บซ์', boombui: 'บูมบุ้ย', lionax: 'ไลโอแน็กซ์', fearless: 'เฟียร์เลส', tigger: 'ทิกเกอร์', knp: 'เคเอ็นพี', jenggy: 'เจ๋งกี้', aomqu: 'อ้อมคิว', tnt: 'ทีเอ็นที', mypro: 'มายโปร', noctisak47: 'น็อกติสเอเคโฟร์ตี้เซเว่น', 'neverdie_t': 'เนเวอร์ดาย', whatthe: 'วอทเดอะ', solotic: 'โซโลติก', potnoy: 'พจน้อย', 'nine nz': 'ไนน์เอ็นแซด', q: 'คิว',
+};
+const TH_ON = { b: 'บ', c: 'ค', d: 'ด', f: 'ฟ', g: 'ก', h: 'ฮ', j: 'จ', k: 'ค', l: 'ล', m: 'ม', n: 'น', p: 'พ', q: 'ค', r: 'ร', s: 'ซ', t: 'ท', v: 'ว', w: 'ว', x: 'ซ', y: 'ย', z: 'ซ', ch: 'ช', sh: 'ช', th: 'ธ', ph: 'ฟ', kh: 'ค', gh: 'ก', wh: 'ว', zh: 'จ', ck: 'ค', qu: 'คว', ts: 'ทซ' };
+const TH_CODA = { b: 'บ', c: 'ก', d: 'ด', f: 'ฟ', g: 'ก', k: 'ก', l: 'ล', m: 'ม', n: 'น', p: 'ป', q: 'ก', s: 'ส', t: 'ต', v: 'ฟ', x: 'กซ์', z: 'ซ', ch: 'ช', sh: 'ช', th: 'ธ', ck: 'ก', ng: 'ง', nk: 'งค์', ph: 'ฟ', ts: 'ทส์', ss: 'ส', ll: 'ล', tt: 'ต', nd: 'นด์', nt: 'นต์', rd: 'ร์ด', rt: 'ร์ต', rk: 'ร์ก', rn: 'ร์น', rl: 'ร์ล', st: 'สต์', ks: 'กซ์', ld: 'ลด์', lt: 'ลต์', ft: 'ฟต์', mp: 'มป์', ps: 'ปส์' };
+// แม่แบบสระ: o = เปิด (ไม่มีตัวสะกด), c = ปิด (มีตัวสะกด) • C = พยัญชนะต้น, F = ตัวสะกด
+const TH_V = {
+  a: { o: 'Cา', c: 'CัF' }, e: { o: 'เC', c: 'เC็F' }, i: { o: 'Cิ', c: 'CิF' }, o: { o: 'โC', c: 'C็อF' }, u: { o: 'Cู', c: 'CัF' }, y: { o: 'Cี', c: 'CิF' },
+  ee: { o: 'Cี', c: 'CีF' }, ea: { o: 'Cี', c: 'CีF' }, ie: { o: 'Cี', c: 'CีF' }, oo: { o: 'Cู', c: 'CูF' }, ou: { o: 'Cู', c: 'เCาF' }, ow: { o: 'Cาว', c: 'Cาว' }, au: { o: 'Cอ', c: 'CอF' }, aw: { o: 'Cอ', c: 'CอF' },
+  ai: { o: 'ไC', c: 'ไCF' }, ay: { o: 'เC', c: 'เCF' }, ei: { o: 'เC', c: 'เCF' }, ey: { o: 'เC', c: 'เCF' }, oa: { o: 'โC', c: 'โCF' }, oi: { o: 'Cอย', c: 'Cอย' }, oy: { o: 'Cอย', c: 'Cอย' }, ue: { o: 'Cู', c: 'CูF' }, ui: { o: 'Cุย', c: 'Cุย' },
+  ar: { o: 'Cา', c: 'Cาร์F' }, er: { o: 'เCอร์', c: 'เCอร์F' }, ir: { o: 'เCอร์', c: 'เCิร์F' }, ur: { o: 'เCอร์', c: 'เCิร์F' }, or: { o: 'Cอ', c: 'Cอร์F' },
+};
+const TH_CLUSTER_OK = new Set(['กร', 'กล', 'กว', 'คร', 'คล', 'คว', 'ปร', 'ปล', 'พร', 'พล', 'ตร', 'ทร', 'บร', 'บล', 'ฟร', 'ฟล', 'ดร']);
+function thTranslitWord(w) {
+  let s = w.toLowerCase().replace(/[^a-z]/g, ''); if (!s) return w;
+  s = s.replace(/igh/g, 'ai').replace(/ce$/, 'se');
+  // magic e: save→เซฟ, nine→ไนน์, stroke→สโตรก
+  s = s.replace(/([^aeiou]|^)a([^aeiouyr])e$/, '$1ay$2').replace(/([^aeiou]|^)i([^aeiouyr])e$/, '$1ai$2').replace(/([^aeiou]|^)o([^aeiouyr])e$/, '$1oa$2').replace(/([^aeiou]|^)u([^aeiouyr])e$/, '$1oo$2');
+  if (s.length > 3 && /[^aeiouy]e$/.test(s) && !/le$/.test(s)) s = s.slice(0, -1); // e ท้ายคำไม่ออกเสียง
+  const isV = (k) => 'aeiou'.includes(s[k]) || (s[k] === 'y' && !(k + 1 < s.length && 'aeiou'.includes(s[k + 1]) && (k === 0 || !'aeiou'.includes(s[k - 1]))));
+  const onsetOf = str => { const r = []; let k = 0; while (k < str.length) { const two = str.slice(k, k + 2); if (two.length === 2 && TH_ON[two]) { r.push(TH_ON[two]); k += 2; } else { const c = str[k], nx = str[k + 1] || ''; r.push(c === 'c' && 'eiy'.includes(nx) ? 'ซ' : c === 'g' && 'eiy'.includes(nx) ? 'จ' : (TH_ON[c] || '')); k++; } } const rr = r.filter(Boolean); if (rr.length >= 2 && rr[0] === 'ซ') rr[0] = 'ส'; return rr; };
+  const codaOf = str => TH_CODA[str] || TH_CODA[str.slice(0, 2)] || TH_CODA[str[0]] || '';
+  const syls = []; let k = 0;
+  while (k < s.length) {
+    let j = k; while (j < s.length && !isV(j)) j++;
+    const on = onsetOf(s.slice(k, j));
+    if (j >= s.length) { const prev = syls[syls.length - 1]; const cs = s.slice(k, j); if (prev && !prev.f) prev.f = codaOf(cs); else if (prev) prev.f += (on[0] || '') + '์'; else syls.push({ on, v: 'a', f: '' }); break; }
+    let v = s[j]; const two = s.slice(j, j + 2);
+    if (TH_V[two] && !(two[1] === 'r' && j + 2 < s.length && 'aeiouy'.includes(s[j + 2])) && !(two[1] === 'y' && j + 2 < s.length && 'aeiou'.includes(s[j + 2]))) { v = two; j += 2; } else j++;
+    let e = j; while (e < s.length && !isV(e)) e++;
+    const cs = s.slice(j, e); let f = '';
+    if (e >= s.length) { f = cs ? codaOf(cs) : ''; j = e; }
+    else if (cs.length >= 2) { if (cs.startsWith('ng')) { f = 'ง'; j += 2; } else if (TH_ON[cs.slice(0, 2)] && cs.length === 2) { f = ''; } else { f = TH_CODA[cs[0]] || ''; j += 1; } }
+    syls.push({ on: on.length ? on : ['อ'], v, f }); k = j;
+  }
+  return syls.map(sy => {
+    const on = sy.on; const tpl = TH_V[sy.v] || TH_V.a; const t = sy.f ? tpl.c : tpl.o;
+    const lead = on.length >= 2 ? on.slice(0, -1).join('') : '', last = on[on.length - 1];
+    return lead + t.replace('C', last).replace('F', sy.f || '');
+  }).join('');
+}
+function thName(text) {
+  const raw = String(text).trim(); const key = raw.toLowerCase();
+  if (TH_DICT[key]) return TH_DICT[key];
+  const norm = raw.replace(/\[(\w)\]/g, '$1');
+  if (TH_DICT[norm.toLowerCase()]) return TH_DICT[norm.toLowerCase()];
+  // หาคำ/วลีในพจนานุกรมก่อน (รองรับชื่อฮีโร่หลายคำ) แล้วค่อยถอดเสียงทีละคำ
+  const words = norm.split(/\s+/).filter(Boolean); const out = [];
+  for (let i = 0; i < words.length;) {
+    let hit = null;
+    for (let n = Math.min(4, words.length - i); n >= 1; n--) { const ph = words.slice(i, i + n).join(' ').toLowerCase(); if (TH_DICT[ph]) { hit = [TH_DICT[ph], n]; break; } }
+    if (hit) { out.push(hit[0]); i += hit[1]; continue; }
+    out.push(words[i].replace(/[_`~^|\-]/g, ' ').replace(/(\d)([A-Za-z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2').split(/\s+/).filter(Boolean).map(w => {
+      const k = w.toLowerCase(); if (TH_DICT[k]) return TH_DICT[k];
+      if (/^\d+$/.test(w)) return w; // ตัวเลข เสียงไทยอ่านเองได้
+      if (w.length <= 5 && !/[aeiouyAEIOUY]/.test(w)) return w.toUpperCase().split('').map(c => TH_LETTER[c] || c).join(''); // ตัวย่อ อ่านเป็นตัวอักษร
+      return thTranslitWord(w);
+    }).join(' '));
+    i++;
+  }
+  return out.join(' ');
+}
+const TH_LETTER = { A: 'เอ', B: 'บี', C: 'ซี', D: 'ดี', E: 'อี', F: 'เอฟ', G: 'จี', H: 'เอช', I: 'ไอ', J: 'เจ', K: 'เค', L: 'แอล', M: 'เอ็ม', N: 'เอ็น', O: 'โอ', P: 'พี', Q: 'คิว', R: 'อาร์', S: 'เอส', T: 'ที', U: 'ยู', V: 'วี', W: 'ดับเบิลยู', X: 'เอ็กซ์', Y: 'วาย', Z: 'แซด' };
+
+// =====================================================================
 // ANNOUNCER — แจ้งเตือนกลางจอระหว่างแข่ง (First Blood, Multi-kill, ป้อมแตก, รอชาน ...)
 // + คิลฟีดมุมแมพ + เสียงเอฟเฟกต์สังเคราะห์ (ไม่ต้องใช้ไฟล์เสียง)
 // =====================================================================
@@ -4369,15 +4442,38 @@ function ttsVoices() { try { TTS.voices = speechSynthesis.getVoices() || []; } c
 const ttsThai = () => ttsVoices().filter(v => /^th/i.test(v.lang));
 function ttsPickVoice() { const th = ttsThai(); return th.find(v => v.name === SET.ttsVoice) || th.find(v => /Google|Natural|Online/i.test(v.name)) || th[0] || null; }
 try { speechSynthesis.onvoiceschanged = () => { ttsVoices(); if (typeof VIEW !== 'undefined' && VIEW === 'settings' && document.getElementById('ttsvoice') === null) { } }; } catch (e) { }
+// เสียงอังกฤษสำหรับอ่านชื่อนักแข่ง/ฮีโร่ (เสียงไทยจะสะกดภาษาอังกฤษทีละตัวอักษร)
+function ttsPickEn() { const vs = ttsVoices().filter(v => /^en/i.test(v.lang)); return vs.find(v => /Google US|Natural|Online/i.test(v.name)) || vs.find(v => /en-US/i.test(v.lang)) || vs[0] || null; }
+// ทำชื่อให้อ่านเป็นคำ: No[o]ne→Noone, 9Class→9 Class, XBOCT→Xboct, Faith_bian→Faith bian
+const ttsNormLatin = w => w.replace(/\[(\w)\]/g, '$1').replace(/[_`~^|]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/(\d)([A-Za-z])/g, '$1 $2').replace(/\b([A-Z]{3,})\b/g, x => x[0] + x.slice(1).toLowerCase()).replace(/[!]+/g, '');
+function ttsSegments(text) {
+  const out = []; const re = /[A-Za-z][A-Za-z0-9'\[\]\-_.`!]*(?:\s+[A-Za-z0-9][A-Za-z0-9'\[\]\-_.`!]*)*/g; let last = 0, m;
+  while ((m = re.exec(text))) { if (m.index > last) out.push({ th: true, t: text.slice(last, m.index) }); out.push({ th: false, t: m[0] }); last = m.index + m[0].length; }
+  if (last < text.length) out.push({ th: true, t: text.slice(last) });
+  return out.map(x => ({ ...x, t: x.t.replace(/\s+/g, ' ').trim() })).filter(x => x.t && /[\p{L}\p{N}]/u.test(x.t));
+}
 function ttsSay(text, prio = 1) {
   if (!SET.tts || typeof speechSynthesis === 'undefined') return false;
   const v = ttsPickVoice(); if (!v) return false;
   const now = performance.now();
   if (prio < 2 && (speechSynthesis.speaking || now - TTS.lastBanner < 2500)) return false; // ไม่พากย์ทับเหตุการณ์สำคัญ
   if (prio >= 2 && speechSynthesis.speaking) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim());
-  u.voice = v; u.lang = v.lang; u.rate = SET.ttsRate || 1.15; u.volume = Math.min(1, (SET.ttsVol ?? 90) / 100); u.pitch = 1;
-  speechSynthesis.speak(u); TTS.lastSpeak = now; if (prio >= 2) TTS.lastBanner = now; return true;
+  const clean = text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  const en = SET.ttsEnNames === true ? ttsPickEn() : null;
+  const vol = Math.min(1, (SET.ttsVol ?? 90) / 100), rate = SET.ttsRate || 1.15;
+  if (!en && typeof thName === 'function') { // ค่าเริ่มต้น: แปลงชื่ออังกฤษเป็นอักษรไทย แล้วพูดประโยคเดียวด้วยเสียงไทย (ไม่สะกดทีละตัว ไม่สะดุด)
+    const said = ttsSegments(clean).map(sg => sg.th ? sg.t : thName(sg.t)).join(' ').replace(/[()\[\]{}•|⚔→]/g, ' ').replace(/\s+/g, ' ').trim();
+    const u = new SpeechSynthesisUtterance(said); u.voice = v; u.lang = v.lang; u.rate = rate; u.volume = vol; u.pitch = 1; speechSynthesis.speak(u);
+    TTS.lastSpeak = now; if (prio >= 2) TTS.lastBanner = now; return true;
+  }
+  const segs = ttsSegments(clean);
+  for (const sg of segs) {
+    let voice = v, t = sg.t;
+    if (!sg.th) { t = ttsNormLatin(t); if (en) voice = en; else t = t.toLowerCase(); } // ไม่มีเสียงอังกฤษ → ตัวเล็กให้เสียงไทยอ่านเป็นคำ
+    const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = voice === v ? rate : rate * 1.05; u.volume = vol; u.pitch = 1;
+    speechSynthesis.speak(u);
+  }
+  TTS.lastSpeak = now; if (prio >= 2) TTS.lastBanner = now; return true;
 }
 function ttsStop() { try { speechSynthesis.cancel(); } catch (e) { } }
 // พากย์คำบรรยายผู้บรรยาย (log ที่เป็น 'cast') — เรียกจาก annTick
@@ -5124,7 +5220,7 @@ const hasLocalBackup = () => { try { return !!localStorage.getItem(BACKUP_KEY); 
 // เว็บ GitHub: ใส่ไฟล์ในโฟลเดอร์ music/ ของ repo เช่น music/menu.mp3 → ทุกคนได้ยิน
 // =====================================================================
 const SET_KEY = 'd2em_settings_v1';
-const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false, annOn: true, sfxOn: true, sfxVol: 70, shake: true, tts: true, ttsRate: 1.15, ttsVol: 90, ttsVoice: '', aiHard: false };
+const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false, annOn: true, sfxOn: true, sfxVol: 70, shake: true, tts: true, ttsRate: 1.15, ttsVol: 90, ttsVoice: '', aiHard: false, ttsEnNames: true };
 let SET = { ...SET_DEF };
 function setLoad() { try { SET = { ...SET_DEF, ...JSON.parse(localStorage.getItem(SET_KEY) || '{}') }; } catch (e) { SET = { ...SET_DEF }; } setApply(); }
 function setSave() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } setApply(); }
@@ -5308,6 +5404,7 @@ function vSettings() {
       ${sw('shake', 'เขย่าจอตอนเหตุการณ์ใหญ่', 'รอชาน • Team Wipe • Rampage')}
       <div class="row" style="gap:6px;margin:6px 0 2px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">ทดสอบเสียง:</span>${[['kill', 'คิล'], ['fb', 'First Blood'], ['multi', 'Multi-kill'], ['tower', 'ป้อมแตก'], ['rosh', 'รอชาน'], ['wipe', 'Team Wipe']].map(([k, n]) => `<button class="small ghost" data-act="sfxtest" data-k="${k}">${n}</button>`).join('')}</div>
       <div class="ttsbox">${sw('tts', '🗣️ พากย์ไทยเป็นเสียง', 'อ่านคำบรรยายและแจ้งเตือนออกเสียง (ใช้เสียงภาษาไทยของเครื่อง)')}
+        ${sw('ttsEnNames', '🔤 อ่านชื่อด้วยเสียงอังกฤษแทน (ทางเลือก)', 'ปิดไว้ = แปลงชื่อนักแข่ง/ฮีโร่เป็นอักษรไทยให้เสียงไทยอ่านเป็นคำ (แนะนำ ลื่นสุด) • เปิด = สลับไปใช้เสียงอังกฤษของเครื่องเฉพาะชื่อ ' + (typeof ttsPickEn === 'function' && ttsPickEn() ? '(เครื่องนี้มีเสียงอังกฤษ ✓)' : '(เครื่องนี้ไม่มีเสียงอังกฤษ)'))}
         ${(() => { const th = typeof ttsThai === 'function' ? ttsThai() : []; return th.length ? `<label class="setrow"><span><b>เสียงผู้พากย์</b></span><select data-act="setval" data-k="ttsVoice" id="ttsvoice">${th.map(v => `<option value="${esc(v.name)}" ${SET.ttsVoice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : '<p class="txmsg" style="font-size:13px">⚠️ เครื่องนี้ยังไม่มีเสียงภาษาไทย — Windows: ตั้งค่า → เวลาและภาษา → เพิ่มภาษาไทย (Speech) • Android/iPhone มักมีอยู่แล้ว • ลองเปิดด้วย Chrome/Edge</p>'; })()}
         ${sel('ttsRate', 'ความเร็วพากย์', [[0.9, 'ช้า'], [1.15, 'ปกติ'], [1.4, 'เร็ว'], [1.7, 'เร็วมาก']])}${rng('ttsVol', 'ระดับเสียงพากย์')}<button class="small ghost" data-act="ttstest">▶ ทดสอบเสียงพากย์</button></div>
       ${sw('wardRange', 'แสดงระยะวิชั่นของวอร์ด', 'วงวิชั่น/True Sight และเวลาที่เหลือ')}
@@ -5363,7 +5460,7 @@ document.addEventListener('click', async e => {
   if (a === 'musclr') { await musDbPut(el.dataset.id, null); if (MUS.blobUrl[el.dataset.id]) URL.revokeObjectURL(MUS.blobUrl[el.dataset.id]); delete MUS.blobUrl[el.dataset.id]; delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงในเครื่องนี้แล้ว'); }
   if (a === 'musnow') { MUS.unlocked = true; SET.musicOn = true; setSave(); musicStop(); musicContext(viewMusic(VIEW)); }
   if (a === 'musstop') musicStop();
-  if (a === 'ttstest') { const ok = SET.tts && ttsSay('เฟิร์สบลัด! Yatoro เปิดเลือดใส่ Miracle กลางเลน ไฟต์นี้เดือดแน่นอนครับ', 3); if (!ok) toast(SET.tts ? 'ไม่พบเสียงภาษาไทยในเครื่องนี้' : 'เปิด “พากย์ไทยเป็นเสียง” ก่อน'); }
+  if (a === 'ttstest') { const ok = SET.tts && ttsSay('เฟิร์สบลัด! Yatoro บน Faceless Void เปิดเลือดใส่ Satanic กลางเลน Team Spirit เตรียมตีโรชาน', 3); if (!ok) toast(SET.tts ? 'ไม่พบเสียงภาษาไทยในเครื่องนี้' : 'เปิด “พากย์ไทยเป็นเสียง” ก่อน'); }
   if (a === 'sfxslot') { sfxCtx && sfxCtx(); const id = el.dataset.id; if (!sfxFile(id)) { const map = { double: ['multi', 'DOUBLE KILL'], triple: ['multi', 'TRIPLE KILL'], ultra: ['multi', 'ULTRA KILL'], rampage: ['multi', 'RAMPAGE!'], ancient: ['tower', 'ANCIENT'], steal: ['rosh', 'STOLEN'] }; const isStreak = ['spree', 'dominating', 'megakill', 'unstoppable', 'wickedsick', 'monsterkill', 'godlike', 'beyond'].includes(id); const [k, t] = map[id] || [isStreak ? 'streak' : id, '']; setTimeout(() => sfxSynth(k, { title: t }), 50); } }
   if (a === 'sfxtest' && typeof sfx === 'function') { sfxCtx(); setTimeout(() => sfx(el.dataset.k, { title: el.dataset.k === 'multi' ? 'RAMPAGE!' : '' }), 60); }
   if (a === 'muspushall') musCloudPushAll();
