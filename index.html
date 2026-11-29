@@ -321,6 +321,8 @@ td.r,th.r{text-align:right}
 .gate{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;min-height:calc(100vh - 40px);align-items:stretch}.gateart{border-radius:14px;display:grid;align-items:end;padding:26px;min-height:260px}.gatecard{display:flex;flex-direction:column;gap:10px;justify-content:center;padding:26px}.gatecard label{display:flex;flex-direction:column;gap:4px;font-size:13.5px}.gatecard input{width:100%;padding:10px;font-size:15px}.gatecard .wide{width:100%;padding:11px}.gatetabs{display:flex;gap:6px;margin-bottom:4px}.gatetabs button{flex:1}.gatetabs button.on{background:var(--gold,#c9a45c);color:#111}.gatebar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.gatebar i{display:block;height:100%;width:40%;background:#c9a45c;animation:gatebar 1.1s ease-in-out infinite}@keyframes gatebar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}@media(max-width:760px){.gate{grid-template-columns:1fr}.gateart{min-height:160px}}
 
 .rbar{position:relative}.rbar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(231,205,138,.55) 0 4px,rgba(231,205,138,.18) 4px 8px);border-radius:0 3px 3px 0}.fogbox{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border:1px dashed rgba(201,164,92,.55);border-radius:10px;background:rgba(201,164,92,.07)}
+
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}.setrow span b{display:block;font-weight:600}.setrow small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}.setrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold,#c9a45c)}.setrow input[type=range]{width:150px;accent-color:var(--gold,#c9a45c)}.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -2595,6 +2597,7 @@ function drawRosh(M, ctx) {
   } else { ctx.fillStyle = 'rgba(200,190,255,.75)'; ctx.font = '600 6.5px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(mmss(Math.max(0, M.rosh.respawnAt - M.t)), RP.x, RP.y); }
 }
 function drawWardRanges(M, ctx) {
+  if (typeof SET !== 'undefined' && SET.wardRange === false) return;
   // ระยะวาร์ดของทีมเรา (วาดทับหมอก ให้เห็นชัดว่าสว่างแค่ไหน)
   const vs = M.cfg.userSide || 'R';
   for (const w of M.wards) {
@@ -2680,9 +2683,9 @@ const $ = s => document.querySelector(s);
 let VIEW = 'home', VIEWARG = null;
 const NAV = [
   ['home', '🏠', 'หน้าหลัก'], ['squad', '🧑‍🤝‍🧑', 'ทีม'], ['training', '🎯', 'ฝึกซ้อม'], ['transfers', '💱', 'ตลาดซื้อขาย'],
-  ['events', '🏆', 'ทัวร์นาเมนต์'], ['rankings', '📊', 'อันดับโลก'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['club', '🏛️', 'สโมสร'], ['images', '🖼️', 'คลังรูป'], ['guide', '📖', 'คู่มือ']
+  ['events', '🏆', 'ทัวร์นาเมนต์'], ['rankings', '📊', 'อันดับโลก'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['club', '🏛️', 'สโมสร'], ['images', '🖼️', 'คลังรูป'], ['guide', '📖', 'คู่มือ'], ['settings', '⚙️', 'ตั้งค่า']
 ];
-function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), (typeof SET !== 'undefined' && SET.toastSec ? SET.toastSec : 2.6) * 1000); }
 function openModal(html) { $('#modal .sheet').innerHTML = `<button class="x ghost small" data-act="close">✕</button>` + html; $('#modal').classList.remove('hidden'); }
 function closeModal() { $('#modal').classList.add('hidden'); window._adj = null; }
 const ut = () => S.teams[S.userTeam];
@@ -2977,10 +2980,11 @@ function renderShell() {
   <nav class="side">${NAV.map(([id, ico, lbl]) => `<button class="${VIEW === id ? 'on' : ''}" data-act="nav" data-view="${id}"><span class="ico">${ico}</span><span class="lbl">${lbl}${id === 'home' && unread ? ` <span class="pill">${unread}</span>` : ''}</span></button>`).join('')}</nav>
   <main id="view"></main>`;
   renderView();
+  if (typeof musicContext === 'function' && SM() && SM().classList.contains('hidden')) musicContext(viewMusic(VIEW));
 }
 function renderView() {
   const v = $('#view'); if (!v) return;
-  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam }[VIEW] || vHome;
+  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam, settings: vSettings }[VIEW] || vHome;
   v.innerHTML = fn(VIEWARG);
   window.scrollTo({ top: 0 });
 }
@@ -2988,6 +2992,7 @@ function go(view, arg = null) { VIEW = view; VIEWARG = arg; renderShell(); }
 
 // ---------- start / new game ----------
 function renderStart() {
+  if (typeof musicContext === 'function') musicContext('menu');
   const hasSave = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();
   const list = ROSTERS.map(r => ({ tag: r[2], name: r[1], region: r[3], elo: r[4], prize: r[5], wr: r[6], base: teamBaseOvr(r[4], r[5], r[6]), roster: r[9] }));
   $('#app').innerHTML = `<div class="hero-start" style="grid-column:1/-1">
@@ -3200,8 +3205,6 @@ function vClub() {
       <input type="file" accept="image/*" multiple data-act="uploadlogos">
       <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">ดูชื่อไฟล์ที่ใช้ได้ (${Object.keys(S.teams).length} ทีม)</summary><div style="font-size:12.5px;columns:2;margin-top:6px">${Object.values(S.teams).map(x => `${x.logo ? '✅' : '⬜'} <code>${esc(x.id)}</code> ${esc(x.name)}`).join('<br>')}</div></details>
       <h3 style="margin-top:12px">ถ้วยรางวัล</h3>${t.trophies.map(x => '🏆 ' + esc(x)).join('<br>') || '<p class="muted">ยังไม่มี</p>'}</div>
-    <div class="panel"><h2>เซฟเกม</h2><p class="muted">${CLOUD.ready ? '☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชี claude.ai คุณ (รวมโลโก้และรูปนักแข่ง) — เปิดจากเครื่องไหนก็เล่นต่อได้ ไม่หายแม้ล้างเบราว์เซอร์' : '💾 ตอนนี้เซฟอยู่ในเบราว์เซอร์นี้ (เปิดผ่าน claude.ai เพื่อเซฟขึ้นคลาวด์) — สำรองไว้ด้วยปุ่มด้านล่าง'}</p><p class="dim" style="font-size:12.5px">สถานะ: ${cloudStatusHtml()}</p>
-      <div class="row"><button data-act="exportsave">📋 คัดลอกเซฟ</button><button data-act="importopen">📥 นำเข้าเซฟ</button><button class="danger" data-act="newgame">เริ่มเกมใหม่ (รูปไม่หาย • สำรองเซฟเดิมให้)</button></div><textarea id="savebox" class="hidden" readonly></textarea></div>
   </div>`;
 }
 
@@ -3276,7 +3279,8 @@ document.addEventListener('click', async e => {
     case 'nav': closeModal(); go(el.dataset.view, el.dataset.arg || null); break;
     case 'pickteam': newWorld(el.dataset.tag); VIEW = 'home'; renderShell(); toast('ยินดีต้อนรับ ผู้จัดการ!'); break;
     case 'loadgame': if (load()) { VIEW = 'home'; renderShell(); } else toast('โหลดเซฟไม่สำเร็จ'); break;
-    case 'continue': doContinue(false); break;
+    case 'continue': { const un = S.inbox.filter(m => !m.read).length; if (typeof SET !== 'undefined' && SET.confirmUnread && un) { openModal(`<h2>📬 มีจดหมายยังไม่อ่าน ${un} ฉบับ</h2><p class="muted">อาจมีข้อเสนอซื้อขายหรือข่าวสำคัญ — อ่านก่อนไหม?</p><div class="row"><button class="primary" data-act="nav" data-view="home">📬 ไปอ่านจดหมาย</button><button data-act="continueforce">ดำเนินต่อเลย ▶</button></div>`); break; } doContinue(false); break; }
+    case 'continueforce': closeModal(); doContinue(false); break;
     case 'skip': doContinue(true); break;
     case 'player': playerModal(id); break;
     case 'bidopen': negModal(id); break;
@@ -3416,6 +3420,7 @@ function endSeries() {
   const won = (m.a === S.userTeam ? a > b : b > a);
   if (won && m.round === 'F' && !m.friendly) {
     const t = S.teams[S.userTeam]; const isTI = /International/i.test(m.evName || '');
+    if (typeof musicSting === 'function') musicSting('trophy');
     const mvpLine = (() => { const ps = teamPlayers(t).sort((x, y) => avgForm(y) - avgForm(x)); return ps[0] ? `🏅 MVP ซีรีส์: <b>${esc(ps[0].name)}</b>` : ''; })();
     showMatchScreen(`<div class="trophy"><div class="confetti">${Array.from({ length: 60 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 12) * 0.25}s;background:hsl(${(i * 47) % 360} 80% 60%)"></i>`).join('')}</div>
       <div class="tcup">${isTI ? '🛡️' : '🏆'}</div><div class="tev">${esc(m.evName)}</div><div class="tchamp">CHAMPIONS</div>
@@ -3442,7 +3447,7 @@ function newDraft() {
   const m = SER.m; const gameNo = m.liveGames.length + 1; const us = userSideFor(m, gameNo);
   const teams = us === 'R' ? { R: S.userTeam, D: m.a === S.userTeam ? m.b : m.a } : { D: S.userTeam, R: m.a === S.userTeam ? m.b : m.a };
   DR = { step: 0, bans: { R: [], D: [] }, picks: { R: {}, D: {} }, used: new Set(), us, teams, sel: null, f: { pos: '', q: '', tab: 'pool' }, timerEnd: 0, aiPlan: null, aiPlanHint: pick(['PUSH', 'GANK', 'FARM']) };
-  renderDraft(); draftTick();
+  renderDraft(); draftTick(); if (typeof musicContext === 'function') musicContext('draft');
 }
 function draftPlayers(side) { const t = S.teams[DR.teams[side]]; return Object.fromEntries([1, 2, 3, 4, 5].map(i => [i, S.players[t.lineup[i]]])); }
 function openSlots(side) { return [1, 2, 3, 4, 5].filter(i => !DR.picks[side][i]); }
@@ -3609,8 +3614,9 @@ function startLive(fast) {
   clearInterval(window._lt);
   const style = { [DR.us]: DR.style, [other(DR.us)]: DR.ai };
   const cfg = { R: DR.teams.R, D: DR.teams.D, picks: DR.picks, style: JSON.parse(JSON.stringify(style)), userSide: DR.us };
-  const M = createMatch(cfg); try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
+  const M = createMatch(cfg); try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: (typeof SET !== 'undefined' && SET.liveSpeed) || 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
   if (fast) { runToEnd(M); return postGame(); }
+  if (typeof musicContext === 'function') musicContext('match');
   const tR = S.teams[cfg.R], tD = S.teams[cfg.D];
   const sideCol = s => `<div class="lside" id="lu${s}"></div>`;
   showMatchScreen(`<div class="mhead">${badge(tR, 40)}<b class="rad">${esc(tR.name)}</b><div class="score num" id="lscore">0 : 0</div><b class="dire">${esc(tD.name)}</b>${badge(tD, 40)}</div>
@@ -3627,7 +3633,7 @@ function startLive(fast) {
      <div class="crow"><span class="clbl">แผนหลัก</span>${Object.values(VARIANTS).map(v => `<button class="small" data-act="lstyle" data-k="variant" data-v="${v.id}">${v.icon} ${v.name}</button>`).join('')}</div>
      <div class="crow"><span class="clbl">สไตล์ไฟต์</span>${Object.values(FIGHT_STYLES).map(f => `<button class="small" data-act="lstyle" data-k="fight" data-v="${f.id}">${f.icon} ${f.name}</button>`).join('')}</div>
      <div class="crow"><span class="clbl">ช็อตคอล <span id="lcd" class="muted"></span></span>${SHOTCALLS.map(c => `<button class="small" data-act="lcall" data-v="${c.id}" title="${esc(c.desc)}">${c.th}</button>`).join('')}<button class="small" data-act="lcall" data-v="COACH" id="lcoach">📣 Coach Call</button></div>
-     <div class="row between" style="margin-top:8px"><div class="row">${[1, 2, 4, 8].map(s => `<button class="small ${s === 1 ? 'primary' : ''}" data-act="lspeed" data-v="${s}">${s}x</button>`).join('')}<button class="small" data-act="lpause">⏸</button><button class="small" data-act="lskip">⏭ ข้ามไปจบ</button><button class="small ghost" data-act="lfeedtoggle">📜 ประวัติช็อตคอล</button><button class="small ghost" data-act="lmapbig" title="ขยาย/ย่อแมพ">⛶ ขยายแมพ</button><button class="small ghost" data-act="liconmode" title="สลับไอคอนบนแมพ: รูปฮีโร่ / รูปนักแข่ง">🖼️ ไอคอน: <span id="liconlbl">${(localStorage.getItem('d2em_icon') || 'hero') === 'player' ? 'นักแข่ง' : 'ฮีโร่'}</span></button></div><button class="small danger" data-act="lgg">🏳️ ยอมแพ้</button></div>
+     <div class="row between" style="margin-top:8px"><div class="row">${[1, 2, 4, 8].map(s => `<button class="small ${s === LIVE.speed ? 'primary' : ''}" data-act="lspeed" data-v="${s}">${s}x</button>`).join('')}<button class="small" data-act="lpause">⏸</button><button class="small" data-act="lskip">⏭ ข้ามไปจบ</button><button class="small ghost" data-act="lfeedtoggle">📜 ประวัติช็อตคอล</button><button class="small ghost" data-act="lmapbig" title="ขยาย/ย่อแมพ">⛶ ขยายแมพ</button><button class="small ghost" data-act="liconmode" title="สลับไอคอนบนแมพ: รูปฮีโร่ / รูปนักแข่ง">🖼️ ไอคอน: <span id="liconlbl">${(localStorage.getItem('d2em_icon') || 'hero') === 'player' ? 'นักแข่ง' : 'ฮีโร่'}</span></button></div><button class="small danger" data-act="lgg">🏳️ ยอมแพ้</button></div>
      <div class="feed hidden" id="lfeed" style="margin-top:8px"></div>
     </div></div>
    ${sideCol('D')}</div></div>`);
@@ -3639,6 +3645,7 @@ function startLive(fast) {
     const dtReal = Math.min(0.1, (now - LIVE.last) / 1000); LIVE.last = now;
     if (!LIVE.paused) { LIVE.acc += dtReal * 8 * LIVE.speed; let n = 0; while (LIVE.acc >= 0.25 && n < 400) { stepMatch(M, 0.25); LIVE.acc -= 0.25; n++; if (M.ended) break; } }
     drawMatch(M, cv);
+    if (!LIVE.late && M.t >= 1800 && typeof musicContext === 'function') { LIVE.late = true; musicContext('matchLate'); }
     if (now - LIVE.hudAt > 220) { LIVE.hudAt = now; updateHud(M); }
     if (M.ended) { updateHud(M); setTimeout(postGame, 1400); return; }
     RAF = requestAnimationFrame(loop);
@@ -3690,6 +3697,7 @@ function careerFromResult(res) {
 function postGame() {
   stopLive(); if (!LIVE) return; const M = LIVE.M; const res = matchResult(M); const m = SER.m;
   const winTag = M.cfg[res.winner];
+  if (typeof musicSting === 'function') musicSting(winTag === S.userTeam ? 'victory' : 'defeat');
   m.liveGames.push({ winner: winTag, dur: Math.round(res.duration), kills: res.kills });
   const mvp = careerFromResult(res);
   const tbl = s => `<table><thead><tr><th>ฮีโร่</th><th>ผู้เล่น</th><th class="r">Lv</th><th class="r">K/D/A</th><th class="r">NW</th><th class="r">LH/DN</th><th class="r">ดาเมจ</th><th class="r">เรตติ้ง</th></tr></thead><tbody>${res.players.filter(p => p.side === s).map(p => `<tr><td>${heroChip(p.hero, 24)} <b class="${s === 'R' ? 'rad' : 'dire'}">${esc(p.hero)}</b><div class="pgitems">${p.items.map(it => itemIcon(it, true)).join('')}</div></td><td>${esc(p.pname)}</td><td class="r">${p.lvl}</td><td class="r num">${p.k}/${p.d}/${p.a}</td><td class="r num">${(p.nw / 1000).toFixed(1)}k</td><td class="r num">${p.cs}/${p.dn ?? 0}</td><td class="r num">${((p.dmg || 0) / 1000).toFixed(1)}k${p.heal > 500 ? `<div class="dim" style="font-size:11px">ฮีล ${(p.heal / 1000).toFixed(1)}k</div>` : ''}</td><td class="r num"><b style="color:${p.rating >= 7.5 ? 'var(--good)' : p.rating < 6 ? 'var(--bad)' : 'inherit'}">${p.rating.toFixed(1)}</b></td></tr>`).join('')}</tbody></table>`;
@@ -4152,6 +4160,145 @@ async function restoreBackup() {
 const hasLocalBackup = () => { try { return !!localStorage.getItem(BACKUP_KEY); } catch (e) { return false; } };
 
 // =====================================================================
+// SETTINGS + MUSIC — หน้าตั้งค่า (แยกจากสโมสร) และระบบเพลงตามหน้าจอ
+// การตั้งค่าเก็บในเครื่อง (localStorage) • เพลงที่อัปเก็บใน IndexedDB ของเครื่อง
+// เว็บ GitHub: ใส่ไฟล์ในโฟลเดอร์ music/ ของ repo เช่น music/menu.mp3 → ทุกคนได้ยิน
+// =====================================================================
+const SET_KEY = 'd2em_settings_v1';
+const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false };
+let SET = { ...SET_DEF };
+function setLoad() { try { SET = { ...SET_DEF, ...JSON.parse(localStorage.getItem(SET_KEY) || '{}') }; } catch (e) { SET = { ...SET_DEF }; } setApply(); }
+function setSave() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } setApply(); }
+function setApply() {
+  const d = document.documentElement; d.style.zoom = SET.fontScale === 100 ? '' : String(SET.fontScale / 100);
+  document.body && document.body.classList.toggle('rm', !!SET.reduceMotion);
+  musVolume();
+}
+
+// ---------- เพลง: ช่องเพลงเรียงตามความสำคัญ ----------
+// loop = วนเล่น • sting = เล่นครั้งเดียวแล้วกลับเพลงเดิม • fb = ถ้าไม่มีไฟล์ ใช้ช่องนี้แทน
+const MUSIC_SLOTS = [
+  { id: 'menu', name: 'ธีมหลัก / หน้าเริ่มเกม', where: 'หน้าล็อกอิน • หน้าเลือกทีม', mood: 'มหากาพย์ ยิ่งใหญ่ ปลุกใจ (ธีมประจำเกม)', loop: true, fb: 'hub' },
+  { id: 'hub', name: 'ศูนย์บัญชาการ', where: 'หน้าหลัก • ทีม • ฝึกซ้อม • อันดับ • ฮีโร่ • สโมสร • คลังรูป • ตั้งค่า', mood: 'เบา ๆ ฟังได้นาน ไม่รบกวน (lo-fi / ambient)', loop: true, fb: 'menu' },
+  { id: 'draft', name: 'ดราฟต์', where: 'หน้าแบน/พิกฮีโร่ • เลือกแผน', mood: 'ตึงเครียด จังหวะกลอง ค่อย ๆ บิลด์', loop: true, fb: 'match' },
+  { id: 'match', name: 'ระหว่างแข่ง', where: 'แมตช์สด ช่วงต้น–กลางเกม', mood: 'จังหวะต่อเนื่อง ไม่ดังเกิน (ให้ฟังคอมเมนต์ได้)', loop: true, fb: 'draft' },
+  { id: 'matchLate', name: 'เลทเกม / ไฟต์ชี้ชะตา', where: 'แมตช์สดหลังนาทีที่ 30', mood: 'ดุดัน เร้าใจ ระดับสูงสุด', loop: true, fb: 'match' },
+  { id: 'victory', name: 'ชนะ', where: 'จบเกม/จบซีรีส์ที่ชนะ', mood: 'สั้น 5–20 วิ ฉลองชัย', loop: false, fb: null },
+  { id: 'defeat', name: 'แพ้', where: 'จบเกม/จบซีรีส์ที่แพ้', mood: 'สั้น 5–20 วิ หม่น ๆ', loop: false, fb: null },
+  { id: 'trophy', name: 'ยกถ้วยแชมป์', where: 'หน้าแชมป์ทัวร์ / TI', mood: 'อลังการ ฮีโร่ ๆ (ยาวได้ วนได้)', loop: true, fb: 'victory' },
+  { id: 'transfer', name: 'ตลาดซื้อขาย', where: 'หน้าตลาดซื้อขาย • เจรจา', mood: 'ธุรกิจ ลุ้น ๆ คล้ายข่าวตลาดหุ้น', loop: true, fb: 'hub' },
+  { id: 'tournament', name: 'ทัวร์นาเมนต์', where: 'หน้าทัวร์นาเมนต์ • ตารางแข่ง', mood: 'บรรยากาศสนามแข่ง ก่อนเกมใหญ่', loop: true, fb: 'hub' },
+];
+const MUS = { a: null, b: null, cur: null, curSlot: null, ctx: null, sting: null, unlocked: false, src: {}, probed: {}, blobUrl: {}, fadeT: null };
+const isWebHost = () => !(window.claude && window.claude.use) && /^https?:/.test(location.protocol);
+// IndexedDB เก็บไฟล์เพลงที่อัปเอง
+function musDb() { return new Promise((res, rej) => { try { const r = indexedDB.open('d2em_music', 1); r.onupgradeneeded = () => r.result.createObjectStore('tracks'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function musDbGet(id) { try { const db = await musDb(); return await new Promise(res => { const q = db.transaction('tracks').objectStore('tracks').get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function musDbPut(id, v) { const db = await musDb(); return new Promise((res, rej) => { const tx = db.transaction('tracks', 'readwrite'); v ? tx.objectStore('tracks').put(v, id) : tx.objectStore('tracks').delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+// หาไฟล์ของช่อง: อัปเอง (เครื่องนี้) → music/<id>.mp3|ogg|m4a ใน repo
+async function musResolve(id) {
+  if (MUS.src[id] !== undefined) return MUS.src[id];
+  const rec = await musDbGet(id);
+  if (rec && rec.blob) { MUS.blobUrl[id] && URL.revokeObjectURL(MUS.blobUrl[id]); MUS.blobUrl[id] = URL.createObjectURL(rec.blob); return (MUS.src[id] = { url: MUS.blobUrl[id], from: 'local', name: rec.name }); }
+  if (isWebHost()) for (const ext of ['mp3', 'ogg', 'm4a']) {
+    const u = `music/${id}.${ext}`;
+    try { const r = await fetch(u, { method: 'HEAD', cache: 'no-cache' }); if (r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) return (MUS.src[id] = { url: u, from: 'repo', name: `${id}.${ext}` }); } catch (e) { }
+  }
+  return (MUS.src[id] = null);
+}
+async function musPick(id) { const seen = new Set(); while (id && !seen.has(id)) { seen.add(id); const s = await musResolve(id); if (s) return { id, ...s }; const d = MUSIC_SLOTS.find(x => x.id === id); id = d ? d.fb : null; } return null; }
+function musVolume() { const v = SET.musicOn ? SET.musicVol / 100 : 0; if (MUS.cur && !MUS.fading) MUS.cur.volume = (MUS.sting ? SET.stingVol / 100 * (SET.musicOn ? 1 : 0) : v); }
+function musFade(el, to, ms, done) { const from = el.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / ms); el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else done && done(); }; requestAnimationFrame(step); }
+async function musSwitch(src, loop, vol) {
+  const old = MUS.cur; const el = new Audio(src.url); el.loop = loop; el.volume = SET.fade && old ? 0 : vol; el.preload = 'auto';
+  MUS.cur = el; MUS.curSlot = src.id;
+  try { await el.play(); } catch (e) { MUS.cur = old; MUS.curSlot = old ? MUS.curSlot : null; return false; }
+  if (old) { if (SET.fade) { MUS.fading = true; musFade(old, 0, 900, () => { old.pause(); MUS.fading = false; }); musFade(el, vol, 900); } else old.pause(); }
+  return true;
+}
+// เรียกจากหน้าจอต่าง ๆ: ช่องที่ควรเล่นตอนนี้ (loop)
+async function musicContext(id) {
+  MUS.ctx = id; if (!MUS.unlocked || !SET.musicOn || MUS.sting) return;
+  const src = await musPick(id); if (MUS.ctx !== id || MUS.sting) return;
+  if (!src) { if (MUS.cur) { const o = MUS.cur; MUS.cur = null; MUS.curSlot = null; musFade(o, 0, 700, () => o.pause()); } return; }
+  if (MUS.cur && MUS.curSlot === src.id && MUS.cur.src.endsWith(src.url.replace(/^\.?\//, ''))) return;
+  if (MUS.cur && MUS.curSlot === src.id) return;
+  await musSwitch(src, true, SET.musicVol / 100);
+}
+// เพลงสั้นตอนชนะ/แพ้/แชมป์ แล้วกลับไปเพลงเดิม
+async function musicSting(id) {
+  if (!MUS.unlocked || !SET.musicOn) return;
+  const d = MUSIC_SLOTS.find(x => x.id === id); const src = await musPick(id); if (!src) return;
+  if (d && d.loop) { MUS.ctx = id; return musSwitch(src, true, SET.musicVol / 100); }
+  MUS.sting = id; const ok = await musSwitch(src, false, SET.stingVol / 100);
+  if (!ok) { MUS.sting = null; return; }
+  const el = MUS.cur; el.onended = () => { if (MUS.cur !== el) return; MUS.sting = null; MUS.curSlot = null; const c = MUS.ctx; MUS.ctx = null; musicContext(c || 'hub'); };
+}
+function musicStop() { if (MUS.cur) { MUS.cur.pause(); MUS.cur = null; MUS.curSlot = null; } MUS.sting = null; }
+function viewMusic(v) { return { transfers: 'transfer', events: 'tournament', event: 'tournament' }[v] || 'hub'; }
+document.addEventListener('pointerdown', () => { if (MUS.unlocked) return; MUS.unlocked = true; if (MUS.ctx) { const c = MUS.ctx; MUS.ctx = null; musicContext(c); } }, true);
+
+// ---------- หน้าตั้งค่า ----------
+function vSettings() {
+  const sw = (k, lbl, sub) => `<label class="setrow"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" data-act="setbool" data-k="${k}" ${SET[k] ? 'checked' : ''}></label>`;
+  const sel = (k, lbl, opts, sub) => `<label class="setrow"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><select data-act="setval" data-k="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(SET[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const rng = (k, lbl, sub) => `<label class="setrow"><span><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="row" style="gap:8px"><input type="range" min="0" max="100" step="5" value="${SET[k]}" data-act="setrange" data-k="${k}"><b class="num" style="width:34px;text-align:right" id="rv_${k}">${SET[k]}</b></span></label>`;
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const web = typeof webOn === 'function' && webOn() && WEB.user;
+  const account = web ? `<p>👤 <b>${esc(webName())}</b> <span class="muted">${esc(WEB.user.email)}</span> ${WEB.admin ? '<span class="tag y">⭐ แอดมิน</span>' : ''}</p>
+      <p class="muted" style="font-size:13px">☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชีนี้ทุกครั้งที่เซฟ — ล็อกอินเครื่องไหนก็เล่นต่อได้ • สถานะ: ${esc(WEB.status === 'saved' ? 'บันทึกแล้ว ' + new Date(WEB.at).toLocaleTimeString('th-TH') : WEB.status)}</p>
+      <div class="row" style="flex-wrap:wrap"><button data-act="websavenow">☁️ บันทึกขึ้นคลาวด์ตอนนี้</button><button data-act="webboard">🏆 อันดับเพื่อน</button>${WEB.admin ? '<button data-act="webpushlib">🖼️ อัปคลังรูปกลาง</button>' : ''}<button class="ghost" data-act="weblogout">ออกจากระบบ</button></div>`
+    : `<p class="muted">${typeof CLOUD !== 'undefined' && CLOUD.ready ? '☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชี claude.ai คุณ — เปิดจากเครื่องไหนก็เล่นต่อได้' : '💾 ตอนนี้เซฟอยู่ในเบราว์เซอร์นี้ — สำรองไว้ด้วยปุ่มด้านล่าง'}</p><p class="dim" style="font-size:12.5px">สถานะ: ${typeof cloudStatusHtml === 'function' ? cloudStatusHtml() : '-'}</p>`;
+  const slots = MUSIC_SLOTS.map((d, i) => { const s = MUS.src[d.id]; const st = s === undefined ? '<span class="dim">…</span>' : s ? (s.from === 'local' ? `<span class="tag g" title="${esc(s.name || '')}">💾 เครื่องนี้</span>` : `<span class="tag b" title="${esc(s.name)}">🌐 repo</span>`) : `<span class="dim">— ไม่มี${d.fb ? ` (ใช้ “${MUSIC_SLOTS.find(x => x.id === d.fb).name}” แทน)` : ''}</span>`;
+    return `<tr><td class="num dim">${i + 1}</td><td><b>${d.name}</b> ${d.loop ? '' : '<span class="tag">สั้น</span>'}<div class="muted" style="font-size:12px">${d.where}</div><div class="dim" style="font-size:12px">แนวเพลง: ${d.mood}</div></td><td><code>music/${d.id}.mp3</code></td><td>${st}</td>
+      <td class="r" style="white-space:nowrap"><label class="btnlike small" title="อัปไฟล์เพลง (เก็บในเครื่องนี้)">📁<input type="file" accept="audio/*" data-act="musup" data-id="${d.id}" hidden></label> <button class="small" data-act="mustest" data-id="${d.id}" title="ฟังทดสอบ">▶</button> ${s && s.from === 'local' ? `<button class="small ghost" data-act="musclr" data-id="${d.id}" title="ลบไฟล์ในเครื่องนี้">✕</button>` : ''}</td></tr>`; }).join('');
+  setTimeout(() => { const need = MUSIC_SLOTS.filter(d => MUS.src[d.id] === undefined); if (need.length) Promise.all(need.map(d => musResolve(d.id))).then(() => { if (VIEW === 'settings') renderView(); }); }, 0);
+  return `<div class="viewhead"><div><h1>ตั้งค่า</h1><p>บัญชีและเซฟ • เพลง • การแข่ง • การแสดงผล — การตั้งค่าเก็บในเครื่องนี้</p></div></div>
+  <div class="grid g2">
+    <div class="panel"><h2>👤 บัญชีและเซฟเกม</h2>${account}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button data-act="exportsave">📋 คัดลอกเซฟ</button><button data-act="importopen">📥 นำเข้าเซฟ</button><button data-act="libexport">📦 ส่งออกคลังรูป</button><button class="danger" data-act="newgame">เริ่มเกมใหม่ (รูปไม่หาย • สำรองเซฟเดิมให้)</button></div><textarea id="savebox" class="hidden" readonly></textarea></div>
+    <div class="panel"><h2>🎮 การแข่ง</h2>
+      ${sel('liveSpeed', 'ความเร็วเริ่มต้นของแมตช์สด', [[1, '1x'], [2, '2x'], [4, '4x'], [8, '8x']])}
+      <label class="setrow"><span><b>ขยายแมพเป็นค่าเริ่มต้น</b></span><input type="checkbox" data-act="setls" data-k="d2em_mapbig" ${ls('d2em_mapbig') ? 'checked' : ''}></label>
+      <label class="setrow"><span><b>ไอคอนบนแมพ</b><small>รูปฮีโร่ หรือ รูปนักแข่ง</small></span><select data-act="setlsv" data-k="d2em_icon"><option value="hero" ${ls('d2em_icon') !== 'player' ? 'selected' : ''}>ฮีโร่</option><option value="player" ${ls('d2em_icon') === 'player' ? 'selected' : ''}>นักแข่ง</option></select></label>
+      ${sw('wardRange', 'แสดงระยะวิชั่นของวอร์ด', 'วงวิชั่น/True Sight และเวลาที่เหลือ')}
+      ${sw('confirmUnread', 'เตือนก่อน “ดำเนินต่อ” ถ้ามีจดหมายยังไม่อ่าน', 'กันพลาดข้อเสนอซื้อขาย/ข่าวสำคัญ')}</div>
+    <div class="panel" style="grid-column:1/-1"><div class="row between"><h2>🎵 เพลงและเสียง</h2><span class="row" style="gap:8px"><button class="small" data-act="musnow">▶ เล่นเพลงของหน้านี้</button><button class="small ghost" data-act="musstop">⏹ หยุด</button></span></div>
+      <div class="grid g2" style="gap:4px 24px">${sw('musicOn', 'เปิดเพลง')}${sw('fade', 'เฟดข้ามเพลงนุ่ม ๆ', 'ค่อย ๆ เปลี่ยนเพลงเวลาเปลี่ยนหน้า')}${rng('musicVol', 'ระดับเสียงเพลง')}${rng('stingVol', 'ระดับเสียงเพลงสั้น (ชนะ/แพ้)')}</div>
+      <p class="muted" style="font-size:13px;margin:10px 0 6px">ใส่เพลงได้ 2 แบบ: <b>📁 อัปในหน้านี้</b> (ได้ยินเฉพาะเครื่องนี้) หรือ <b>🌐 ใส่ไฟล์ในโฟลเดอร์ <code>music/</code> ของ repo GitHub</b> ตั้งชื่อตามช่องด้านล่าง (mp3/ogg/m4a) → เพื่อนทุกคนได้ยิน • ช่องที่ไม่มีเพลงจะใช้ช่องสำรองแทนอัตโนมัติ • เบราว์เซอร์จะเริ่มเล่นหลังคลิกครั้งแรก</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ช่องเพลง (เรียงตามความสำคัญ)</th><th>ชื่อไฟล์ใน repo</th><th>สถานะ</th><th></th></tr></thead><tbody>${slots}</tbody></table></div></div>
+    <div class="panel"><h2>🖥️ การแสดงผล</h2>
+      ${sel('fontScale', 'ขนาดหน้าจอ/ตัวอักษร', [[85, 'เล็ก 85%'], [100, 'ปกติ'], [115, 'ใหญ่ 115%'], [130, 'ใหญ่มาก 130%']])}
+      ${sw('reduceMotion', 'ลดแอนิเมชัน', 'ปิดเอฟเฟกต์เคลื่อนไหว เหมาะกับเครื่องช้า')}
+      ${sel('toastSec', 'เวลาแสดงข้อความแจ้งเตือน', [[1.6, 'สั้น'], [2.6, 'ปกติ'], [4.5, 'นาน']])}</div>
+    <div class="panel"><h2>🧹 อื่น ๆ</h2><p class="muted" style="font-size:13px">คืนค่าการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น (ไม่กระทบเซฟ รูป หรือเพลงที่อัปไว้)</p><button class="ghost" data-act="setreset">↺ คืนค่าเริ่มต้น</button></div>
+  </div>`;
+}
+document.addEventListener('change', async e => {
+  const el = e.target; const a = el.dataset && el.dataset.act; if (!a) return;
+  if (a === 'setbool') { SET[el.dataset.k] = el.checked; setSave(); if (el.dataset.k === 'musicOn') { if (SET.musicOn) { MUS.unlocked = true; musicContext(MUS.ctx || viewMusic(VIEW)); } else musicStop(); } return; }
+  if (a === 'setval') { const v = el.value; SET[el.dataset.k] = isNaN(+v) ? v : +v; setSave(); return; }
+  if (a === 'setls') { try { localStorage.setItem(el.dataset.k, el.checked ? '1' : ''); } catch (er) { } return; }
+  if (a === 'setlsv') { try { localStorage.setItem(el.dataset.k, el.value); } catch (er) { } return; }
+  if (a === 'musup' && el.files[0]) {
+    const f = el.files[0]; if (f.size > 40 * 1048576) { toast('ไฟล์ใหญ่เกิน 40MB'); return; }
+    try { await musDbPut(el.dataset.id, { blob: f, name: f.name }); delete MUS.src[el.dataset.id]; await musResolve(el.dataset.id); toast(`🎵 ใส่เพลง “${esc(f.name)}” แล้ว`); if (MUS.curSlot) { musicStop(); } MUS.unlocked = true; musicContext(viewMusic(VIEW)); }
+    catch (er) { console.error(er); toast('บันทึกเพลงไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาตที่เก็บไฟล์)'); }
+    renderView(); return;
+  }
+});
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && el.dataset.act === 'setrange') { SET[el.dataset.k] = +el.value; const b = document.getElementById('rv_' + el.dataset.k); if (b) b.textContent = el.value; setSave(); } });
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+  if (a === 'mustest') { MUS.unlocked = true; const d = MUSIC_SLOTS.find(x => x.id === el.dataset.id); const s = await musResolve(d.id); if (!s) return toast(`ยังไม่มีไฟล์ของช่อง “${d.name}”`); musicStop(); MUS.ctx = d.id; await musSwitch({ id: d.id, ...s }, d.loop, SET.musicVol / 100); toast(`▶ ${d.name}: ${esc(s.name || '')}`); }
+  if (a === 'musclr') { await musDbPut(el.dataset.id, null); if (MUS.blobUrl[el.dataset.id]) URL.revokeObjectURL(MUS.blobUrl[el.dataset.id]); delete MUS.blobUrl[el.dataset.id]; delete MUS.src[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงในเครื่องนี้แล้ว'); }
+  if (a === 'musnow') { MUS.unlocked = true; SET.musicOn = true; setSave(); musicStop(); musicContext(viewMusic(VIEW)); }
+  if (a === 'musstop') musicStop();
+  if (a === 'setreset') { SET = { ...SET_DEF }; setSave(); renderView(); toast('คืนค่าเริ่มต้นแล้ว'); }
+});
+setLoad();
+
+// =====================================================================
 // WEB MODE (GitHub Pages + Supabase) — ใช้เมื่อเปิดเกมนอก Claude
 // ล็อกอินอีเมล • เซฟคลาวด์ส่วนตัว • คลังรูปกลาง (แอดมินอัป ทุกคนเห็น) • อันดับเพื่อน
 // =====================================================================
@@ -4234,6 +4381,7 @@ function webAfterLogout() {
 }
 // ----- หน้าเข้าสู่ระบบ (ต้องล็อกอินก่อนเล่น) -----
 function webGateWrap(inner) {
+  if (typeof musicContext === 'function') musicContext('menu');
   try { closeModal(); } catch (e) { }
   $('#app').innerHTML = `<div class="gate" style="grid-column:1/-1"><div class="gateart" style="background:linear-gradient(180deg,rgba(15,12,9,.1),rgba(15,12,9,.85)),url(${MAP_IMAGE_SRC}) center 42%/cover"><div><div class="display" style="font-size:clamp(26px,4.5vw,44px);color:#efe6d2;text-shadow:0 2px 12px #000">Dota 2 Esports Manager</div><div style="color:#d9cdb3;text-shadow:0 1px 6px #000">The Road to the Aegis • แพตช์ ${PATCH}</div></div></div><div class="gatecard panel">${inner}</div></div>`;
   webBadge();
