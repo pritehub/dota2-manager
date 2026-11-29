@@ -339,6 +339,38 @@ h1{text-shadow:0 2px 18px rgba(224,160,74,.18)}
 button:hover{border-color:var(--gold)}
 ::selection{background:rgba(165,133,230,.35)}
 @media(max-width:760px){nav.side{background:rgba(9,14,16,.96)}}
+
+/* ===== แจ้งเตือนกลางจอระหว่างแข่ง ===== */
+.annlayer{position:absolute;left:0;right:0;top:19%;display:flex;justify-content:center;pointer-events:none;z-index:5;opacity:0;transform:translateY(-14px) scale(.92);transition:opacity .22s,transform .28s cubic-bezier(.2,1.4,.4,1)}
+.annlayer.on{opacity:1;transform:none}
+.annbox{min-width:min(78%,420px);max-width:88%;text-align:center;padding:12px 22px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(8,12,14,.92),rgba(8,12,14,.8));border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4) inset;backdrop-filter:blur(4px)}
+.annlayer.sR .annbox{border-top:3px solid var(--rad);box-shadow:0 10px 40px rgba(0,0,0,.6),0 -6px 30px rgba(79,179,106,.25)}
+.annlayer.sD .annbox{border-top:3px solid var(--dire);box-shadow:0 10px 40px rgba(0,0,0,.6),0 -6px 30px rgba(217,80,63,.25)}
+.annside{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.annlayer.ally .annside{color:var(--good)}.annlayer.enemy .annside{color:var(--bad)}
+.annrow{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0 4px}
+.annrow:empty{display:none}
+.annhero{width:54px;height:54px;border-radius:10px;overflow:hidden;display:inline-grid;place-items:center;background:#1b272c;border:2px solid rgba(255,255,255,.18);font-weight:700;font-size:15px}
+.annhero img{width:100%;height:100%;object-fit:cover}
+.annhero.dead{filter:grayscale(1) brightness(.6);border-color:rgba(239,107,91,.6)}
+.annhero.sm{width:26px;height:26px;border-radius:6px;border-width:1px;font-size:10px}
+.annvs{font-size:20px;color:var(--muted)}
+.anntitle{font-family:'Cinzel','IBM Plex Sans Thai',serif;font-weight:700;font-size:clamp(22px,3.4vw,38px);letter-spacing:.06em;line-height:1.05;color:var(--gold2);text-shadow:0 2px 14px rgba(0,0,0,.8),0 0 24px rgba(224,160,74,.35)}
+.annlayer.enemy .anntitle{color:#ff9a8a;text-shadow:0 2px 14px rgba(0,0,0,.8),0 0 24px rgba(239,107,91,.35)}
+.annsub{font-size:13.5px;color:#d7dfdd;margin-top:4px}
+.annlayer.p4 .anntitle{font-size:clamp(28px,4.6vw,52px);animation:annpulse .9s ease-out}
+.annlayer.p4 .annbox{padding:16px 28px}
+.annlayer.k-rosh .anntitle{color:#c9a7ff;text-shadow:0 0 26px rgba(165,133,230,.6),0 2px 14px #000}
+.annlayer.k-aegis .anntitle{color:#ffe59a}
+.annlayer.k-wipe .anntitle,.annlayer.k-multi.p4 .anntitle{background:linear-gradient(90deg,#ffd27a,#ff8a3d,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes annpulse{0%{transform:scale(1.35);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.kfeed{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none;z-index:4;max-width:60%}
+.kfi{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 4px;border-radius:8px;background:rgba(8,12,14,.78);border-left:3px solid var(--rad);font-size:12.5px;white-space:nowrap;animation:kfin .25s ease-out;transition:opacity .5s,transform .5s}
+.kfi.sD{border-left-color:var(--dire)}.kfi.ally b:first-of-type{color:var(--good)}.kfi.enemy b:first-of-type{color:#ff9a8a}
+.kfi.out{opacity:0;transform:translateX(20px)}.kfx{color:var(--muted)}
+@keyframes kfin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.mapbox.shake{animation:mshake .5s}
+@keyframes mshake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 </style>
 </head>
 <body>
@@ -1332,7 +1364,7 @@ function createMatch(cfg) {
   cfg.plans = { R: VARIANTS[cfg.style.R.variant].cat, D: VARIANTS[cfg.style.D.variant].cat };
   const M = {
     cfg, t: 0, ended: false, winner: null, units: [], structs: [], creeps: [], camps: [], fronts: { top: .5, mid: .5, bot: .5 },
-    log: [], fx: [], floats: [], kills: { R: 0, D: 0 }, rosh: { alive: true, hp: 6000, maxHp: 6000, respawnAt: 0, kills: { R: 0, D: 0 }, atkAt: 0 },
+    log: [], ann: [], fx: [], floats: [], kills: { R: 0, D: 0 }, rosh: { alive: true, hp: 6000, maxHp: 6000, respawnAt: 0, kills: { R: 0, D: 0 }, atkAt: 0 },
     tormentors: TORMENTOR_SPOTS.map((p, i) => ({ ...p, i, alive: false, hp: 0, maxHp: 0, spawnAt: 20 * 60, kills: 0 })),
     outposts: OUTPOST_SPOTS.map(p => ({ ...p, owner: p.side, cap: 0, capSide: null })),
     runes: { power: [null, null], bounty: [true, true], wisdom: { R: false, D: false } }, wards: [],
@@ -1403,6 +1435,8 @@ function caster(M, key, v = {}) {
   const txt = pick(arr).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
   addLog(M, '🎙️ ' + txt, '#f5d27a', 'cast');
 }
+// แจ้งเตือนกลางจอ (UI ดึงไปแสดงเป็นแบนเนอร์/คิลฟีด) • prio: 1 คิลธรรมดา … 4 เหตุการณ์ใหญ่
+function annPush(M, o) { if (!M.ann) M.ann = []; o.t = M.t; M.ann.push(o); if (M.ann.length > 60) M.ann.splice(0, M.ann.length - 60); }
 function addLog(M, text, color = '#d8dee9', kind = '') { M.log.push({ t: M.t, text, color, kind }); if (M.log.length > 400) M.log.shift(); }
 function curveMod(M, u) {
   const m = M.t / 60, c = M.comp[u.side].mod; let v = 1;
@@ -1560,6 +1594,7 @@ function structureDmg(M, st, dmg, bySide, src) {
     st.alive = false; st.hp = 0; M.towersKilled[bySide]++;
     addLog(M, `🏰 ${tName(M, bySide)} ทำลาย${structTH(st)} เลน${LANE_TH[st.lane]}ของ ${tName(M, st.side)}`, sideCol(bySide), 'struct');
     M.fx.push({ type: 'boom', x: st.x, y: st.y, t: M.t, side: bySide });
+    if (st.type !== 'ANC') annPush(M, st.type === 'RAX' ? { k: 'rax', prio: 3, side: bySide, title: 'BARRACKS DESTROYED', sub: `${tName(M, bySide)} ทุบแบร็คเลน${LANE_TH[st.lane]} • ได้ Super Creeps` } : { k: 'tower', prio: st.type === 'T4' || st.type === 'T3' ? 3 : 2, side: bySide, title: st.type === 'T4' ? 'ANCIENT EXPOSED' : 'TOWER DESTROYED', sub: `${tName(M, bySide)} ทำลาย${structTH(st)} เลน${LANE_TH[st.lane]}` });
     const bounty = st.type === 'RAX' ? 300 : st.type === 'ANC' ? 0 : st.type === 'T4' ? 250 : 150 + { T1: 0, T2: 50, T3: 100 }[st.type];
     M.units.filter(u => u.side === bySide && !u.dead).forEach(u => giveGold(M, u, bounty));
     if (src && src.hero && st.type !== 'ANC') { giveGold(M, src, 120); }
@@ -1710,7 +1745,7 @@ function objectivesTick(M, dt) {
   if (R.hp <= 0) {
     let side = attackers[0].side;
     const enemiesIn = M.units.filter(u => u.side !== side && !u.dead && dist(u, P) < 50);
-    if (enemiesIn.length) { const steal = clamp((1 - roshEdge(M, side)) * 0.5, 0.03, 0.42); if (Math.random() < steal) { side = other(side); addLog(M, `😱 ${tName(M, side)} ขโมยรอชาน!`, '#ffd76a', 'obj'); caster(M, 'steal', { t: tName(M, side) }); } }
+    if (enemiesIn.length) { const steal = clamp((1 - roshEdge(M, side)) * 0.5, 0.03, 0.42); if (Math.random() < steal) { side = other(side); addLog(M, `😱 ${tName(M, side)} ขโมยรอชาน!`, '#ffd76a', 'obj'); M._roshStolen = true; caster(M, 'steal', { t: tName(M, side) }); } }
     R.alive = false; R.kills[side]++; R.respawnAt = M.t + rand(480, 660);
     const n = R.kills.R + R.kills.D;
     const holder = M.units.filter(u => u.side === side && !u.dead).sort((a, b) => a.pos - b.pos)[0] || M.units.find(u => u.side === side);
@@ -1720,6 +1755,7 @@ function objectivesTick(M, dt) {
     if (n >= 3) { const c = M.units.filter(u => u.side === side).sort((a, b) => a.pos - b.pos)[1]; if (c) { c.refShard = true; extra += ` • ${c.pname} ได้ Refresher Shard`; } }
     M.units.filter(u => u.side === side).forEach(u => giveGold(M, u, 200 + m * 2));
     addLog(M, `🐲 ${tName(M, side)} สังหารรอชาน! ${holder.pname} ได้ Aegis${extra}`, '#ffd76a', 'obj');
+    annPush(M, { k: 'rosh', prio: 4, side, title: M._roshStolen ? 'ROSHAN STOLEN!' : 'ROSHAN SLAIN', sub: `${tName(M, side)} • ${holder.pname} ถือ Aegis${extra}`, kh: holder.heroName }); M._roshStolen = false;
     M.orders[side] = null; if (M.userOrder && M.userOrder.type === 'ROSHAN') M.userOrder = null;
     if (M.orders[other(side)]?.type === 'CONTEST') M.orders[other(side)] = null;
   }
@@ -2085,7 +2121,7 @@ function damage(M, src, tgt, amount, kind = 'phys') {
 }
 function killUnit(M, v, killer, how) {
   if (v.dead) return;
-  if (v.aegis && M.t < v.aegisUntil) { v.aegis = false; v.hp = v.maxHp; v.mana = v.maxMana; v.invulnUntil = M.t + 2; v.fight = false; v.retreat = true; addLog(M, `🛡️ ${v.pname} ใช้ Aegis ฟื้นคืนชีพ!`, '#ffd76a', 'kill'); caster(M, 'aegis', { k: v.pname }); M.fx.push({ type: 'ring', x: v.x, y: v.y, t: M.t, col: '#ffd76a', life: 2 }); return; }
+  if (v.aegis && M.t < v.aegisUntil) { v.aegis = false; v.hp = v.maxHp; v.mana = v.maxMana; v.invulnUntil = M.t + 2; v.fight = false; v.retreat = true; annPush(M, { k: 'aegis', prio: 3, side: v.side, title: 'AEGIS RECLAIMED', sub: `${v.pname} (${v.heroName}) ฟื้นคืนชีพทันที`, kh: v.heroName }); addLog(M, `🛡️ ${v.pname} ใช้ Aegis ฟื้นคืนชีพ!`, '#ffd76a', 'kill'); caster(M, 'aegis', { k: v.pname }); M.fx.push({ type: 'ring', x: v.x, y: v.y, t: M.t, col: '#ffd76a', life: 2 }); return; }
   if (v.cheese) { v.cheese = false; v.hp = v.maxHp * 0.85; v.invulnUntil = M.t + 0.6; addLog(M, `🧀 ${v.pname} กิน Cheese รอดตาย!`, sideCol(v.side), 'kill'); return; }
   const vStreak = v.streak; v.dead = true; v.d++; v.hp = 0; v.fight = false; v.retreat = false; v.gankTarget = null; v.streak = 0; v.tpUntil = 0; v.smokeUntil = 0;
   v.respawnAt = M.t + 8 + v.lvl * 3.8 + (M.t > 2400 ? 10 : 0);
@@ -2112,8 +2148,13 @@ function killUnit2(M, v, killer, vStreak) {
   const shut = vStreak >= 3 ? ` • 💰 Shutdown!` : '';
   addLog(M, `${fb ? '🩸 First Blood! ' : '⚔️ '}${killer.pname} (${killer.heroName}) สังหาร ${v.pname} (${v.heroName})${spree}${shut}`, sideCol(killer.side), 'kill');
   M.floats.push({ x: v.x, y: v.y - 10, text: '💀', t: M.t, color: sideCol(killer.side) });
+  annPush(M, { k: 'kill', prio: 1, side: killer.side, kh: killer.heroName, vh: v.heroName, kp: killer.pname, vp: v.pname, shut: vStreak >= 3 });
+  if (fb) annPush(M, { k: 'fb', prio: 3, side: killer.side, title: 'FIRST BLOOD', sub: `${killer.pname} (${killer.heroName}) เปิดเลือดใส่ ${v.pname}`, kh: killer.heroName, vh: v.heroName });
   // multi-kill tracking
   if (M.t - (killer.lastKillAt || -99) < 14) { killer.multi = (killer.multi || 1) + 1; if (killer.multi >= 2) addLog(M, `🔥 ${killer.pname} ${['', '', 'Double Kill', 'Triple Kill', 'Ultra Kill', 'RAMPAGE!'][Math.min(5, killer.multi)]}`, '#ffd76a', 'kill'); if (killer.multi === 5) caster(M, 'rampage', { k: killer.pname }); } else killer.multi = 1;
+  if ((killer.multi || 1) >= 2 && M.t - (killer.lastKillAt || -99) < 14) annPush(M, { k: 'multi', prio: killer.multi >= 5 ? 4 : killer.multi >= 3 ? 3 : 2, side: killer.side, title: ['', '', 'DOUBLE KILL', 'TRIPLE KILL', 'ULTRA KILL', 'RAMPAGE!'][Math.min(5, killer.multi)], sub: `${killer.pname} (${killer.heroName})`, kh: killer.heroName });
+  else if (killer.streak >= 3 && killer.streak <= 10) annPush(M, { k: 'streak', prio: killer.streak >= 9 ? 3 : 2, side: killer.side, title: ['', '', '', 'KILLING SPREE', 'DOMINATING', 'MEGA KILL', 'UNSTOPPABLE', 'WICKED SICK', 'MONSTER KILL', 'GODLIKE', 'BEYOND GODLIKE'][killer.streak].toUpperCase(), sub: `${killer.pname} (${killer.heroName}) ฆ่าต่อเนื่อง ${killer.streak} ศพ`, kh: killer.heroName });
+  if (vStreak >= 3) annPush(M, { k: 'shutdown', prio: 2, side: killer.side, title: 'SHUTDOWN', sub: `${killer.pname} หยุด ${v.pname} ที่ฆ่าต่อเนื่อง ${vStreak} ศพ`, kh: killer.heroName, vh: v.heroName });
   killer.lastKillAt = M.t;
   v.lastHitBy = {};
 }
@@ -2145,7 +2186,7 @@ function castSkill(M, u, sk, tgt) {
     M.creeps.forEach(cr => { if (cr.side !== u.side && dist(cr, ctr) < sk.aoe) { cr.hp -= amt * 0.8; cr.lastBy = u; } });
     M.fx.push({ type: 'ring', x: ctr.x, y: ctr.y, t: M.t, col: id === 'R_stun' ? '#fde68a' : '#f97316', life: 0.9, r0: Math.min(sk.aoe, 60) * 0.4, r1: Math.min(sk.aoe, 60) });
     if (sk.real) M.floats.push({ x: ctr.x, y: ctr.y - 20, text: sk.th, t: M.t, color: sk.k === 'R' ? '#fbcfe8' : '#e9d5ff', small: sk.k !== 'R' });
-    if (sk.k === 'R' && es.length >= 2 && (es.length >= 3 || sk.real)) { addLog(M, `${sk.icon} ${u.pname} (${u.heroName}) ใช้ ${sk.th} โดน ${es.length} คน!`, col, 'fight'); if (es.length >= 4) caster(M, 'bigult', { k: u.pname, s: sk.th, n: es.length }); }
+    if (sk.k === 'R' && es.length >= 2 && (es.length >= 3 || sk.real)) { addLog(M, `${sk.icon} ${u.pname} (${u.heroName}) ใช้ ${sk.th} โดน ${es.length} คน!`, col, 'fight'); if (es.length >= 3) annPush(M, { k: 'ult', prio: es.length >= 4 ? 3 : 2, side: u.side, title: sk.real && /^[\x20-\x7e]+$/.test(sk.th) ? `${es.length}-MAN ${sk.th.toUpperCase()}` : `${es.length}-MAN ULTIMATE`, sub: `${sk.icon} ${u.pname} (${u.heroName}) ใช้ ${sk.th} โดน ${es.length} คน`, kh: u.heroName }); if (es.length >= 4) caster(M, 'bigult', { k: u.pname, s: sk.th, n: es.length }); }
   } else if (id === 'HEAL' || id === 'R_save') {
     const al = [u, ...alliesNear(M, u, range || 50)].filter(a => a.hp < a.maxHp * (id === 'R_save' ? 0.35 : 0.6)).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (!al) return false;
@@ -2365,11 +2406,12 @@ function stepMatch(M, dt) {
     M.nextDecision = M.t + 2;
     for (const s of (Math.random() < 0.5 ? ['R', 'D'] : ['D', 'R'])) { decideTeam(M, s); considerGank(M, s); }
     for (const u of M.units) recalc(M, u);
-    if (Math.floor(M.t) % 60 < 2) { const v = teamNW(M, 'R') - teamNW(M, 'D'); if (!M.nwHistory.length || M.nwT !== Math.floor(M.t / 60)) { const prevMin = M.nwHistory.reduce((a, x) => Math.min(a, x), 0), prevMax = M.nwHistory.reduce((a, x) => Math.max(a, x), 0); if (v > 0 && prevMin < -8000 && !M.cbR) { M.cbR = true; caster(M, 'swing', { t: tName(M, 'R') }); } if (v < 0 && prevMax > 8000 && !M.cbD) { M.cbD = true; caster(M, 'swing', { t: tName(M, 'D') }); } M.nwHistory.push(v); M.nwT = Math.floor(M.t / 60); } }
+    if (Math.floor(M.t) % 60 < 2) { const v = teamNW(M, 'R') - teamNW(M, 'D'); if (!M.nwHistory.length || M.nwT !== Math.floor(M.t / 60)) { const prevMin = M.nwHistory.reduce((a, x) => Math.min(a, x), 0), prevMax = M.nwHistory.reduce((a, x) => Math.max(a, x), 0); if (v > 0 && prevMin < -8000 && !M.cbR) { M.cbR = true; caster(M, 'swing', { t: tName(M, 'R') }); annPush(M, { k: 'comeback', prio: 3, side: 'R', title: 'COMEBACK!', sub: `${tName(M, 'R')} พลิกกลับมานำ Net Worth` }); } if (v < 0 && prevMax > 8000 && !M.cbD) { M.cbD = true; caster(M, 'swing', { t: tName(M, 'D') }); annPush(M, { k: 'comeback', prio: 3, side: 'D', title: 'COMEBACK!', sub: `${tName(M, 'D')} พลิกกลับมานำ Net Worth` }); } M.nwHistory.push(v); M.nwT = Math.floor(M.t / 60); } }
     wardsTick(M);
     if (M.clash && M.t - M.clash.last > 7) {
       const c = M.clash; const n = c.R + c.D;
       if (n >= 3) { const w = c.R > c.D ? 'R' : c.D > c.R ? 'D' : null; const swing = Math.abs((teamNW(M, 'R') - teamNW(M, 'D')) - c.nw0);
+        if (w && (c.R === 5 || c.D === 5) && Math.min(c.R, c.D) === 0) annPush(M, { k: 'wipe', prio: 4, side: w, title: 'TEAM WIPE', sub: `${tName(M, w)} กวาดเรียบทั้งทีม!` }); else if (w && swing > 3000) annPush(M, { k: 'tf', prio: 2, side: w, title: 'TEAMFIGHT WON', sub: `${tName(M, w)} ชนะไฟต์ ${Math.max(c.R, c.D)}-${Math.min(c.R, c.D)} • สวิง ${(swing / 1000).toFixed(1)}k` });
         if (w && (c.R === 5 || c.D === 5) && Math.min(c.R, c.D) === 0) caster(M, 'wipe', { t: tName(M, w) }); else if (w && swing > 5000) caster(M, 'tf', { t: tName(M, w), sc: `${Math.max(c.R, c.D)}-${Math.min(c.R, c.D)}` });
         addLog(M, w ? `💥 ทีมไฟต์! ${tName(M, w)} ชนะไฟต์ ${Math.max(c.R, c.D)}-${Math.min(c.R, c.D)}${swing > 2500 ? ` • สวิง NW ${(swing / 1000).toFixed(1)}k` : ''}${(c.R === 5 || c.D === 5) && Math.min(c.R, c.D) === 0 ? ' • TEAM WIPE! 🧹' : ''}` : `💥 ทีมไฟต์แลกกัน ${c.R}-${c.D}`, w ? sideCol(w) : '#e8d9a8', 'fight'); }
       M.clash = null;
@@ -2412,6 +2454,7 @@ function considerBuyback(M, u) {
   const fight = aliveOf(M, u.side).some(a => a.fight) && u.pos <= 3 && M.t > 2100;
   if (threat || (fight && Math.random() < 0.15)) {
     u.bank -= cost; u.bbAt = M.t + 480; u.respawnAt = M.t;
+    annPush(M, { k: 'bb', prio: 2, side: u.side, title: 'BUYBACK', sub: `${u.pname} (${u.heroName}) ซื้อชีวิตกลับมาสู้`, kh: u.heroName });
     addLog(M, `💸 ${u.pname} (${u.heroName}) ซื้อชีวิต (Buyback)!`, sideCol(u.side), 'kill'); caster(M, 'bb', { k: u.pname });
   }
 }
@@ -3636,13 +3679,14 @@ function startLive(fast) {
   const M = createMatch(cfg); try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: (typeof SET !== 'undefined' && SET.liveSpeed) || 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
   if (fast) { runToEnd(M); return postGame(); }
   if (typeof musicContext === 'function') musicContext('match');
+  if (typeof annReset === 'function') annReset();
   const tR = S.teams[cfg.R], tD = S.teams[cfg.D];
   const sideCol = s => `<div class="lside" id="lu${s}"></div>`;
   showMatchScreen(`<div class="mhead">${badge(tR, 40)}<b class="rad">${esc(tR.name)}</b><div class="score num" id="lscore">0 : 0</div><b class="dire">${esc(tD.name)}</b>${badge(tD, 40)}</div>
   <div class="mwrap" style="max-width:1500px"><div class="live3 ${(() => { try { return localStorage.getItem('d2em_mapbig') ? 'mapbig' : ''; } catch (e) { return ''; } })()}">${sideCol('R')}
    <div class="lcenter">
     <div class="row between" style="margin-bottom:8px"><div class="row"><b class="num" id="lclock" style="font-size:20px">00:00</b><span id="lday" class="tag">☀️</span><span id="lrosh" class="tag">🐲</span></div><span id="lobj" class="muted" style="font-size:12px"></span><div style="flex:1;max-width:260px"><div class="nwbar"><i id="lnw" style="width:50%"></i></div><div class="muted num" id="lnwt" style="font-size:12px;text-align:center">NW เท่ากัน</div></div></div>
-    <div class="mapbox"><canvas id="lcv" width="1200" height="1200"></canvas></div>
+    <div class="mapbox"><canvas id="lcv" width="1200" height="1200"></canvas><div class="annlayer" id="lann"></div><div class="kfeed" id="lkfeed"></div></div>
     <div class="ticker" id="lticker">—</div><div class="feedmini" id="lfeedmini"></div>
     <div class="panel" style="padding:12px;margin-top:8px">
      <div class="row between" style="font-size:13px;margin-bottom:4px"><span>🐲 ความได้เปรียบชิงรอชาน: <b class="rad" id="redgeR">50%</b></span><span id="redgeNote" class="muted"></span><b class="dire" id="redgeD">50%</b></div>
@@ -3664,6 +3708,7 @@ function startLive(fast) {
     const dtReal = Math.min(0.1, (now - LIVE.last) / 1000); LIVE.last = now;
     if (!LIVE.paused) { LIVE.acc += dtReal * 8 * LIVE.speed; let n = 0; while (LIVE.acc >= 0.25 && n < 400) { stepMatch(M, 0.25); LIVE.acc -= 0.25; n++; if (M.ended) break; } }
     drawMatch(M, cv);
+    if (typeof annTick === 'function') annTick(M, now);
     if (!LIVE.late && M.t >= 1800 && typeof musicContext === 'function') { LIVE.late = true; musicContext('matchLate'); }
     if (now - LIVE.hudAt > 220) { LIVE.hudAt = now; updateHud(M); }
     if (M.ended) { updateHud(M); setTimeout(postGame, 1400); return; }
@@ -3769,6 +3814,78 @@ window.matchAction = (el) => {
 };
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.act === 'dq') { DR.f.q = e.target.value; clearTimeout(window._dq); window._dq = setTimeout(() => { renderDraft(); const s = document.querySelector('[data-act=dq]'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }, 200); } });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.act === 'dpos') { DR.f.pos = e.target.value; renderDraft(); } });
+
+// =====================================================================
+// ANNOUNCER — แจ้งเตือนกลางจอระหว่างแข่ง (First Blood, Multi-kill, ป้อมแตก, รอชาน ...)
+// + คิลฟีดมุมแมพ + เสียงเอฟเฟกต์สังเคราะห์ (ไม่ต้องใช้ไฟล์เสียง)
+// =====================================================================
+const ANN = { last: 0, q: [], cur: null, until: 0, lastKillSfx: 0 };
+function annReset() { ANN.last = 0; ANN.q = []; ANN.cur = null; ANN.until = 0; }
+const annHero = (h, cls = '') => { if (!h) return ''; const u = heroImg(h); return u ? `<span class="annhero ${cls}"><img src="${u}" alt=""></span>` : `<span class="annhero ${cls} ini">${esc(initials(h))}</span>`; };
+function annTick(M, now) {
+  if (!M.ann) return;
+  const fresh = M.ann.filter(a => !a._seen);
+  for (const a of fresh) {
+    a._seen = true;
+    if (a.k === 'kill') { annKillFeed(M, a); if (now - ANN.lastKillSfx > 140 && LIVE.speed <= 4) { ANN.lastKillSfx = now; sfx('kill'); } continue; }
+    if (SET.annOn === false) { if (a.prio >= 3) sfx(a.k); continue; }
+    ANN.q.push(a);
+  }
+  // คิวยาวเกิน (เช่นเร่ง 8x) → เก็บเฉพาะเหตุการณ์สำคัญ
+  if (ANN.q.length > 3) { ANN.q.sort((x, y) => y.prio - x.prio || x.t - y.t); ANN.q = ANN.q.slice(0, 3).sort((x, y) => x.t - y.t); }
+  if (now >= ANN.until && ANN.q.length) annShow(M, ANN.q.shift(), now);
+  else if (ANN.cur && now >= ANN.until) { const el = document.getElementById('lann'); if (el) el.classList.remove('on'); ANN.cur = null; }
+}
+function annShow(M, a, now) {
+  const el = document.getElementById('lann'); if (!el) return;
+  const us = M.cfg.userSide || 'R', ally = a.side === us;
+  const dur = Math.max(1100, (a.prio >= 4 ? 2900 : a.prio >= 3 ? 2400 : 1900) / (1 + (LIVE.speed - 1) * 0.12) - ANN.q.length * 250);
+  ANN.cur = a; ANN.until = now + dur;
+  el.className = `annlayer k-${a.k} ${a.side === 'R' ? 'sR' : 'sD'} ${ally ? 'ally' : 'enemy'} p${a.prio}`;
+  el.innerHTML = `<div class="annbox"><div class="annside">${ally ? 'ทีมคุณ' : 'ฝ่ายตรงข้าม'}</div><div class="annrow">${annHero(a.kh)}${a.vh ? '<span class="annvs">⚔</span>' + annHero(a.vh, 'dead') : ''}</div><div class="anntitle">${esc(a.title || '')}</div><div class="annsub">${esc(a.sub || '')}</div></div>`;
+  void el.offsetWidth; el.classList.add('on');
+  sfx(a.k, a);
+  if (a.prio >= 4 && SET.shake !== false && !SET.reduceMotion) { const box = el.closest('.mapbox'); if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); } }
+}
+function annKillFeed(M, a) {
+  const f = document.getElementById('lkfeed'); if (!f) return;
+  const us = M.cfg.userSide || 'R';
+  const d = document.createElement('div'); d.className = `kfi ${a.side === 'R' ? 'sR' : 'sD'} ${a.side === us ? 'ally' : 'enemy'}`;
+  d.innerHTML = `${annHero(a.kh, 'sm')}<b>${esc(a.kp)}</b><span class="kfx">${a.shut ? '💰' : '⚔'}</span>${annHero(a.vh, 'sm dead')}<b class="dim">${esc(a.vp)}</b>`;
+  f.prepend(d); while (f.children.length > 4) f.lastChild.remove();
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 600); }, 4500 / Math.max(1, LIVE ? LIVE.speed * 0.6 : 1));
+}
+
+// ---------- เสียงเอฟเฟกต์สังเคราะห์ (WebAudio) ----------
+const SFX = { ctx: null };
+function sfxCtx() { if (!SFX.ctx) { try { SFX.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => { }); return SFX.ctx; }
+document.addEventListener('pointerdown', () => { if (SET.sfxOn !== false) sfxCtx(); }, { once: true, capture: true });
+function sfx(kind, a) {
+  if (SET.sfxOn === false) return; const c = sfxCtx(); if (!c || c.state !== 'running') return;
+  const out = c.createGain(); out.gain.value = (SET.sfxVol ?? 70) / 100 * 0.5; out.connect(c.destination);
+  const t = c.currentTime + 0.01;
+  const tone = (f, type, t0, dur, g = 0.3, f2 = null, atk = 0.01) => { const o = c.createOscillator(), e = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur); e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + atk); e.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(e); e.connect(out); o.start(t0); o.stop(t0 + dur + 0.05); return o; };
+  const noise = (t0, dur, g = 0.4, fq = 800, type = 'lowpass', fq2 = null) => { const n = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = c.createBufferSource(); s.buffer = n; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(fq, t0); if (fq2) fl.frequency.exponentialRampToValueAtTime(fq2, t0 + dur); const e = c.createGain(); e.gain.setValueAtTime(g, t0); e.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); s.connect(fl); fl.connect(e); e.connect(out); s.start(t0); };
+  const brass = (root, t0, dur = 0.8, g = 0.12) => { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(600, t0); lp.frequency.linearRampToValueAtTime(2400, t0 + 0.12); lp.frequency.exponentialRampToValueAtTime(700, t0 + dur); lp.connect(out); [1, 1.26, 1.5, 2].forEach(m => { const o = c.createOscillator(), e = c.createGain(); o.type = 'sawtooth'; o.frequency.value = root * m; o.detune.value = (Math.random() - .5) * 12; e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + 0.06); e.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(e); e.connect(lp); o.start(t0); o.stop(t0 + dur + 0.05); }); };
+  const boom = (t0, size = 1) => { noise(t0, 0.5 * size, 0.55, 500 * size, 'lowpass', 60); tone(95, 'sine', t0, 0.55 * size, 0.6, 32); };
+  switch (kind) {
+    case 'kill': tone(1250, 'triangle', t, 0.09, 0.18); tone(1870, 'sine', t + 0.03, 0.12, 0.1); tone(140, 'sine', t, 0.12, 0.25, 70); break;
+    case 'fb': tone(110, 'sine', t, 0.5, 0.5, 45); brass(196, t + 0.05, 1.1, 0.13); noise(t, 0.25, 0.25, 3000, 'highpass'); break;
+    case 'multi': { const lv = a && /TRIPLE/.test(a.title) ? 2 : a && /ULTRA/.test(a.title) ? 3 : a && /RAMPAGE/.test(a.title) ? 4 : 1; brass(220 * Math.pow(1.122, lv), t, 0.6 + lv * 0.15, 0.11); for (let i = 0; i < lv + 1; i++) tone(660 * Math.pow(1.19, i), 'square', t + 0.08 * i, 0.08, 0.06); if (lv >= 4) boom(t + 0.1, 1.3); break; }
+    case 'streak': brass(233, t, 0.7, 0.1); tone(932, 'triangle', t + 0.1, 0.25, 0.08); break;
+    case 'shutdown': [1400, 1800, 2200].forEach((f, i) => tone(f, 'square', t + i * 0.06, 0.08, 0.06)); tone(160, 'sine', t, 0.3, 0.3, 60); break;
+    case 'tower': boom(t, 1); noise(t + 0.05, 0.35, 0.15, 2500, 'bandpass', 400); break;
+    case 'rax': boom(t, 1.5); brass(110, t + 0.15, 1.0, 0.1); break;
+    case 'rosh': { const o = tone(68, 'sawtooth', t, 1.1, 0.25, 48, 0.08); const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 9; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 1.1); noise(t, 0.9, 0.35, 420); brass(147, t + 0.5, 1.0, 0.1); break; }
+    case 'aegis': [660, 880, 1100, 1320, 1760].forEach((f, i) => tone(f, 'sine', t + i * 0.07, 0.5, 0.09)); break;
+    case 'wipe': boom(t, 1.4); brass(174, t + 0.05, 1.3, 0.13); break;
+    case 'comeback': brass(196, t, 0.5, 0.1); brass(262, t + 0.35, 0.9, 0.11); break;
+    case 'tf': brass(196, t, 0.55, 0.09); tone(120, 'sine', t, 0.3, 0.3, 60); break;
+    case 'bb': [1600, 2000].forEach((f, i) => tone(f, 'square', t + i * 0.09, 0.1, 0.07)); tone(300, 'sine', t, 0.25, 0.15, 600); break;
+    case 'ult': noise(t, 0.45, 0.3, 300, 'bandpass', 2600); boom(t + 0.35, 1.1); break;
+    default: tone(880, 'sine', t, 0.15, 0.1);
+  }
+}
 
 // =====================================================================
 // TRANSFERS v2 — ซื้อขายแบบ Football Manager เป็นขั้นตอน
@@ -4185,7 +4302,7 @@ const hasLocalBackup = () => { try { return !!localStorage.getItem(BACKUP_KEY); 
 // เว็บ GitHub: ใส่ไฟล์ในโฟลเดอร์ music/ ของ repo เช่น music/menu.mp3 → ทุกคนได้ยิน
 // =====================================================================
 const SET_KEY = 'd2em_settings_v1';
-const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false };
+const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false, annOn: true, sfxOn: true, sfxVol: 70, shake: true };
 let SET = { ...SET_DEF };
 function setLoad() { try { SET = { ...SET_DEF, ...JSON.parse(localStorage.getItem(SET_KEY) || '{}') }; } catch (e) { SET = { ...SET_DEF }; } setApply(); }
 function setSave() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } setApply(); }
@@ -4304,6 +4421,11 @@ function vSettings() {
       ${sel('liveSpeed', 'ความเร็วเริ่มต้นของแมตช์สด', [[1, '1x'], [2, '2x'], [4, '4x'], [8, '8x']])}
       <label class="setrow"><span><b>ขยายแมพเป็นค่าเริ่มต้น</b></span><input type="checkbox" data-act="setls" data-k="d2em_mapbig" ${ls('d2em_mapbig') ? 'checked' : ''}></label>
       <label class="setrow"><span><b>ไอคอนบนแมพ</b><small>รูปฮีโร่ หรือ รูปนักแข่ง</small></span><select data-act="setlsv" data-k="d2em_icon"><option value="hero" ${ls('d2em_icon') !== 'player' ? 'selected' : ''}>ฮีโร่</option><option value="player" ${ls('d2em_icon') === 'player' ? 'selected' : ''}>นักแข่ง</option></select></label>
+      ${sw('annOn', 'แจ้งเตือนกลางจอ', 'First Blood • Multi-kill • ป้อมแตก • รอชาน • Team Wipe …')}
+      ${sw('sfxOn', 'เสียงเอฟเฟกต์ในแมตช์', 'เสียงคิล ระเบิดป้อม เสียงคำรามรอชาน')}
+      ${rng('sfxVol', 'ระดับเสียงเอฟเฟกต์')}
+      ${sw('shake', 'เขย่าจอตอนเหตุการณ์ใหญ่', 'รอชาน • Team Wipe • Rampage')}
+      <div class="row" style="gap:6px;margin:6px 0 2px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">ทดสอบเสียง:</span>${[['kill', 'คิล'], ['fb', 'First Blood'], ['multi', 'Multi-kill'], ['tower', 'ป้อมแตก'], ['rosh', 'รอชาน'], ['wipe', 'Team Wipe']].map(([k, n]) => `<button class="small ghost" data-act="sfxtest" data-k="${k}">${n}</button>`).join('')}</div>
       ${sw('wardRange', 'แสดงระยะวิชั่นของวอร์ด', 'วงวิชั่น/True Sight และเวลาที่เหลือ')}
       ${sw('confirmUnread', 'เตือนก่อน “ดำเนินต่อ” ถ้ามีจดหมายยังไม่อ่าน', 'กันพลาดข้อเสนอซื้อขาย/ข่าวสำคัญ')}</div>
     <div class="panel" style="grid-column:1/-1"><div class="row between"><h2>🎵 เพลงและเสียง</h2><span class="row" style="gap:8px"><button class="small" data-act="musnow">▶ เล่นเพลงของหน้านี้</button><button class="small ghost" data-act="musstop">⏹ หยุด</button></span></div>
@@ -4340,6 +4462,7 @@ document.addEventListener('click', async e => {
   if (a === 'musclr') { await musDbPut(el.dataset.id, null); if (MUS.blobUrl[el.dataset.id]) URL.revokeObjectURL(MUS.blobUrl[el.dataset.id]); delete MUS.blobUrl[el.dataset.id]; delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงในเครื่องนี้แล้ว'); }
   if (a === 'musnow') { MUS.unlocked = true; SET.musicOn = true; setSave(); musicStop(); musicContext(viewMusic(VIEW)); }
   if (a === 'musstop') musicStop();
+  if (a === 'sfxtest' && typeof sfx === 'function') { sfxCtx(); setTimeout(() => sfx(el.dataset.k, { title: el.dataset.k === 'multi' ? 'RAMPAGE!' : '' }), 60); }
   if (a === 'muspushall') musCloudPushAll();
   if (a === 'muscloudclr') { if (!musAdmin()) return; const { error } = await WEB.sb.storage.from('music').remove([el.dataset.id]); if (error) return toast('ลบไม่สำเร็จ: ' + esc(error.message)); delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงจากคลาวด์แล้ว'); }
   if (a === 'setreset') { SET = { ...SET_DEF }; setSave(); renderView(); toast('คืนค่าเริ่มต้นแล้ว'); }
