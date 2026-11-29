@@ -373,6 +373,8 @@ button:hover{border-color:var(--gold)}
 @keyframes mshake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 
 .musbox{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:6px 0 10px;border-radius:10px;border:1px solid rgba(165,133,230,.35);background:linear-gradient(90deg,rgba(165,133,230,.10),rgba(224,160,74,.06))}.musbig{font-size:17px}
+
+.sfxtbl tr.sfxg td{padding-top:14px;color:var(--gold2);font-size:13px;border-bottom:1px solid var(--line2)}
 </style>
 </head>
 <body>
@@ -3822,7 +3824,7 @@ document.addEventListener('change', e => { if (e.target.dataset && e.target.data
 // + คิลฟีดมุมแมพ + เสียงเอฟเฟกต์สังเคราะห์ (ไม่ต้องใช้ไฟล์เสียง)
 // =====================================================================
 const ANN = { last: 0, q: [], cur: null, until: 0, lastKillSfx: 0 };
-function annReset() { ANN.last = 0; ANN.q = []; ANN.cur = null; ANN.until = 0; }
+function annReset() { ANN.last = 0; ANN.q = []; ANN.cur = null; ANN.until = 0; if (typeof sfxPreload === 'function') sfxPreload(); }
 const annHero = (h, cls = '') => { if (!h) return ''; const u = heroImg(h); return u ? `<span class="annhero ${cls}"><img src="${u}" alt=""></span>` : `<span class="annhero ${cls} ini">${esc(initials(h))}</span>`; };
 function annTick(M, now) {
   if (!M.ann) return;
@@ -3863,6 +3865,11 @@ const SFX = { ctx: null };
 function sfxCtx() { if (!SFX.ctx) { try { SFX.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => { }); return SFX.ctx; }
 document.addEventListener('pointerdown', () => { if (SET.sfxOn !== false) sfxCtx(); }, { once: true, capture: true });
 function sfx(kind, a) {
+  if (SET.sfxOn === false) return;
+  if (typeof sfxFile === 'function' && sfxFile(sfxSlotOf(kind, a))) return; // เสียงที่ผู้เล่นใส่เอง
+  sfxSynth(kind, a);
+}
+function sfxSynth(kind, a) {
   if (SET.sfxOn === false) return; const c = sfxCtx(); if (!c || c.state !== 'running') return;
   const out = c.createGain(); out.gain.value = (SET.sfxVol ?? 70) / 100 * 0.5; out.connect(c.destination);
   const t = c.currentTime + 0.01;
@@ -4328,6 +4335,51 @@ const MUSIC_SLOTS = [
   { id: 'transfer', name: 'ตลาดซื้อขาย', where: 'หน้าตลาดซื้อขาย • เจรจา', mood: 'ธุรกิจ ลุ้น ๆ คล้ายข่าวตลาดหุ้น', loop: true, fb: 'hub' },
   { id: 'tournament', name: 'ทัวร์นาเมนต์', where: 'หน้าทัวร์นาเมนต์ • ตารางแข่ง', mood: 'บรรยากาศสนามแข่ง ก่อนเกมใหญ่', loop: true, fb: 'hub' },
 ];
+// ช่องเสียงเอฟเฟกต์/ผู้พากย์ (ใส่ไฟล์เองได้ ถ้าไม่ใส่ = ใช้เสียงสังเคราะห์ในเกม)
+const SFX_SLOTS = [
+  { g: 'คิล', id: 'kill', name: 'คิลทั่วไป', when: 'ทุกครั้งที่มีคนตาย (เสียงสั้นมาก ๆ)' },
+  { g: 'คิล', id: 'fb', name: 'First Blood', when: 'คิลแรกของเกม' },
+  { g: 'คิล', id: 'double', name: 'Double Kill', when: 'ฆ่า 2 ศพติดกัน' },
+  { g: 'คิล', id: 'triple', name: 'Triple Kill', when: 'ฆ่า 3 ศพติดกัน' },
+  { g: 'คิล', id: 'ultra', name: 'Ultra Kill', when: 'ฆ่า 4 ศพติดกัน' },
+  { g: 'คิล', id: 'rampage', name: 'Rampage', when: 'ฆ่า 5 ศพติดกัน' },
+  { g: 'คิล', id: 'shutdown', name: 'Shutdown', when: 'หยุดคนที่ฆ่าต่อเนื่อง' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'spree', name: 'Killing Spree', when: 'ฆ่าต่อเนื่อง 3 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'dominating', name: 'Dominating', when: '4 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'megakill', name: 'Mega Kill', when: '5 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'unstoppable', name: 'Unstoppable', when: '6 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'wickedsick', name: 'Wicked Sick', when: '7 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'monsterkill', name: 'Monster Kill', when: '8 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'godlike', name: 'Godlike', when: '9 ศพ' },
+  { g: 'ฆ่าต่อเนื่อง', id: 'beyond', name: 'Beyond Godlike', when: '10 ศพขึ้นไป' },
+  { g: 'สิ่งก่อสร้าง', id: 'tower', name: 'ป้อมแตก', when: 'ป้อม T1–T3 ถูกทำลาย' },
+  { g: 'สิ่งก่อสร้าง', id: 'rax', name: 'แบร็คแตก', when: 'Barracks ถูกทำลาย' },
+  { g: 'สิ่งก่อสร้าง', id: 'ancient', name: 'Ancient Exposed', when: 'ป้อม T4 แตก' },
+  { g: 'รอชาน', id: 'rosh', name: 'Roshan Slain', when: 'ฆ่ารอชาน' },
+  { g: 'รอชาน', id: 'steal', name: 'Roshan Stolen', when: 'ขโมยรอชาน' },
+  { g: 'รอชาน', id: 'aegis', name: 'Aegis Reclaimed', when: 'ฟื้นด้วย Aegis' },
+  { g: 'ไฟต์', id: 'wipe', name: 'Team Wipe', when: 'ฆ่าเรียบทั้งทีม' },
+  { g: 'ไฟต์', id: 'tf', name: 'Teamfight Won', when: 'ชนะไฟต์ใหญ่' },
+  { g: 'ไฟต์', id: 'comeback', name: 'Comeback', when: 'พลิกกลับมานำ' },
+  { g: 'ไฟต์', id: 'bb', name: 'Buyback', when: 'ซื้อชีวิต' },
+  { g: 'ไฟต์', id: 'ult', name: 'อัลติโดนหลายคน', when: 'อัลติโดน 3 คนขึ้นไป' },
+];
+const sfxKey = id => 'sfx_' + id;
+// เลือกช่องเสียงจากเหตุการณ์
+function sfxSlotOf(kind, a) {
+  const t = (a && a.title) || '';
+  if (kind === 'multi') return /RAMPAGE/.test(t) ? 'rampage' : /ULTRA/.test(t) ? 'ultra' : /TRIPLE/.test(t) ? 'triple' : 'double';
+  if (kind === 'streak') return { 'KILLING SPREE': 'spree', DOMINATING: 'dominating', 'MEGA KILL': 'megakill', UNSTOPPABLE: 'unstoppable', 'WICKED SICK': 'wickedsick', 'MONSTER KILL': 'monsterkill', GODLIKE: 'godlike', 'BEYOND GODLIKE': 'beyond' }[t] || 'spree';
+  if (kind === 'tower' && /ANCIENT/.test(t)) return 'ancient';
+  if (kind === 'rosh' && /STOLEN/.test(t)) return 'steal';
+  return kind;
+}
+// เล่นไฟล์ที่ใส่ไว้ (คืน true ถ้าเล่นได้) — ไม่มีไฟล์ = ให้ใช้เสียงสังเคราะห์แทน
+function sfxFile(id) {
+  const s = MUS.src[sfxKey(id)]; if (!s) return false;
+  try { const el = new Audio(s.url); el.volume = Math.min(1, (SET.sfxVol ?? 70) / 100); el.play().catch(() => { }); return true; } catch (e) { return false; }
+}
+function sfxPreload() { SFX_SLOTS.forEach(d => { if (MUS.src[sfxKey(d.id)] === undefined) musResolve(sfxKey(d.id)); }); }
 const MUS = { has: {}, cloudVer: {}, a: null, b: null, cur: null, curSlot: null, ctx: null, sting: null, unlocked: false, src: {}, probed: {}, blobUrl: {}, fadeT: null };
 const isWebHost = () => !(window.claude && window.claude.use) && /^https?:/.test(location.protocol);
 // IndexedDB เก็บไฟล์เพลงที่อัปเอง
@@ -4338,8 +4390,14 @@ async function musDbPut(id, v) { const db = await musDb(); return new Promise((r
 // คลาวด์ (Supabase Storage bucket "music" สาธารณะ) — แอดมินอัป ทุกคนได้ยิน
 const musCloudOn = () => isWebHost() && typeof SUPA !== 'undefined';
 const musCloudUrl = id => `${SUPA.url}/storage/v1/object/public/music/${id}`;
+async function musCloudList() {
+  if (MUS.cloudList) return MUS.cloudList;
+  MUS.cloudList = (async () => { try { if (typeof WEB === 'undefined' || !WEB.sb) return null; const { data, error } = await WEB.sb.storage.from('music').list('', { limit: 500 }); if (error || !data) return null; return new Set(data.map(o => o.name)); } catch (e) { return null; } })();
+  return MUS.cloudList;
+}
 async function musCloudHas(id) {
   if (!musCloudOn()) return false;
+  const L = await musCloudList(); if (L) return L.has(id);
   try { const r = await fetch(musCloudUrl(id) + '?v=' + Math.floor(Date.now() / 60000), { method: 'HEAD', cache: 'no-store' }); return r.ok && !/json|html/.test(r.headers.get('content-type') || ''); } catch (e) { return false; }
 }
 async function musResolve(id) {
@@ -4348,7 +4406,7 @@ async function musResolve(id) {
   const rec = await musDbGet(id);
   if (rec && rec.blob) { MUS.blobUrl[id] && URL.revokeObjectURL(MUS.blobUrl[id]); MUS.blobUrl[id] = URL.createObjectURL(rec.blob); has.local = { url: MUS.blobUrl[id], from: 'local', name: rec.name }; }
   if (await musCloudHas(id)) has.cloud = { url: musCloudUrl(id) + '?v=' + (MUS.cloudVer[id] || 1), from: 'cloud', name: id };
-  if (isWebHost() && !has.cloud && !has.local) for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'webm', 'wav', 'aac']) {
+  if (isWebHost() && !has.cloud && !has.local && !id.startsWith('sfx_')) for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'webm', 'wav', 'aac']) {
     const u = `music/${id}.${ext}`;
     try { const r = await fetch(u, { method: 'HEAD', cache: 'no-cache' }); if (r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) { has.repo = { url: u, from: 'repo', name: `${id}.${ext}` }; break; } } catch (e) { }
   }
@@ -4358,12 +4416,12 @@ const musAdmin = () => typeof webOn === 'function' && webOn() && WEB.user && WEB
 async function musCloudUpload(id, blob, name) {
   const type = blob.type || (/\.mp4$/i.test(name || '') ? 'audio/mp4' : /\.m4a$/i.test(name || '') ? 'audio/mp4' : /\.ogg$/i.test(name || '') ? 'audio/ogg' : /\.wav$/i.test(name || '') ? 'audio/wav' : 'audio/mpeg');
   const { error } = await WEB.sb.storage.from('music').upload(id, blob, { upsert: true, contentType: type.replace(/^video\//, 'audio/'), cacheControl: '300' });
-  if (error) throw error; MUS.cloudVer[id] = Date.now();
+  if (error) throw error; MUS.cloudVer[id] = Date.now(); MUS.cloudList = null;
 }
 async function musCloudPushAll() {
   if (!musAdmin()) return toast('ต้องล็อกอินเป็นแอดมินบนเว็บ');
   let n = 0, fail = [];
-  for (const d of MUSIC_SLOTS) { const rec = await musDbGet(d.id); if (!rec || !rec.blob) continue; toast(`☁️ กำลังอัป “${d.name}” …`); try { await musCloudUpload(d.id, rec.blob, rec.name); n++; } catch (e) { console.error(e); fail.push(d.name + ': ' + (e.message || e)); } }
+  for (const d of [...MUSIC_SLOTS, ...SFX_SLOTS.map(x => ({ id: sfxKey(x.id), name: 'เสียง ' + x.name }))]) { const rec = await musDbGet(d.id); if (!rec || !rec.blob) continue; toast(`☁️ กำลังอัป “${d.name}” …`); try { await musCloudUpload(d.id, rec.blob, rec.name); n++; } catch (e) { console.error(e); fail.push(d.name + ': ' + (e.message || e)); } }
   MUS.src = {}; MUS.has = {}; if (VIEW === 'settings') renderView();
   if (fail.length) openModal(`<h2>อัปเพลงขึ้นคลาวด์</h2><p>สำเร็จ ${n} เพลง • ไม่สำเร็จ ${fail.length}</p><div class="txmsg">${fail.map(esc).join('<br>')}</div><p class="muted" style="font-size:13px">ถ้าขึ้น “Bucket not found” หรือ “row-level security” → รัน SQL สร้างที่เก็บเพลงใน Supabase ก่อน • ถ้า “exceeded the maximum allowed size” → ไฟล์ใหญ่เกิน 50MB ให้แปลงเป็น mp3</p>`);
   else toast(n ? `☁️ อัปเพลงขึ้นคลาวด์แล้ว ${n} เพลง — ทุกคนที่เข้าเว็บได้ยิน` : 'ไม่มีเพลงในเครื่องนี้ให้อัป');
@@ -4421,7 +4479,7 @@ function vSettings() {
   const howShare = musAdmin() ? (nLocalOnly ? `<button class="primary" data-act="muspushall">☁️ ส่ง ${nLocalOnly} เพลงนี้ให้ทุกคนได้ยิน</button>` : nHas ? '<span class="good">✅ เพลงทั้งหมดส่งให้ทุกคนแล้ว • เพลงที่ใส่เพิ่มจากนี้จะส่งให้ทุกคนอัตโนมัติ</span>' : '<span class="gold">ยังไม่มีเพลงบนเว็บนี้ (เพลงที่ใส่ในเวอร์ชัน Claude ไม่ตามมา) — กด <b>📁 เลือกเพลง</b> ที่ช่องด้านล่าง แต่ละเพลงจะส่งให้ทุกคนได้ยินทันที</span>')
     : inClaude ? `<span class="muted">เวอร์ชันใน Claude ส่งเพลงให้คนอื่นไม่ได้ — ให้ทุกคนได้ยิน: เปิด <b>pritehub.github.io/dota2-manager</b> ล็อกอินบัญชีแอดมิน (⭐) แล้วใส่เพลงที่หน้านี้</span>`
     : (WEB && WEB.user ? '<span class="muted">บัญชีนี้ไม่ใช่แอดมิน — เพลงที่ใส่จะได้ยินแค่เครื่องนี้</span>' : '<span class="muted">ล็อกอินบัญชีแอดมิน (⭐) เพื่อส่งเพลงให้ทุกคนได้ยิน</span>');
-  setTimeout(() => { const need = MUSIC_SLOTS.filter(d => MUS.src[d.id] === undefined); if (need.length) Promise.all(need.map(d => musResolve(d.id))).then(() => { if (VIEW === 'settings') renderView(); }); }, 0);
+  setTimeout(() => { const need = [...MUSIC_SLOTS, ...SFX_SLOTS.map(x => ({ id: sfxKey(x.id) }))].filter(d => MUS.src[d.id] === undefined); if (need.length) Promise.all(need.map(d => musResolve(d.id))).then(() => { if (VIEW === 'settings') renderView(); }); }, 0);
   return `<div class="viewhead"><div><h1>ตั้งค่า</h1><p>บัญชีและเซฟ • เพลง • การแข่ง • การแสดงผล — การตั้งค่าเก็บในเครื่องนี้</p></div></div>
   <div class="grid g2">
     <div class="panel"><h2>👤 บัญชีและเซฟเกม</h2>${account}
@@ -4444,6 +4502,7 @@ function vSettings() {
       <p class="muted" style="font-size:13px;margin:12px 0 6px">วิธีใส่: กด <b>📁 เลือกเพลง</b> ที่ช่องที่ต้องการ → กด <b>▶ ฟัง</b> เพื่อลอง • ไม่ต้องใส่ครบ ช่องว่างจะเล่นเพลงช่องอื่นแทน • ไฟล์ mp3 / mp4 / m4a / ogg ได้หมด</p>
       <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ช่องเพลง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${slots}</tbody></table></div>
       <details style="margin-top:8px"><summary class="dim" style="font-size:12.5px;cursor:pointer">ขั้นสูง: ใส่เพลงผ่าน GitHub แทน</summary><p class="muted" style="font-size:12.5px">สร้างโฟลเดอร์ <code>music</code> ใน repo แล้วตั้งชื่อไฟล์ตามช่อง: ${MUSIC_SLOTS.map(d => `<code>${d.id}.mp3</code>`).join(' ')} (หรือ .mp4 .m4a .ogg)</p></details></div>
+    ${sfxPanel()}
     <div class="panel"><h2>🖥️ การแสดงผล</h2>
       ${sel('fontScale', 'ขนาดหน้าจอ/ตัวอักษร', [[85, 'เล็ก 85%'], [100, 'ปกติ'], [115, 'ใหญ่ 115%'], [130, 'ใหญ่มาก 130%']])}
       ${sw('reduceMotion', 'ลดแอนิเมชัน', 'ปิดเอฟเฟกต์เคลื่อนไหว เหมาะกับเครื่องช้า')}
@@ -4461,7 +4520,7 @@ document.addEventListener('change', async e => {
     const f = el.files[0]; if (f.size > 80 * 1048576) { toast('ไฟล์ใหญ่เกิน 80MB'); return; }
     try { await musDbPut(el.dataset.id, { blob: f, name: f.name }); let cl = '';
       if (musAdmin()) { if (f.size > 50 * 1048576) cl = ' • ⚠️ ใหญ่เกิน 50MB ขึ้นคลาวด์ไม่ได้ (เครื่องนี้เท่านั้น)'; else { toast('☁️ กำลังอัปขึ้นคลาวด์…'); try { await musCloudUpload(el.dataset.id, f, f.name); cl = ' • ☁️ ขึ้นคลาวด์แล้ว ทุกคนได้ยิน'; } catch (er) { console.error(er); cl = ' • ⚠️ ขึ้นคลาวด์ไม่สำเร็จ: ' + esc(er.message || er); } } }
-      delete MUS.src[el.dataset.id]; await musResolve(el.dataset.id); toast(`🎵 ใส่เพลง “${esc(f.name)}” แล้ว${cl}`); if (MUS.curSlot) { musicStop(); } MUS.unlocked = true; musicContext(viewMusic(VIEW)); }
+      delete MUS.src[el.dataset.id]; await musResolve(el.dataset.id); toast(`${el.dataset.id.startsWith('sfx_') ? '🔊 ใส่เสียง' : '🎵 ใส่เพลง'} “${esc(f.name)}” แล้ว${cl}`); if (el.dataset.id.startsWith('sfx_')) { renderView(); return; } if (MUS.curSlot) { musicStop(); } MUS.unlocked = true; musicContext(viewMusic(VIEW)); }
     catch (er) { console.error(er); toast('บันทึกเพลงไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาตที่เก็บไฟล์)'); }
     renderView(); return;
   }
@@ -4473,12 +4532,26 @@ document.addEventListener('click', async e => {
   if (a === 'musclr') { await musDbPut(el.dataset.id, null); if (MUS.blobUrl[el.dataset.id]) URL.revokeObjectURL(MUS.blobUrl[el.dataset.id]); delete MUS.blobUrl[el.dataset.id]; delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงในเครื่องนี้แล้ว'); }
   if (a === 'musnow') { MUS.unlocked = true; SET.musicOn = true; setSave(); musicStop(); musicContext(viewMusic(VIEW)); }
   if (a === 'musstop') musicStop();
+  if (a === 'sfxslot') { sfxCtx && sfxCtx(); const id = el.dataset.id; if (!sfxFile(id)) { const map = { double: ['multi', 'DOUBLE KILL'], triple: ['multi', 'TRIPLE KILL'], ultra: ['multi', 'ULTRA KILL'], rampage: ['multi', 'RAMPAGE!'], ancient: ['tower', 'ANCIENT'], steal: ['rosh', 'STOLEN'] }; const isStreak = ['spree', 'dominating', 'megakill', 'unstoppable', 'wickedsick', 'monsterkill', 'godlike', 'beyond'].includes(id); const [k, t] = map[id] || [isStreak ? 'streak' : id, '']; setTimeout(() => sfxSynth(k, { title: t }), 50); } }
   if (a === 'sfxtest' && typeof sfx === 'function') { sfxCtx(); setTimeout(() => sfx(el.dataset.k, { title: el.dataset.k === 'multi' ? 'RAMPAGE!' : '' }), 60); }
   if (a === 'muspushall') musCloudPushAll();
-  if (a === 'muscloudclr') { if (!musAdmin()) return; const { error } = await WEB.sb.storage.from('music').remove([el.dataset.id]); if (error) return toast('ลบไม่สำเร็จ: ' + esc(error.message)); delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงจากคลาวด์แล้ว'); }
+  if (a === 'muscloudclr') { if (!musAdmin()) return; const { error } = await WEB.sb.storage.from('music').remove([el.dataset.id]); if (error) return toast('ลบไม่สำเร็จ: ' + esc(error.message)); MUS.cloudList = null; delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงจากคลาวด์แล้ว'); }
   if (a === 'setreset') { SET = { ...SET_DEF }; setSave(); renderView(); toast('คืนค่าเริ่มต้นแล้ว'); }
 });
 setLoad();
+
+// ---------- แผงเสียงเอฟเฟกต์ (เหมือนเพลง) ----------
+function sfxPanel() {
+  const rows = SFX_SLOTS.map((d, i) => { const k = sfxKey(d.id), s = MUS.src[k], h = MUS.has[k] || {};
+    const who = s === undefined ? '<span class="dim">กำลังเช็ก…</span>' : h.cloud || h.repo ? '<span class="tag v">☁️ ทุกคนได้ยิน</span>' : h.local ? '<span class="tag y">💾 ได้ยินแค่เครื่องนี้</span>' : '<span class="dim">ใช้เสียงในเกม</span>';
+    const head = i === 0 || SFX_SLOTS[i - 1].g !== d.g ? `<tr class="sfxg"><td colspan="3"><b>${d.g}</b></td></tr>` : '';
+    return `${head}<tr><td><b>${d.name}</b><div class="muted" style="font-size:12px">${d.when}</div></td><td>${who}</td><td class="r" style="white-space:nowrap"><label class="btnlike small">📁 เลือกเสียง<input type="file" accept="audio/*,video/mp4,video/webm,.mp4,.m4a,.webm,.wav" data-act="musup" data-id="${k}" hidden></label> <button class="small" data-act="sfxslot" data-id="${d.id}">▶ ฟัง</button>${h.local ? ` <button class="small ghost" data-act="musclr" data-id="${k}" title="ลบเสียงในเครื่องนี้">✕</button>` : ''}${h.cloud && musAdmin() ? ` <button class="small ghost" data-act="muscloudclr" data-id="${k}" title="ลบจากคลาวด์">🗑️</button>` : ''}</td></tr>`; }).join('');
+  const nHas = SFX_SLOTS.filter(d => MUS.src[sfxKey(d.id)]).length, nLocalOnly = SFX_SLOTS.filter(d => { const h = MUS.has[sfxKey(d.id)] || {}; return h.local && !h.cloud && !h.repo; }).length;
+  return `<div class="panel" style="grid-column:1/-1"><h2>🔊 เสียงเอฟเฟกต์ / เสียงผู้พากย์</h2>
+    <div class="musbox"><div><div class="musbig">🔊 ใส่เสียงเองแล้ว <b>${nHas}/${SFX_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">ช่องที่ไม่ใส่ จะใช้เสียงที่เกมสร้างให้อัตโนมัติ</div></div><div style="text-align:right;max-width:520px">${musAdmin() && nLocalOnly ? `<button class="primary" data-act="muspushall">☁️ ส่ง ${nLocalOnly} เสียงนี้ให้ทุกคนได้ยิน</button>` : musAdmin() ? '<span class="muted">⭐ เสียงที่ใส่ตอนนี้จะส่งให้ทุกคนได้ยินอัตโนมัติ</span>' : '<span class="muted">ใส่บนเว็บด้วยบัญชีแอดมิน (⭐) เพื่อให้ทุกคนได้ยิน</span>'}</div></div>
+    <p class="muted" style="font-size:13px;margin:6px 0">เหมาะกับเสียงสั้น ๆ 1–4 วินาที เช่น เสียงผู้พากย์ตะโกน "First Blood!" • ไฟล์ mp3 / mp4 / m4a / ogg / wav • ปรับระดับเสียงที่ “ระดับเสียงเอฟเฟกต์” ในส่วนการแข่ง</p>
+    <div class="scroll"><table class="stack sfxtbl"><thead><tr><th>ช่องเสียง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
 
 // =====================================================================
 // WEB MODE (GitHub Pages + Supabase) — ใช้เมื่อเปิดเกมนอก Claude
