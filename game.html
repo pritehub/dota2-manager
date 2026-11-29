@@ -420,6 +420,40 @@ tr.me td{background:rgba(224,160,74,.10)}
  .modal .sheet,#modal .sheet{padding:14px;max-height:92vh}
 }
 @media(max-width:760px){.top .stats button{white-space:nowrap}.top .stats .stat{min-width:0}}
+/* ---------- Shuffle Draft ---------- */
+.dpresets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.dpreset{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:10px 12px}
+.dpreset span{font-size:12.5px;color:var(--muted)}
+.dpreset.on{border-color:var(--gold);background:rgba(224,160,74,.12);box-shadow:inset 0 0 0 1px var(--gold)}
+.dopt{gap:6px;flex-wrap:wrap;margin:8px 0}.dopt>.muted:first-child{width:110px;flex:none}
+#dname{background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-height:40px}
+.dlayout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.dset{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px}
+.dset.small{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));opacity:.85}
+.dcard{position:relative;background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--line2);border-radius:var(--r);padding:10px;transition:transform .12s,border-color .12s}
+.dcard[data-act]{cursor:pointer}.dcard[data-act]:hover{transform:translateY(-2px);border-color:var(--gold)}
+.dcard.gAp{border-left-color:#f3c77a}.dcard.gA{border-left-color:#6bd18a}.dcard.gB{border-left-color:#5fc6d8}.dcard.gC{border-left-color:#66797c}
+.dcard.sel{box-shadow:0 0 0 2px var(--gold2);background:rgba(224,160,74,.12)}
+.dcard.taken{opacity:.38;filter:grayscale(.7)}
+.dgrade{font-family:'Cinzel',serif;font-weight:700;font-size:18px}.gAp .dgrade{color:#f3c77a}.gA .dgrade{color:var(--good)}.gB .dgrade{color:var(--cyan)}.gC .dgrade{color:var(--dim)}
+.dname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dovr{margin-left:auto;font-size:22px}
+.dheroes{display:flex;gap:4px;flex-wrap:wrap}
+.dlegacy{font-size:11.5px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcard .star{min-height:26px;padding:0 7px;font-size:14px;background:transparent;border-color:transparent;color:var(--dim)}
+.dcard .star.on{color:var(--gold2)}
+.dtaken{position:absolute;inset:auto 8px 8px auto;font-size:11px;background:#000a;padding:2px 7px;border-radius:6px}
+.dsq{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.dsq .pill{min-width:70px;text-align:center}
+.dsqp{cursor:pointer;font-size:13.5px;background:var(--bg2);border-radius:6px;padding:2px 8px}
+.dsqp:hover{outline:1px solid var(--gold)}
+.dnext{margin-top:12px;border-color:var(--gold);background:linear-gradient(90deg,rgba(224,160,74,.10),transparent)}
+.dchamp{text-align:center;margin-top:12px;display:grid;gap:8px;justify-items:center;border-color:var(--gold)}
+.dround{display:grid;gap:5px;margin:8px 0}
+.dmatch{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:var(--bg2);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.dmatch>span:first-child{text-align:right}.dmatch.me{outline:1px solid var(--gold)}
+td.r{text-align:right}td.c{text-align:center}
+@media (max-width:760px){.dlayout{grid-template-columns:1fr}.dset{grid-template-columns:repeat(2,minmax(0,1fr))}.dopt>.muted:first-child{width:100%}}
 </style>
 </head>
 <body>
@@ -736,7 +770,7 @@ function teamBaseOvr(elo, prize, wr) {
   const prizeB = clamp((Math.log10(prize + 1) - 4.5) * 1.1, 0, 3.3);
   return 66 + (elo - 1000) * 0.044 + prizeB + clamp((wr - 55) * 0.05, -1, 1);
 }
-function newWorld(userTag) {
+function newWorld(userTag, opts = {}) {
   UID = 1;
   S = { version: 1, rosterVer: 2, season: 2027, week: 1, userTeam: userTag, teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], queue: null, pendingMatch: null, weekStarted: false, history: [], lastReport: null, uploads: {} };
   const used = new Set();
@@ -777,6 +811,8 @@ function newWorld(userTag) {
   });
   for (let i = 0; i < 30; i++) genRegen();
   for (let i = 0; i < 8; i++) { const c = makeCoach(COACH_NAMES[(i + 7) % COACH_NAMES.length] + ' ' + String.fromCharCode(65 + i), 66 + i * 2, 'facoach' + i); c.wage = coachWage(c); S.coaches[c.id] = c; }
+  if (opts.silent) return;
+  if (typeof legendsInject === 'function') legendsInject();
   const ut = S.teams[userTag];
   mail('ยินดีต้อนรับสู่ ' + ut.name, `คุณได้รับการแต่งตั้งเป็นผู้จัดการทีม <b>${esc(ut.name)}</b> ประจำซีซั่น ${S.season}<br>งบประมาณเริ่มต้น ${fmtMoney(ut.balance)} • ชื่อเสียงสโมสร ${ut.rep}/100<br>เป้าหมายบอร์ด: ${boardGoal(ut)}<br><br>ทัวร์นาเมนต์แรก: <b>${EVENTS[0].name}</b> สัปดาห์ที่ ${EVENTS[0].week}`);
   ut.boardGoal = boardGoal(ut);
@@ -1191,11 +1227,149 @@ function endSeason() {
 }
 
 // ---------- save / load ----------
-function save() { if (!S) return false; S.savedAt = Date.now(); libSync(); if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); if (typeof webScheduleSave === 'function') webScheduleSave(); try { localStorage.setItem(SAVE_KEY, stateForStore(S)); return true; } catch (e) { return false; } }
+function save() { if (!S) return false; S.savedAt = Date.now(); if (S.mode === 'draft') { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } } libSync(); if (typeof scheduleCloudSave === 'function') scheduleCloudSave(); if (typeof webScheduleSave === 'function') webScheduleSave(); try { localStorage.setItem(SAVE_KEY, stateForStore(S)); return true; } catch (e) { return false; } }
 function load() { libLoadLocal(); try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false; S = JSON.parse(raw); libAbsorb(S); libSaveLocal(); hydrateImages(); UID = Object.keys(S.players).length + 5000; return true; } catch (e) { return false; } }
 function exportSave() { return JSON.stringify(S); }
 function importSave(txt) { const o = JSON.parse(txt); if (!o || !o.teams || !o.players) throw new Error('ไฟล์เซฟไม่ถูกต้อง'); libAbsorb(o); S = o; hydrateImages(); UID = Object.keys(S.players).length + 5000; save(); }
 function exportSaveFull() { return JSON.stringify(S); }
+
+// =====================================================================
+// LEGENDS + THAI PLAYERS — ตำนานทุกยุค + ผู้เล่นไทย
+// [ชื่อ, ประเทศ, ตำแหน่ง, ปีเกิด, OVR ช่วงพีค, ปีที่เล่นอาชีพล่าสุด, ฮีโร่ถนัด, กลุ่มทีมเดิม(เคมี), กัปตัน?]
+// พลังปัจจุบัน = พีค − อายุที่เลย 27 − ปีที่ห่างหายจากวงการ • อายุ 32+ ในโหมดเนื้อเรื่อง → ไปเป็นโค้ช
+// =====================================================================
+const LEGENDS = [
+  // TI 2011 Na'Vi
+  ['XBOCT', 'UA', 1, 1992, 92, 2019, ['Naga Siren', 'Weaver', 'Lifestealer'], 'TI2011 Na\'Vi'],
+  ['Dendi', 'UA', 2, 1989, 93, 2022, ['Pudge', 'Puck', 'Invoker'], 'TI2011 Na\'Vi'],
+  ['LighTofHeaveN', 'RU', 3, 1988, 89, 2016, ['Clockwerk', 'Windranger', 'Tidehunter'], 'TI2011 Na\'Vi'],
+  ['ARS-ART', 'RU', 4, 1988, 88, 2015, ['Rubick', 'Disruptor', 'Lion'], 'TI2011 Na\'Vi'],
+  ['Puppey', 'EE', 5, 1990, 93, 2025, ['Chen', 'Enchantress', 'Io'], 'TI2011 Na\'Vi', 1],
+  // TI 2012 iG
+  ['Zhou', 'CN', 1, 1990, 92, 2016, ['Naga Siren', 'Anti-Mage', 'Phantom Lancer'], 'TI2012 iG'],
+  ['Ferrari_430', 'CN', 2, 1990, 92, 2017, ['Invoker', 'Lina', 'Storm Spirit'], 'TI2012 iG'],
+  ['YYF', 'CN', 3, 1989, 91, 2014, ['Enigma', 'Dark Seer', 'Batrider'], 'TI2012 iG'],
+  ['ChuaN', 'CN', 4, 1987, 92, 2017, ['Rubick', 'Lion', 'Earth Spirit'], 'TI2012 iG', 1],
+  ['Faith', 'CN', 5, 1990, 91, 2018, ['Earthshaker', 'Crystal Maiden', 'Shadow Shaman'], 'TI2012 iG'],
+  // TI 2013 Alliance
+  ['Loda', 'SE', 1, 1988, 92, 2018, ['Anti-Mage', 'Troll Warlord', 'Templar Assassin'], 'TI2013 Alliance', 1],
+  ['s4', 'SE', 2, 1992, 94, 2022, ['Puck', 'Storm Spirit', 'Magnus'], 'TI2013 Alliance'],
+  ['AdmiralBulldog', 'SE', 3, 1990, 91, 2018, ['Lone Druid', "Nature's Prophet", 'Beastmaster'], 'TI2013 Alliance'],
+  ['Akke', 'SE', 4, 1990, 91, 2017, ['Earthshaker', 'Io', 'Rubick'], 'TI2013 Alliance'],
+  ['EGM', 'SE', 5, 1990, 91, 2016, ['Io', 'Treant Protector', 'Crystal Maiden'], 'TI2013 Alliance'],
+  // TI 2014 Newbee
+  ['Hao', 'CN', 1, 1990, 92, 2019, ['Faceless Void', 'Gyrocopter', 'Lifestealer'], 'TI2014 Newbee'],
+  ['Mu', 'CN', 2, 1991, 91, 2017, ['Puck', 'Queen of Pain', 'Leshrac'], 'TI2014 Newbee'],
+  ['xiao8', 'CN', 3, 1989, 91, 2016, ['Batrider', 'Tidehunter', 'Enigma'], 'TI2014 Newbee', 1],
+  ['Banana', 'CN', 4, 1992, 89, 2017, ['Bounty Hunter', 'Earthshaker', 'Spirit Breaker'], 'TI2014 Newbee'],
+  ['SanSheng', 'CN', 5, 1993, 89, 2017, ['Rubick', 'Shadow Shaman', 'Lion'], 'TI2014 Newbee'],
+  // TI 2015 EG
+  ['Fear', 'US', 1, 1988, 92, 2019, ['Anti-Mage', 'Lone Druid', 'Faceless Void'], 'TI2015 EG', 1],
+  ['SumaiL', 'PK', 2, 1999, 95, 2024, ['Storm Spirit', 'Earth Spirit', 'Kunkka'], 'TI2015 EG'],
+  ['UNiVeRsE', 'US', 3, 1990, 93, 2020, ['Faceless Void', 'Enigma', 'Dark Seer'], 'TI2015 EG'],
+  ['Aui_2000', 'CA', 4, 1993, 90, 2018, ['Mirana', 'Ancient Apparition', 'Earth Spirit'], 'TI2015 EG'],
+  ['ppd', 'US', 5, 1992, 91, 2017, ['Ogre Magi', 'Witch Doctor', 'Undying'], 'TI2015 EG', 1],
+  // TI 2016 Wings
+  ['shadow', 'CN', 1, 1994, 92, 2018, ['Lifestealer', 'Juggernaut', 'Troll Warlord'], 'TI2016 Wings'],
+  ['bLink', 'CN', 2, 1996, 91, 2021, ['Invoker', 'Storm Spirit', 'Templar Assassin'], 'TI2016 Wings'],
+  ['Faith_bian', 'CN', 3, 1995, 92, 2024, ['Beastmaster', 'Sand King', 'Timbersaw'], 'TI2016 Wings'],
+  ['y`', 'CN', 4, 1992, 92, 2021, ['Rubick', 'Earth Spirit', 'Mirana'], 'TI2016 Wings'],
+  ['iceice', 'CN', 5, 1993, 91, 2019, ['Io', 'Shadow Shaman', 'Oracle'], 'TI2016 Wings'],
+  // TI 2017 Liquid
+  ['MATUMBAMAN', 'FI', 1, 1995, 92, 2022, ['Lone Druid', 'Troll Warlord', 'Lifestealer'], 'TI2017 Liquid'],
+  ['Miracle-', 'JO', 2, 1997, 97, 2023, ['Invoker', 'Shadow Fiend', 'Anti-Mage'], 'TI2017 Liquid'],
+  ['MinD_ContRoL', 'BG', 3, 1995, 92, 2023, ['Enigma', 'Tidehunter', 'Magnus'], 'TI2017 Liquid'],
+  ['GH', 'LB', 4, 1993, 93, 2023, ['Earth Spirit', 'Io', 'Tusk'], 'TI2017 Liquid'],
+  ['KuroKy', 'DE', 5, 1992, 92, 2023, ['Io', 'Treant Protector', 'Chen'], 'TI2017 Liquid', 1],
+  // TI 2018–19 OG
+  ['ana', 'AU', 1, 1999, 95, 2023, ['Ember Spirit', 'Juggernaut', 'Monkey King'], 'TI2018 OG'],
+  ['Topson', 'FI', 2, 1998, 95, 2024, ['Monkey King', 'Zeus', 'Invoker'], 'TI2018 OG'],
+  ['Ceb', 'FR', 3, 1992, 92, 2024, ['Axe', 'Tidehunter', 'Mars'], 'TI2018 OG'],
+  ['JerAx', 'FI', 4, 1991, 93, 2020, ['Earth Spirit', 'Mirana', 'Rubick'], 'TI2018 OG'],
+  ['N0tail', 'DK', 5, 1990, 93, 2022, ['Io', 'Enchantress', 'Chen'], 'TI2018 OG', 1],
+  // ตำนานอื่น
+  ['BurNIng', 'CN', 1, 1988, 94, 2016, ['Anti-Mage', 'Phantom Lancer', 'Spectre'], 'DK'],
+  ['Sylar', 'CN', 1, 1992, 92, 2019, ['Medusa', 'Naga Siren', 'Troll Warlord'], 'LGD'],
+  ['Arteezy', 'CA', 1, 1996, 95, 2025, ['Templar Assassin', 'Shadow Fiend', 'Morphling'], 'EG'],
+  ['Resolut1on', 'UA', 1, 1996, 92, 2024, ['Phantom Lancer', 'Terrorblade', 'Medusa'], ''],
+  ['RAMZES666', 'RU', 1, 1997, 93, 2024, ['Monkey King', 'Faceless Void', 'Lifestealer'], 'VP'],
+  ['Mushi', 'MY', 2, 1990, 92, 2019, ['Puck', 'Sven', 'Ember Spirit'], 'DK'],
+  ['w33', 'RO', 2, 1995, 92, 2021, ['Invoker', 'Meepo', 'Storm Spirit'], ''],
+  ['Maybe', 'CN', 2, 1996, 94, 2023, ['Storm Spirit', 'Invoker', 'Puck'], 'LGD'],
+  ['Merlini', 'RO', 2, 1987, 90, 2014, ['Rubick', "Nature's Prophet", 'Invoker'], ''],
+  ['iceiceice', 'SG', 3, 1990, 92, 2022, ['Visage', 'Night Stalker', 'Batrider'], 'DK'],
+  ['9pasha', 'RU', 4, 1992, 91, 2021, ['Earthshaker', 'Pudge', 'Clockwerk'], 'VP'],
+  ['Fly', 'IL', 4, 1992, 92, 2023, ['Rubick', 'Earthshaker', 'Io'], 'EG', 1],
+  ['fy', 'CN', 4, 1990, 94, 2021, ['Rubick', 'Earth Spirit', 'Elder Titan'], 'LGD'],
+  ['Solo', 'RU', 5, 1990, 91, 2022, ['Pugna', 'Rubick', 'Io'], 'VP', 1],
+  ['Lil', 'BY', 5, 1996, 90, 2021, ['Disruptor', 'Shadow Shaman', 'Lion'], 'VP'],
+];
+// ผู้เล่นไทย (ฝีมือระดับในประเทศ–ภูมิภาค) • [ชื่อ, ตำแหน่ง, ปีเกิด, OVR, ฮีโร่, กลุ่ม]
+const THAI_PLAYERS = [
+  ['Masaros', 3, 1997, 76, ['Mars', 'Tidehunter', 'Beastmaster'], 'Thailand'],
+  ['Fearless', 2, 1998, 75, ['Storm Spirit', 'Puck', 'Queen of Pain'], 'Thailand'],
+  ['LionaX', 5, 1997, 74, ['Lion', 'Crystal Maiden', 'Shadow Shaman'], 'Thailand'],
+  ['KNP', 1, 2000, 73, ['Juggernaut', 'Faceless Void', 'Morphling'], 'Thailand'],
+  ['Boombui', 4, 1999, 72, ['Earthshaker', 'Tusk', 'Rubick'], 'Thailand'],
+  ['Tigger', 3, 1994, 72, ['Axe', 'Underlord', 'Centaur Warrunner'], 'Thailand'],
+  ['Boombell', 4, 1998, 73, ['Mirana', 'Earth Spirit', 'Snapfire'], 'Thailand'],
+  ['jenggy', 1, 2001, 72, ['Phantom Assassin', 'Terrorblade', 'Medusa'], 'Thailand'],
+  ['Aomqu', 2, 2002, 74, ['Invoker', 'Void Spirit', 'Ember Spirit'], 'Thailand'],
+  ['Nine Nz', 5, 2001, 72, ['Oracle', 'Dazzle', 'Witch Doctor'], 'Thailand'],
+  ['TnT', 1, 1997, 70, ['Spectre', 'Luna', 'Gyrocopter'], 'Thailand'],
+  ['Neverdie_T', 4, 1999, 68, ['Hoodwink', 'Pudge', 'Bounty Hunter'], 'Thailand'],
+  ['WhatThe', 1, 1996, 69, ['Slark', 'Anti-Mage', 'Lifestealer'], 'SETH'],
+  ['Potnoy', 2, 1997, 68, ['Lina', 'Outworld Destroyer', 'Templar Assassin'], 'SETH'],
+  ['SoLotic', 4, 1996, 69, ['Rubick', 'Nyx Assassin', 'Earthshaker'], 'SETH'],
+  ['MyPro', 3, 1993, 72, ['Dark Seer', 'Brewmaster', 'Enigma'], 'Thailand', 1],
+  ['NoctisAK47', 1, 1997, 66, ['Faceless Void', 'Sven', 'Troll Warlord'], 'Thailand'],
+];
+const LEGEND_SET = new Set([...LEGENDS.map(l => l[0]), ...THAI_PLAYERS.map(t => t[0])]);
+const COACH_AGE = 32;
+const yearNow = () => 2026 + ((S && S.season) ? S.season - 2027 : 0);
+// พลังปัจจุบัน: พีค − ความโรยราตามอายุ − ช่วงที่ห่างหาย
+function legendCurrent(peak, born, last) {
+  const age = yearNow() - born, idle = Math.max(0, 2026 - last);
+  return Math.round(clamp(peak - Math.max(0, age - 27) * 1.6 - Math.max(0, age - 32) * 1.2 - idle * 1.5, 60, 97));
+}
+// พลังตลอดอาชีพ (อดีต → ปัจจุบัน) ใช้ในโหมดดราฟต์ "ทุกยุค"
+const legendLegacy = (peak, born, last) => Math.round(peak * 0.7 + legendCurrent(peak, born, last) * 0.3);
+function legendRows() {
+  return [
+    ...LEGENDS.map(([name, cc, pos, born, peak, last, heroes, group, cap]) => ({ name, cc, pos, born, peak, last, heroes, group, cap: !!cap, thai: false })),
+    ...THAI_PLAYERS.map(([name, pos, born, peak, heroes, group, cap]) => ({ name, cc: 'TH', pos, born, peak, last: 2026, heroes, group, cap: !!cap, thai: true })),
+  ];
+}
+function legendMakePlayer(L, target, extra = {}) {
+  const age = yearNow() - L.born;
+  const p = makePlayer({ name: L.name, country: L.cc, pos: L.pos, target, age, seedKey: 'leg' + L.name });
+  for (const h of L.heroes) if (HERO[h]) p.heroes[h] = clamp(Math.max(p.heroes[h] || 0, 90 + (hashStr(L.name + h) % 8)), 25, 99);
+  p.pa = Math.max(target, extra.pa || target); p.legend = !L.thai; p.thai = L.thai; p.legacy = L.group; p.peak = L.peak; p.prof = Math.max(p.prof, 14);
+  return p;
+}
+// ใส่ตำนาน/ผู้เล่นไทยเข้าโลกเนื้อเรื่อง (ใช้ทั้งเกมใหม่และเซฟเก่า) — อายุ 32+ เป็นโค้ช
+function legendsInject() {
+  if (!S || S.legendsVer >= 1 || S.mode === 'draft') return;
+  const names = new Set([...Object.values(S.players).map(p => p.name), ...Object.values(S.coaches).map(c => c.name)]);
+  let np = 0, nc = 0;
+  for (const L of legendRows()) {
+    if (names.has(L.name)) continue;
+    const age = yearNow() - L.born;
+    if (age >= COACH_AGE || (L.thai && L.cap)) {
+      const exp = Math.min(10, age - 30);
+      const c = { id: uid('c'), name: L.name, legend: true, country: L.cc,
+        tactic: Math.round(clamp(L.peak - 10 + exp * 0.8 + (L.cap ? 7 : 0) + (L.pos >= 4 ? 2 : 0), 55, 97)),
+        training: Math.round(clamp(L.peak - 8 + exp * 0.5 + (L.pos <= 2 ? 2 : 0), 55, 96)),
+        style: L.pos === 1 ? 'FARM' : L.pos >= 4 ? 'GANK' : 'PUSH', teamId: null, wage: 0 };
+      c.wage = coachWage(c); S.coaches[c.id] = c; nc++;
+    } else {
+      const cur = L.thai ? L.peak : legendCurrent(L.peak, L.born, L.last);
+      const p = legendMakePlayer(L, cur); p.wage = wageFor(p); S.players[p.id] = p; np++;
+    }
+  }
+  S.legendsVer = 1;
+  if (np + nc) { news(`🏛️ ตำนาน Dota กลับมา! นักแข่ง ${np} คนพร้อมเซ็นสัญญา (ฟรีเอเจนต์) และ ${nc} คนผันตัวเป็นโค้ช`); hydrateImages && hydrateImages(); }
+}
 
 // =====================================================================
 // LIVE MATCH ENGINE v2 — จำลองแมตช์ Dota 2 แบบ 2D
@@ -3090,6 +3264,8 @@ function playerRow(p, extra = '') {
 function renderShell() {
   applyEditMode();
   if (!S) return renderStart();
+  if (S.mode === 'draft') return renderDraftShell();
+  if (!S.legendsVer && typeof legendsInject === 'function') { legendsInject(); save(); }
   const t = ut();
   const unread = S.inbox.filter(m => !m.read).length;
   $('#app').innerHTML = `
@@ -3101,6 +3277,7 @@ function renderShell() {
       <div class="stat"><b class="num">${teamOvr(t).toFixed(1)}</b><span>OVR ทีม</span></div>
       <div class="stat"><b class="num">#${rankOf(t.id)}</b><span>อันดับโลก</span></div>
       <span id="cloudst" class="dim" style="font-size:12.5px;white-space:nowrap" title="เซฟอัตโนมัติ">${typeof cloudStatusHtml === 'function' ? cloudStatusHtml() : ''}</span>
+      <button class="ghost small" data-act="dmode" title="โหมดแยก: ดราฟต์นักแข่งจากทุกยุค">🔀 Shuffle Draft</button>
       <button class="ghost small" data-act="skip" title="ข้ามไปจนถึงแมตช์/ทัวร์ถัดไป">⏩ ข้ามสัปดาห์ว่าง</button>
       <button class="primary" data-act="continue">ดำเนินต่อ ▶</button>
     </div>
@@ -3112,7 +3289,7 @@ function renderShell() {
 }
 function renderView() {
   const v = $('#view'); if (!v) return;
-  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam, settings: vSettings, hall: vHall, staff: vStaff }[VIEW] || vHome;
+  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam, settings: vSettings, hall: vHall, staff: vStaff, dhub: vDraftHub, dteams: vDraftTeams }[VIEW] || vHome;
   v.innerHTML = fn(VIEWARG);
   window.scrollTo({ top: 0 });
 }
@@ -3127,7 +3304,7 @@ function renderStart() {
   $('#app').innerHTML = `<div class="hero-start" style="grid-column:1/-1">
     <div class="art" aria-hidden="true" style="background:linear-gradient(180deg,rgba(15,12,9,.15),rgba(15,12,9,.75)),url(${MAP_IMAGE_SRC}) center 42%/cover;display:grid;place-items:end start;padding:22px"><div class="display" style="font-size:clamp(24px,4vw,40px);color:#efe6d2;text-shadow:0 2px 12px #000">The Road to the Aegis</div></div>
     <div class="row between"><div><h1>Dota 2 Esports Manager</h1><p class="muted" style="max-width:62ch">คุมทีม Dota 2 อาชีพแบบ Football Manager: ซื้อขายนักแข่ง ฝึกพัฒนาตามอายุและพรสวรรค์ วางแผนดราฟต์ ช็อตคอลกลางเกม ไล่ล่าแชมป์ The International • ทีม/นักแข่งจริง ${ROSTERS.length} ทีม (GosuGamers + OpenDota + ข่าวย้ายทีม 29 พ.ย. 2026) • ฮีโร่และเมต้าแพตช์ ${PATCH}</p></div>
-    <div class="row">${hasSave ? '<button class="primary" data-act="loadgame">เล่นต่อจากเซฟ</button>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike adminonly">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
+    <div class="row">${hasSave ? '<button class="primary" data-act="loadgame">เล่นต่อจากเซฟ</button>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="dmode" class="${hasSave ? '' : 'primary'}">🔀 Shuffle Draft${draftHas() ? ' (เล่นต่อ)' : ''}</button><button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike adminonly">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
     ${(() => { const n = Object.keys(LIB.teams).length + Object.keys(LIB.players).length + Object.keys(LIB.heroes).length; return n ? `<p class="muted" style="margin:0">🖼️ คลังรูปของคุณ: โลโก้ ${Object.keys(LIB.teams).length} • รูปนักแข่ง ${Object.keys(LIB.players).length} • รูปฮีโร่ ${Object.keys(LIB.heroes).length} — ใช้กับทุกเซฟอัตโนมัติ เริ่มเกมใหม่ก็ไม่หาย</p>` : ''; })()}
     <div class="panel"><h2>เลือกทีมที่จะคุม</h2><p class="muted">ทีมอันดับต้นมีนักแข่งเก่งแต่ความคาดหวังสูง ทีมท้ายตารางมีงบน้อยแต่โอกาสปั้นดาวรุ่น</p>
     <div class="teampick">${list.map(t => `<button class="tp" data-act="pickteam" data-tag="${t.tag}">${badge({ id: t.tag, name: t.name, logo: LIB.teams[t.tag] || null, color: `hsl(${hashStr(t.tag) % 360} 65% 55%)` }, 42)}<div><b>${esc(t.name)}</b><div class="meta">${t.region} • Elo ${t.elo} • ระดับ ~${Math.round(t.base)}</div><div class="meta">${t.roster.filter(x => x[0]).map(x => esc(x[0])).join(', ')}</div><div class="meta">${t.base >= 85 ? '<span class="tag r">ยาก: ต้องคว้าแชมป์</span>' : t.base >= 75 ? '<span class="tag y">กลาง</span>' : '<span class="tag g">ปั้นทีม</span>'}</div></div></button>`).join('')}</div></div></div>`;
@@ -3545,13 +3722,13 @@ function afterGame() {
 }
 function endSeries() {
   const m = SER.m; const [a, b] = seriesScore(m);
-  if (m.friendly) { S.friendly = null; }
+  if (m.friendly) { S.friendly = null; if (m.draft && typeof draftSeriesDone === 'function') draftSeriesDone(m, a, b); }
   else { m.userRated = true; finishSeries(m, a, b, m.liveGames); }
   S.pendingMatch = null;
   const won = (m.a === S.userTeam ? a > b : b > a);
   if (!m.friendly && typeof pressAfterSeries === 'function') pressAfterSeries(m, won);
   save();
-  if (won && m.round === 'F' && !m.friendly) {
+  if (won && m.round === 'F' && (!m.friendly || m.draft)) {
     const t = S.teams[S.userTeam]; const isTI = /International/i.test(m.evName || '');
     if (typeof musicSting === 'function') musicSting('trophy');
     const mvpLine = (() => { const ps = teamPlayers(t).sort((x, y) => avgForm(y) - avgForm(x)); return ps[0] ? `🏅 MVP ซีรีส์: <b>${esc(ps[0].name)}</b>` : ''; })();
@@ -4351,7 +4528,7 @@ function vHall() {
     ${board('📅 คุมทีมนานที่สุด', top(P, 'seasons'), p => `${p.seasons} ซีซั่น`)}
     <div class="panel"><h3>🌱 นักแข่งที่ปั้นเก่งที่สุด</h3>${devs.length ? `<table><tbody>${devs.map((p, i) => `<tr${WEB.user && p.user_id === WEB.user.id ? ' class="me"' : ''}><td class="num dim">${i + 1}</td><td><b>${esc(p.best_dev.name)}</b><div class="dim" style="font-size:12px">ปั้นโดย ${esc(p.name || '?')} • ${esc(p.team_name || '')}</div></td><td class="r num">${p.best_dev.from} → <b class="good">${p.best_dev.to}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่มีข้อมูล</p>'}</div>
   </div>
-  <h2 style="margin:18px 0 8px">🏆 ถ้วยล่าสุดของทุกคน</h2><div class="panel">${D.trophies.length ? `<table><tbody>${D.trophies.slice(0, 30).map(x => `<tr><td>${x.kind === 'TI' ? '🛡️' : '🏆'} <b>${esc(x.event)}</b></td><td>${esc(x.team_name)}</td><td class="muted">${esc(x.name || '')}</td><td class="r dim">${new Date(x.created_at).toLocaleDateString('th-TH')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่มี</p>'}</div>
+  <h2 style="margin:18px 0 8px">🏆 ถ้วยล่าสุดของทุกคน</h2><div class="panel">${D.trophies.length ? `<table><tbody>${D.trophies.slice(0, 30).map(x => `<tr><td>${x.kind === 'TI' ? '🛡️' : x.kind === 'DRAFT' ? '🔀' : '🏆'} <b>${esc(x.event)}</b></td><td>${esc(x.team_name)}</td><td class="muted">${esc(x.name || '')}</td><td class="r dim">${new Date(x.created_at).toLocaleDateString('th-TH')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่มี</p>'}</div>
   <div style="margin-top:14px">${mine}</div>`;
 }
 document.addEventListener('click', e => { const el = e.target.closest('[data-act="hallreload"]'); if (el) { HALL.at = 0; hallLoad(); } });
@@ -4677,6 +4854,7 @@ function scheduleCloudSave(delay = 2500) {
   setCloudStatus('saving');
 }
 async function cloudSaveNow() {
+  if (S && S.mode === 'draft') return;
   if (!CLOUD.ready) return;
   if (CLOUD.busy) { CLOUD.again = true; return; }
   CLOUD.busy = true; setCloudStatus('saving');
@@ -5100,8 +5278,9 @@ function webGate(mode, msg) {
   const f = document.querySelector('.gatecard input'); if (f) f.focus();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.gatecard')) { const b = document.querySelector('.gatecard button.primary'); if (b) b.click(); } });
-function webScheduleSave() { if (!WEB.user) return; clearTimeout(WEB.timer); WEB.timer = setTimeout(webSaveNow, 2500); webSetStatus('saving'); if (WEB.admin) { clearTimeout(WEB.libTimer); WEB.libTimer = setTimeout(webPushLibrary, 3500); } }
+function webScheduleSave() { if (!WEB.user || (S && S.mode === 'draft')) return; clearTimeout(WEB.timer); WEB.timer = setTimeout(webSaveNow, 2500); webSetStatus('saving'); if (WEB.admin) { clearTimeout(WEB.libTimer); WEB.libTimer = setTimeout(webPushLibrary, 3500); } }
 async function webSaveNow() {
+  if (S && S.mode === 'draft') return;
   if (!WEB.user || !S) return;
   try {
     const data = await gz(stateForStore(S));
@@ -5199,6 +5378,329 @@ function webErr(m) {
   if (/Password should be/i.test(m)) return 'รหัสผ่านสั้นเกินไป';
   return m;
 }
+
+// =====================================================================
+// SHUFFLE DRAFT — โหมดแยกจากเนื้อเรื่อง (แบบ FM27 Shuffle Draft)
+// ดราฟต์จากกองที่หมุนเวียน → แข่งทัวร์ → ดราฟต์ใหม่ระหว่างทัวร์ • เซฟแยก (DRAFT_KEY)
+// =====================================================================
+const DRAFT_KEY = 'd2em_draft_v1';
+const DPRESETS = {
+  all: { name: 'ทุกยุค (ตำนาน + ปัจจุบัน)', desc: 'ตำนานใช้พลังรวมตลอดอาชีพ (อดีต→ปัจจุบัน) ปะทะนักแข่งปัจจุบัน' },
+  legend: { name: 'ตำนานยุคพีค', desc: 'แชมป์ TI ทุกยุคและตำนาน ใช้ฝีมือช่วงพีค' },
+  current: { name: 'ปัจจุบัน (40 ทีม)', desc: 'นักแข่งในวงการตอนนี้' },
+  thai: { name: 'ไทย + SEA', desc: 'ผู้เล่นไทยทุกคน เติมด้วยนักแข่ง SEA' },
+  young: { name: 'ดาวรุ่ง (≤22 ปี)', desc: 'ฝีมือยังไม่สุด แต่สนุก' },
+  vets: { name: 'ทหารผ่านศึก (27+ ปี)', desc: 'ประสบการณ์ล้วน' },
+};
+const DFORMATS = { ko: 'น็อกเอาต์ Bo3', groups: 'แบ่งกลุ่ม + เพลย์ออฟ', league: 'ลีก + แกรนด์ไฟนอล' };
+const DTEAM_NAMES = ['Aegis Hunters', 'Dire Wolves', 'Radiant Rebels', 'Rapier Club', 'Midas Touch', 'Smoke Gankers', 'Divine Heroes', 'Roshan Pit Crew', 'Tormentor Gang', 'Glimmer Squad', 'Bottle Crows', 'Ancient Defenders', 'Lotus Order', 'Fountain Divers', 'Buyback Boys'];
+const DAI_MANAGERS = ['AI Kuro-bot', 'AI Puppetmaster', 'AI Dr. Draft', 'AI Bulldog Jr.', 'AI xiao9', 'AI Notail-ish', 'AI Ceb Clone', 'AI Mr. Meta', 'AI Lord Ban', 'AI Rampage', 'AI Wombo', 'AI Smurf', 'AI Coach K', 'AI Pickles', 'AI Tilt'];
+const dGrade = o => o >= 92 ? 'A+' : o >= 87 ? 'A' : o >= 81 ? 'B' : 'C';
+const draftHas = () => { try { return !!localStorage.getItem(DRAFT_KEY); } catch (e) { return false; } };
+const isDraft = () => !!(S && S.mode === 'draft');
+let DSET = { preset: 'all', quality: 'mixed', n: 8, squad: 7, format: 'ko', redrafts: 2, swap: 2, name: '' };
+
+// ---------- เข้า/ออกโหมด ----------
+function enterDraftMode() {
+  if (S && !isDraft()) save();
+  try { const raw = localStorage.getItem(DRAFT_KEY); if (raw) { S = JSON.parse(raw); libAbsorb(S); hydrateImages(); UID = Object.keys(S.players).length + 9000; VIEW = 'dhub'; return renderShell(); } } catch (e) { console.error(e); }
+  draftSetup();
+}
+function exitDraftMode() { if (isDraft()) save(); S = null; VIEW = 'home'; if (load()) renderShell(); else renderStart(); }
+
+// ---------- หน้าตั้งค่าห้อง ----------
+function draftSetup() {
+  if (typeof musicContext === 'function') musicContext('menu');
+  const opt = (k, v, lbl) => `<button class="${DSET[k] == v ? 'primary' : ''} small" data-act="dset" data-k="${k}" data-v="${v}">${lbl}</button>`;
+  $('#app').innerHTML = `<div style="grid-column:1/-1;max-width:1000px;margin:0 auto;padding:18px">
+    <div class="row between"><div><h1>🔀 Shuffle Draft</h1><p class="muted">ดราฟต์นักแข่งจากกองที่หมุนเวียนทุกรอบ → แข่งทัวร์ → ดราฟต์ใหม่ระหว่างทาง • ไม่มีเงิน สัญญา หรืออาการบาดเจ็บ • เซฟแยกจากโหมดเนื้อเรื่อง</p></div><button class="ghost" data-act="dexit">← กลับ</button></div>
+    <div class="panel"><h2>ชุดนักแข่ง</h2><div class="dpresets">${Object.entries(DPRESETS).map(([k, p]) => `<button class="dpreset ${DSET.preset === k ? 'on' : ''}" data-act="dset" data-k="preset" data-v="${k}"><b>${p.name}</b><span>${p.desc}</span></button>`).join('')}</div>
+      <div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap"><span class="muted" style="width:150px">คุณภาพกอง</span>${opt('quality', 'mixed', 'ผสม (ทีมไม่เท่ากัน)')}${opt('quality', 'high', 'สูง')}${opt('quality', 'top', 'สูงสุด')}</div></div>
+    <div class="grid g2" style="margin-top:14px"><div class="panel"><h2>ห้อง</h2>
+      <div class="row dopt"><span class="muted">จำนวนทีม</span>${[4, 6, 8].map(n => opt('n', n, `${n} ทีม`)).join('')}</div>
+      <div class="row dopt"><span class="muted">ขนาดทีม</span>${[6, 7, 8].map(n => opt('squad', n, `${n} คน`)).join('')}</div>
+      <label class="row dopt"><span class="muted">ชื่อทีมคุณ</span><input id="dname" maxlength="20" placeholder="เช่น Thai Legends" value="${esc(DSET.name)}" style="flex:1"></label></div>
+      <div class="panel"><h2>ทัวร์นาเมนต์</h2>
+      <div class="row dopt"><span class="muted">รูปแบบ</span>${Object.entries(DFORMATS).map(([k, v]) => opt('format', k, v)).join('')}</div>
+      <div class="row dopt"><span class="muted">ดราฟต์ใหม่</span>${[0, 1, 2, 3].map(n => opt('redrafts', n, n ? `${n} ครั้ง` : 'ปิด')).join('')}</div>
+      <div class="row dopt"><span class="muted">เปลี่ยนได้/ครั้ง</span>${[1, 2, 3].map(n => opt('swap', n, `${n} คน`)).join('')}</div></div></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="primary" data-act="dstart" style="padding:12px 26px;font-size:16px">🎲 เริ่มดราฟต์</button></div></div>`;
+}
+
+// ---------- สร้างโลกดราฟต์ ----------
+function draftBasePlayers() {
+  const keep = S;
+  newWorld(ROSTERS[0][2], { silent: true });
+  const base = S; S = keep; return base;
+}
+function draftBuild() {
+  const cfg = { ...DSET }; cfg.name = (cfg.name || '').trim() || 'ทีมของคุณ';
+  const base = draftBasePlayers();
+  const yr = 2026;
+  // ผู้สมัคร
+  const cand = [];
+  const curPlayers = Object.values(base.players).filter(p => p.teamId && !p.isRegen);
+  const addCur = (p, rating) => cand.push({ kind: 'cur', src: p, rating: rating ?? ovr(p), pos: p.pos, name: p.name, age: p.age, cc: p.country, group: base.teams[p.teamId] ? base.teams[p.teamId].name : '' });
+  const legs = legendRows();
+  const addLeg = (L, rating) => cand.push({ kind: 'leg', L, rating, pos: L.pos, name: L.name, age: yr - L.born, cc: L.cc, group: L.group });
+  const legCur = L => L.thai ? L.peak : legendCurrent(L.peak, L.born, L.last);
+  if (cfg.preset === 'all') { curPlayers.forEach(p => addCur(p)); legs.forEach(L => addLeg(L, L.thai ? L.peak : legendLegacy(L.peak, L.born, L.last))); }
+  if (cfg.preset === 'legend') legs.filter(L => !L.thai).forEach(L => addLeg(L, L.peak));
+  if (cfg.preset === 'current') curPlayers.forEach(p => addCur(p));
+  if (cfg.preset === 'thai') { legs.filter(L => L.thai).forEach(L => addLeg(L, L.peak)); curPlayers.filter(p => p.country === 'TH').forEach(p => addCur(p)); curPlayers.filter(p => base.teams[p.teamId]?.region === 'SEA' && p.country !== 'TH').forEach(p => addCur(p)); }
+  if (cfg.preset === 'young') curPlayers.filter(p => p.age <= 22).forEach(p => addCur(p));
+  if (cfg.preset === 'vets') { curPlayers.filter(p => p.age >= 27).forEach(p => addCur(p)); legs.filter(L => !L.thai).forEach(L => addLeg(L, legendLegacy(L.peak, L.born, L.last))); }
+  // ไม่ซ้ำชื่อ (ตำนานที่ยังเล่นอยู่ → ใช้ข้อมูลปัจจุบัน)
+  const seen = new Set(); const uniq = cand.filter(c => !seen.has(c.name) && seen.add(c.name));
+  const setSize = Math.min(cfg.squad + 4, Math.max(cfg.squad + 1, Math.floor(uniq.length / cfg.n)));
+  const need = cfg.n * setSize;
+  if (uniq.length < cfg.n * (cfg.squad + 1)) { const maxN = Math.floor(uniq.length / (cfg.squad + 1)); return { err: `ชุดนักแข่งนี้มี ${uniq.length} คน — เล่นได้สูงสุด ${maxN} ทีม (ขนาดทีม ${cfg.squad})` }; }
+  // เลือกกองตามคุณภาพ + ให้ตำแหน่งครบ
+  let pool = uniq.slice().sort((a, b) => b.rating - a.rating);
+  if (cfg.quality === 'high') pool = pool.slice(0, Math.max(need, Math.ceil(pool.length * 0.6)));
+  if (cfg.quality === 'top') pool = pool.slice(0, Math.ceil(need * 1.15));
+  pool = pool.sort(() => Math.random() - 0.5);
+  const chosen = []; const perPos = Math.ceil(need / 5);
+  for (let pos = 1; pos <= 5; pos++) chosen.push(...pool.filter(c => c.pos === pos).slice(0, perPos));
+  for (const c of pool) if (chosen.length < need && !chosen.includes(c)) chosen.push(c);
+  const finalPool = chosen.slice(0, need).sort(() => Math.random() - 0.5);
+  // โลกใหม่
+  UID = 1;
+  const W = { mode: 'draft', version: 1, legendsVer: 1, season: 2027, week: 1, userTeam: 'DRU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now() };
+  const keep = S; S = W;
+  const ids = finalPool.map(c => {
+    let p;
+    if (c.kind === 'cur') { p = JSON.parse(JSON.stringify(c.src)); p.id = uid('p'); p.legacy = c.group; }
+    else p = legendMakePlayer(c.L, c.rating);
+    p.teamId = null; p.morale = 72; p.fitness = 100; p.form = []; p.stats = { games: 0, wins: 0, k: 0, d: 0, a: 0 }; p.contractEnd = 9999; p.wage = 0; p.wantsOut = false; p.promise = null;
+    W.players[p.id] = p; return p.id;
+  });
+  const names = DTEAM_NAMES.slice().sort(() => Math.random() - 0.5);
+  const order = [];
+  for (let i = 0; i < cfg.n; i++) {
+    const id = i === 0 ? 'DRU' : 'DR' + i;
+    W.teams[id] = { id, name: i === 0 ? cfg.name : names[i - 1], manager: i === 0 ? (typeof webName === 'function' && typeof WEB !== 'undefined' && WEB.user ? webName() : 'คุณ') : DAI_MANAGERS[i - 1], region: 'DRAFT', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: `hsl(${(i * 47 + 20) % 360} 65% 55%)`, results: [], trophies: [], balance: 0, seasonPrize: 0, squad: [] };
+    order.push(id);
+  }
+  const sets = []; for (let i = 0; i < cfg.n; i++) sets.push(ids.slice(i * setSize, (i + 1) * setSize));
+  W.draft = { cfg, phase: 'draft', order, sets, round: 0, takenBy: {}, star: {}, log: [], md: 0, matchdays: [], results: [], redraftLeft: cfg.redrafts, redraftAt: [], champion: null };
+  S = keep; return { W };
+}
+const dTeams = () => S.draft.order.map(id => S.teams[id]);
+const dSetFor = (mi) => S.draft.sets[(mi + S.draft.round) % S.draft.sets.length];
+function dAvail(set) { return set.filter(id => !S.draft.takenBy[id]); }
+// AI/อัตโนมัติ: เลือกโดยดูฝีมือ ตำแหน่งที่ยังขาด และเคมีทีมเดิม
+function dScore(team, p, left) {
+  const cnt = [0, 0, 0, 0, 0, 0]; team.squad.forEach(id => cnt[S.players[id].pos]++);
+  const missing = [1, 2, 3, 4, 5].filter(i => !cnt[i]);
+  if (missing.length >= left && !missing.includes(p.pos)) return -999;
+  let v = ovr(p) + (missing.includes(p.pos) ? 7 : 0) - (cnt[p.pos] >= 2 ? 9 : cnt[p.pos] === 1 ? 3 : 0);
+  for (const id of team.squad) { const q = S.players[id]; if (q.legacy && q.legacy === p.legacy) v += 2.5; if (q.country === p.country) v += 0.6; }
+  return v + Math.random() * 2;
+}
+function dAutoPick(team, set) { const left = S.draft.cfg.squad - team.squad.length; return dAvail(set).map(id => S.players[id]).sort((a, b) => dScore(team, b, left) - dScore(team, a, left))[0]; }
+function draftPick(pid) {
+  const D = S.draft; if (D.phase !== 'draft') return;
+  const ts = dTeams(); const mySet = dSetFor(0);
+  if (!dAvail(mySet).includes(pid)) return toast('เลือกจากกองตรงหน้าเท่านั้น');
+  const pickOne = (team, p) => { D.takenBy[p.id] = team.id; team.squad.push(p.id); p.teamId = team.id; };
+  pickOne(ts[0], S.players[pid]);
+  ts.slice(1).forEach((t, k) => { const p = dAutoPick(t, dSetFor(k + 1)); if (p) pickOne(t, p); });
+  D.log.push(`รอบ ${D.round + 1}: ` + ts.map(t => `${t.name} → ${S.players[t.squad[t.squad.length - 1]].name}`).join(' • '));
+  D.round++;
+  if (D.round >= D.cfg.squad) draftFinish();
+  save(); renderShell();
+}
+// จัดตัวจริงที่ดีที่สุด + เคมีทีม
+function dAutoLineup(t) {
+  const ps = t.squad.map(id => S.players[id]); let best = null;
+  const rec = (pos, used, cur, sum) => { if (pos > 5) { if (!best || sum > best.sum) best = { sum, cur: { ...cur } }; return; } for (const p of ps) { if (used.has(p.id)) continue; used.add(p.id); cur[pos] = p.id; rec(pos + 1, used, cur, sum + ovrAt(p, pos)); used.delete(p.id); } };
+  rec(1, new Set(), {}, 0);
+  t.lineup = best ? best.cur : {}; t.subs = t.squad.filter(id => !Object.values(t.lineup).includes(id));
+  let ch = 45; const st = Object.values(t.lineup).map(id => S.players[id]);
+  for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) { if (st[i].legacy && st[i].legacy === st[j].legacy) ch += 7; if (st[i].country === st[j].country) ch += 1.5; }
+  t.chem = clamp(Math.round(ch), 35, 92);
+}
+function draftFinish() {
+  const D = S.draft; dTeams().forEach(dAutoLineup);
+  D.phase = 'tour'; D.md = 0; D.matchdays = []; dGenNextMatchday();
+  const T = dTotalMatchdays(); D.redraftAt = [];
+  for (let i = 0; i < D.cfg.redrafts; i++) { const k = Math.round((i + 1) * T / (D.cfg.redrafts + 1)); if (k >= 1 && k < T && !D.redraftAt.includes(k)) D.redraftAt.push(k); }
+  mail('🔀 ดราฟต์เสร็จแล้ว!', `ทีมของคุณพร้อมลุย ${esc(DFORMATS[D.cfg.format])} • เคมีทีม ${S.teams.DRU.chem} (ได้เพื่อนร่วมทีมเก่ามาด้วยกัน = เคมีดีขึ้น)`);
+}
+// ---------- ทัวร์นาเมนต์ ----------
+function dTotalMatchdays() { const D = S.draft, n = D.cfg.n; if (D.cfg.format === 'ko') return Math.log2(n === 6 ? 8 : n); if (D.cfg.format === 'groups') { const gs = n / 2; return (gs % 2 ? gs : gs - 1) + (n >= 8 ? 2 : 1); } return (n % 2 ? n : n - 1) + 1; }
+function dStandings(ids, filterStage) {
+  const tab = {}; ids.forEach(id => tab[id] = { id, w: 0, l: 0, gw: 0, gl: 0 });
+  for (const r of S.draft.results) { if (filterStage && r.stage !== filterStage) continue; if (!tab[r.a] || !tab[r.b]) continue; const aw = r.sa > r.sb; tab[r.a].w += aw; tab[r.a].l += !aw; tab[r.b].w += !aw; tab[r.b].l += aw; tab[r.a].gw += r.sa; tab[r.a].gl += r.sb; tab[r.b].gw += r.sb; tab[r.b].gl += r.sa; }
+  return Object.values(tab).sort((x, y) => y.w - x.w || (y.gw - y.gl) - (x.gw - x.gl) || teamPower(S.teams[y.id]) - teamPower(S.teams[x.id]));
+}
+const dWinner = r => r.sa > r.sb ? r.a : r.b;
+function dRR(ids) { const a = ids.slice(); if (a.length % 2) a.push(null); const rounds = []; for (let r = 0; r < a.length - 1; r++) { const pr = []; for (let i = 0; i < a.length / 2; i++) { const x = a[i], y = a[a.length - 1 - i]; if (x && y) pr.push([x, y]); } rounds.push(pr); a.splice(1, 0, a.pop()); } return rounds; }
+function dGenNextMatchday() {
+  const D = S.draft, md = D.md, ids = D.order.slice(), n = ids.length, f = D.cfg.format; let list = [];
+  const prev = D.matchdays[md - 1];
+  if (f === 'ko') {
+    const winOf = id => dWinner(D.results.find(r => r.id === id));
+    if (md === 0) {
+      const seeded = ids.slice().sort((a, b) => teamPower(S.teams[b]) - teamPower(S.teams[a])); const sz = n === 6 ? 8 : n;
+      const slots = seeded.concat(Array(sz - n).fill(null)); const order = sz === 8 ? [0, 3, 1, 2] : [0, 1];
+      D.ko0 = order.map(i => { const a = slots[i], b = slots[sz - 1 - i]; if (a && b) { const x = { a, b, id: uid('dm') }; list.push(x); return { id: x.id }; } return { bye: a || b }; });
+    } else {
+      const ws = md === 1 ? D.ko0.map(s => s.bye || winOf(s.id)) : D.matchdays[md - 1].map(m => winOf(m.id));
+      for (let i = 0; i < ws.length; i += 2) if (ws[i + 1]) list.push({ a: ws[i], b: ws[i + 1] });
+    }
+    const left = list.length; const label = left === 1 ? 'F' : left === 2 ? 'SF' : left === 4 ? 'QF' : 'R16';
+    list = list.map(x => ({ ...x, bo: 3, stage: 'KO', label }));
+  } else if (f === 'groups') {
+    const gs = n / 2, gr = gs % 2 ? gs : gs - 1; if (!D.groups) { const s = ids.slice().sort((a, b) => teamPower(S.teams[b]) - teamPower(S.teams[a])); D.groups = { A: s.filter((_, i) => i % 2 === 0), B: s.filter((_, i) => i % 2 === 1) }; }
+    if (md < gr) { for (const g of ['A', 'B']) dRR(D.groups[g])[md].forEach(([a, b]) => list.push({ a, b, bo: 1, stage: 'G' + g, label: `กลุ่ม ${g} นัด ${md + 1}` })); }
+    else {
+      const A = dStandings(D.groups.A, 'GA'), B = dStandings(D.groups.B, 'GB');
+      if (md === gr && n >= 8) list = [{ a: A[0].id, b: B[1].id }, { a: B[0].id, b: A[1].id }].map(x => ({ ...x, bo: 3, stage: 'KO', label: 'SF' }));
+      else { const fin = n >= 8 ? D.matchdays[md - 1].map(m => dWinner(D.results.find(r => r.id === m.id))) : [A[0].id, B[0].id]; list = [{ a: fin[0], b: fin[1], bo: 3, stage: 'KO', label: 'F' }]; }
+    }
+  } else {
+    const rr = dRR(ids);
+    if (md < rr.length) list = rr[md].map(([a, b]) => ({ a, b, bo: 1, stage: 'L', label: `ลีก นัด ${md + 1}` }));
+    else { const st = dStandings(ids, 'L'); list = [{ a: st[0].id, b: st[1].id, bo: 3, stage: 'KO', label: 'F' }]; }
+  }
+  D.matchdays[md] = list.map(x => ({ ...x, id: x.id || uid('dm'), done: false }));
+}
+function dCurrentUserMatch() { const D = S.draft; return (D.matchdays[D.md] || []).find(m => !m.done && (m.a === 'DRU' || m.b === 'DRU')); }
+function dSimSeries(m) { const need = Math.ceil(m.bo / 2); let sa = 0, sb = 0; while (sa < need && sb < need) { quickGame(S.teams[m.a], S.teams[m.b]) === 'A' ? sa++ : sb++; } return [sa, sb]; }
+function dRecord(m, sa, sb) { m.done = true; S.draft.results.push({ id: m.id, md: S.draft.md, a: m.a, b: m.b, sa, sb, stage: m.stage, label: m.label }); }
+function draftPlayUser() {
+  const m = dCurrentUserMatch(); if (!m) return;
+  const ser = { id: m.id, a: m.a, b: m.b, bo: m.bo, round: m.label, friendly: true, draft: true, evName: `Shuffle Draft • ${m.label === 'F' ? 'รอบชิงชนะเลิศ' : m.label === 'SF' ? 'รอบรองชนะเลิศ' : m.label === 'QF' ? 'รอบ 8 ทีม' : m.label}`, liveGames: [] };
+  S.friendly = ser; save(); openSeries(ser);
+}
+// เรียกจาก endSeries เมื่อเป็นซีรีส์ของโหมดดราฟต์
+function draftSeriesDone(ser, a, b) {
+  const D = S.draft; const m = (D.matchdays[D.md] || []).find(x => x.id === ser.id); if (!m || m.done) return;
+  dRecord(m, a, b); dAdvance();
+}
+function dAdvance() {
+  const D = S.draft; if (D.phase !== 'tour') return;
+  for (const m of D.matchdays[D.md]) if (!m.done && m.a !== 'DRU' && m.b !== 'DRU') { const [sa, sb] = dSimSeries(m); dRecord(m, sa, sb); }
+  if (D.matchdays[D.md].some(m => !m.done)) return; // รอแมตช์ของผู้เล่น
+  const fin = D.matchdays[D.md].find(m => m.label === 'F');
+  if (fin) { D.champion = dWinner(D.results.find(x => x.id === fin.id)); D.phase = 'done'; draftChampion(); return; }
+  D.md++;
+  if (D.redraftAt.includes(D.md) && D.redraftLeft > 0) { D.phase = 'redraft'; D.rd = { drop: [], opts: null, picked: [] }; return; }
+  dGenNextMatchday();
+  if (!dCurrentUserMatch()) dAdvance(); // ผู้เล่นตกรอบ/บาย → จำลองต่อ
+}
+function draftChampion() {
+  const D = S.draft, t = S.teams[D.champion]; const mine = D.champion === 'DRU';
+  mail(mine ? '🏆 แชมป์ Shuffle Draft!' : `🏁 จบทัวร์ — ${t.name} คว้าแชมป์`, mine ? `ทีม <b>${esc(t.name)}</b> ของคุณคือแชมป์ ${esc(DPRESETS[D.cfg.preset].name)}!` : `แชมป์คือ ${esc(t.name)} (${esc(t.manager)})`);
+  if (mine && typeof webOn === 'function' && webOn() && WEB.user) WEB.sb.from('trophies').insert({ user_id: WEB.user.id, name: webName(), team: 'DRAFT', team_name: t.name, event: `Shuffle Draft • ${DPRESETS[D.cfg.preset].name}`, kind: 'DRAFT', season: 2027, roster: Object.values(t.lineup).map(id => S.players[id].name) }).then(() => { });
+}
+// ---------- ดราฟต์ใหม่ระหว่างทัวร์ ----------
+function dFreePool() { const D = S.draft; return Object.keys(S.players).filter(id => !D.takenBy[id]); }
+function draftRedraftConfirmDrop() {
+  const D = S.draft, rd = D.rd; if (!rd.drop.length) { return draftRedraftSkip(); }
+  const free = dFreePool().sort(() => Math.random() - 0.5);
+  rd.opts = rd.drop.map((_, i) => free.slice(i * 4, i * 4 + 4)); rd.picked = rd.drop.map(() => null);
+}
+function draftRedraftApply() {
+  const D = S.draft, rd = D.rd, me = S.teams.DRU;
+  if (rd.picked.some(x => !x)) return toast('เลือกตัวแทนให้ครบทุกช่องก่อน');
+  rd.drop.forEach((pid, i) => { delete D.takenBy[pid]; S.players[pid].teamId = null; me.squad = me.squad.filter(x => x !== pid); const np = rd.picked[i]; D.takenBy[np] = 'DRU'; S.players[np].teamId = 'DRU'; me.squad.push(np); });
+  dAiRedraft(); dAutoLineup(me); dEndRedraft(`เปลี่ยน ${rd.drop.length} คน: ` + rd.drop.map((p, i) => `${S.players[p].name} → ${S.players[rd.picked[i]].name}`).join(', '));
+}
+function draftRedraftSkip() { dAiRedraft(); dEndRedraft('ไม่เปลี่ยนตัว'); }
+function dAiRedraft() {
+  const D = S.draft;
+  for (const t of dTeams().slice(1)) {
+    const k = Math.random() < 0.7 ? Math.min(D.cfg.swap, 1 + (Math.random() < 0.35 ? 1 : 0)) : 0;
+    for (let i = 0; i < k; i++) {
+      const worst = t.squad.map(id => S.players[id]).sort((a, b) => ovr(a) - ovr(b))[0]; if (!worst) continue;
+      delete D.takenBy[worst.id]; worst.teamId = null; t.squad = t.squad.filter(x => x !== worst.id);
+      const opts = dFreePool().sort(() => Math.random() - 0.5).slice(0, 4).map(id => S.players[id]).filter(p => p.id !== worst.id);
+      const left = D.cfg.squad - t.squad.length; const p = opts.sort((a, b) => dScore(t, b, left) - dScore(t, a, left))[0] || worst;
+      D.takenBy[p.id] = t.id; p.teamId = t.id; t.squad.push(p.id);
+    }
+    dAutoLineup(t);
+  }
+}
+function dEndRedraft(msg) { const D = S.draft; D.redraftLeft--; D.log.push('🔁 ดราฟต์ใหม่: ' + msg); D.phase = 'tour'; D.rd = null; dGenNextMatchday(); if (!dCurrentUserMatch()) dAdvance(); }
+
+// ---------- หน้าจอโหมดดราฟต์ ----------
+const DNAV = [['dhub', '🔀', 'ดราฟต์ / ทัวร์'], ['squad', '👥', 'ทีมของคุณ'], ['dteams', '🗂️', 'ทุกทีม'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['settings', '⚙️', 'ตั้งค่า']];
+function renderDraftShell() {
+  const t = S.teams.DRU, D = S.draft;
+  if (!DNAV.some(n => n[0] === VIEW)) VIEW = 'dhub';
+  $('#app').innerHTML = `<header class="top"><div class="brand">SHUFFLE DRAFT<small>${esc(DPRESETS[D.cfg.preset].name)} • ${esc(DFORMATS[D.cfg.format])}</small></div>
+    <div class="club">${badge(t, 38)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12.5px">${D.phase === 'draft' ? `ดราฟต์รอบ ${D.round + 1}/${D.cfg.squad}` : D.phase === 'done' ? 'จบทัวร์แล้ว' : `แมตช์เดย์ ${D.md + 1}/${dTotalMatchdays()}`} • ดราฟต์ใหม่เหลือ ${D.redraftLeft}</div></div></div>
+    <div class="stats"><div class="stat"><b class="num">${D.phase !== 'draft' ? teamOvr(t).toFixed(1) : '-'}</b><span>OVR ทีม</span></div><div class="stat"><b class="num">${t.chem}</b><span>เคมี</span></div>
+    <button class="ghost small" data-act="dexit">📖 โหมดเนื้อเรื่อง</button></div></header>
+  <nav class="side">${DNAV.map(([id, ico, lbl]) => `<button class="${VIEW === id ? 'on' : ''}" data-act="nav" data-view="${id}"><span class="ico">${ico}</span><span class="lbl">${lbl}</span></button>`).join('')}</nav><main id="view"></main>`;
+  renderView();
+  if (typeof musicContext === 'function' && SM() && SM().classList.contains('hidden')) musicContext(D.phase === 'draft' || D.phase === 'redraft' ? 'draft' : 'tournament');
+}
+const dCard = (p, opts = {}) => { const o = ovr(p), g = dGrade(o); const tops = Object.entries(p.heroes).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([h]) => h);
+  const taken = S.draft.takenBy[p.id]; const mine = taken === 'DRU';
+  return `<div class="dcard g${g.replace('+', 'p')} ${taken && !opts.forceOpen ? 'taken' : ''} ${opts.sel ? 'sel' : ''}" ${opts.act ? `data-act="${opts.act}" data-id="${p.id}"` : ''}>
+    <div class="row between"><span class="dgrade">${g}</span><span class="pill">${POS_LABEL[p.pos]}</span>${!taken || opts.forceOpen ? `<button class="star ${S.draft.star[p.id] ? 'on' : ''}" data-act="dstar" data-id="${p.id}" title="ติดดาว">★</button>` : ''}</div>
+    <div class="row" style="gap:8px;margin:6px 0">${avatar(p, 44)}<div style="min-width:0"><b class="dname">${esc(p.name)}</b><div class="dim" style="font-size:11.5px">${esc(p.country)} • ${p.age} ปี${p.legend ? ' • 🏛️' : ''}${p.thai ? ' • 🇹🇭' : ''}</div></div><b class="num dovr" style="color:${ovrCol(o)}">${o}</b></div>
+    <div class="dheroes">${tops.map(h => heroChip(h, 22)).join('')}</div>
+    ${p.legacy ? `<div class="dim dlegacy">${esc(p.legacy)}</div>` : ''}
+    ${taken && !opts.forceOpen ? `<div class="dtaken">${mine ? 'ทีมคุณ' : esc(S.teams[taken].name)}</div>` : ''}</div>`; };
+const dSquadPanel = (t, title) => { const by = [1, 2, 3, 4, 5].map(pos => t.squad.map(id => S.players[id]).filter(p => p.pos === pos));
+  return `<div class="panel"><h3>${title || esc(t.name)} <span class="muted" style="font-size:12.5px">${t.squad.length}/${S.draft.cfg.squad} • ${esc(t.manager || '')}</span></h3>${by.map((ps, i) => `<div class="dsq"><span class="pill">${POS_LABEL[i + 1]}</span>${ps.length ? ps.map(p => `<span class="dsqp" data-act="player" data-id="${p.id}"><b>${esc(p.name)}</b> <span class="num" style="color:${ovrCol(ovr(p))}">${ovr(p)}</span></span>`).join('') : '<span class="bad" style="font-size:12.5px">ยังไม่มี</span>'}</div>`).join('')}</div>`; };
+function vDraftHub() {
+  const D = S.draft, me = S.teams.DRU;
+  if (D.phase === 'draft') {
+    const set = dSetFor(0); const ps = set.map(id => S.players[id]).sort((a, b) => !!D.takenBy[a.id] - !!D.takenBy[b.id] || ovr(b) - ovr(a));
+    const stars = Object.keys(D.star).filter(id => D.star[id] && !D.takenBy[id]).map(id => S.players[id]);
+    return `<div class="viewhead"><div><h1>ดราฟต์รอบ ${D.round + 1}/${D.cfg.squad}</h1><p>เลือก 1 คนจากกองตรงหน้า — ทุกทีมเลือกพร้อมกัน แล้วกองจะหมุนไปให้ทีมถัดไป • ติดดาว ★ คนที่หมายตาไว้ (แต่คนอื่นอาจเลือกตัดหน้า)</p></div><button data-act="dautopick">🎲 เลือกให้อัตโนมัติ</button></div>
+    <div class="dlayout"><div><div class="dset">${ps.map(p => dCard(p, { act: D.takenBy[p.id] ? '' : 'dpick' })).join('')}</div>
+      ${stars.length ? `<h3 style="margin-top:14px">★ ติดดาวไว้ (อยู่กองอื่น)</h3><div class="dset small">${stars.filter(p => !set.includes(p.id)).map(p => dCard(p)).join('')}</div>` : ''}
+      ${D.log.length ? `<details style="margin-top:12px"><summary class="muted">ประวัติการเลือก</summary>${D.log.slice().reverse().map(l => `<p class="dim" style="font-size:12.5px">${esc(l)}</p>`).join('')}</details>` : ''}</div>
+      <div>${dSquadPanel(me, 'ทีมของคุณ')}<p class="muted" style="font-size:12.5px">💡 ได้เพื่อนร่วมทีมเก่ามาด้วยกัน (ป้ายเดียวกัน เช่น TI2018 OG) = เคมีทีมสูงขึ้น</p></div></div>`;
+  }
+  if (D.phase === 'redraft') {
+    const rd = D.rd;
+    if (!rd.opts) return `<div class="viewhead"><div><h1>🔁 ดราฟต์ใหม่</h1><p>เลือกนักแข่งที่จะส่งคืนกองได้สูงสุด ${D.cfg.swap} คน แล้วจะได้ตัวเลือกสุ่มมาแทน (มีดวงด้วย!) • ทีมอื่นก็เปลี่ยนตัวพร้อมกัน</p></div></div>
+      <div class="dset">${me.squad.map(id => S.players[id]).map(p => dCard(p, { act: 'drdrop', forceOpen: true, sel: rd.drop.includes(p.id) })).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="primary" data-act="drconfirm">${rd.drop.length ? `ส่งคืน ${rd.drop.length} คน → ดูตัวเลือก` : 'ไม่เปลี่ยนตัว ไปต่อ'}</button></div>`;
+    return `<div class="viewhead"><div><h1>🔁 เลือกตัวแทน</h1><p>เลือก 1 คนต่อช่อง</p></div></div>${rd.drop.map((pid, i) => `<div class="panel" style="margin-bottom:12px"><h3>แทน ${esc(S.players[pid].name)} (${POS_LABEL[S.players[pid].pos]} • ${ovr(S.players[pid])})</h3><div class="dset">${rd.opts[i].map(id => S.players[id]).map(p => dCard(p, { act: 'drpick', forceOpen: true, sel: rd.picked[i] === p.id })).map(h => h.replace('data-act="drpick"', `data-act="drpick" data-slot="${i}"`)).join('')}</div></div>`).join('')}<button class="primary" data-act="drapply">ยืนยันการเปลี่ยนตัว</button>`;
+  }
+  // ทัวร์ / จบ
+  const um = dCurrentUserMatch(); const total = dTotalMatchdays();
+  const resRow = r => r.bye ? '' : `<tr${r.a === 'DRU' || r.b === 'DRU' ? ' class="me"' : ''}><td class="dim">${esc(r.label || '')}</td><td class="r ${r.sa > r.sb ? 'good' : ''}">${esc(S.teams[r.a].name)}</td><td class="c num"><b>${r.sa} : ${r.sb}</b></td><td class="${r.sb > r.sa ? 'good' : ''}">${esc(S.teams[r.b].name)}</td></tr>`;
+  const stand = (ids, stage, title) => `<div class="panel"><h3>${title}</h3><table><thead><tr><th>#</th><th>ทีม</th><th class="r">ชนะ</th><th class="r">แพ้</th><th class="r">เกม +/-</th></tr></thead><tbody>${dStandings(ids, stage).map((r, i) => `<tr${r.id === 'DRU' ? ' class="me"' : ''}><td class="dim">${i + 1}</td><td>${badge(S.teams[r.id], 20)} ${esc(S.teams[r.id].name)}</td><td class="r num">${r.w}</td><td class="r num">${r.l}</td><td class="r num">${r.gw - r.gl}</td></tr>`).join('')}</tbody></table></div>`;
+  const champ = D.phase === 'done' ? S.teams[D.champion] : null;
+  return `<div class="viewhead"><div><h1>${champ ? '🏁 จบทัวร์นาเมนต์' : `แมตช์เดย์ ${D.md + 1}/${total}`}</h1><p>${esc(DFORMATS[D.cfg.format])} • ดราฟต์ใหม่เหลือ ${D.redraftLeft} ครั้ง${D.redraftAt.filter(k => k > D.md).length ? ` (ครั้งถัดไปหลังแมตช์เดย์ ${D.redraftAt.filter(k => k > D.md)[0]})` : ''}</p></div><button class="ghost small" data-act="dnew">🎲 เริ่มดราฟต์ใหม่</button></div>
+    ${champ ? `<div class="panel dchamp"><div style="font-size:54px">${champ.id === 'DRU' ? '🏆' : '🥈'}</div><h2>${champ.id === 'DRU' ? 'คุณคือแชมป์!' : `แชมป์: ${esc(champ.name)}`}</h2><p class="muted">คุมโดย ${esc(champ.manager)}<br>${Object.values(champ.lineup).map(id => esc(S.players[id].name)).join(' • ')}</p><button class="primary" data-act="dnew">🎲 ดราฟต์รอบใหม่</button></div>` : ''}
+    ${um ? `<div class="panel dnext"><div class="row between"><div><div class="gold" style="font-size:12.5px">แมตช์ของคุณ • ${esc(um.label === 'F' ? 'รอบชิงชนะเลิศ' : um.label === 'SF' ? 'รอบรองชนะเลิศ' : um.label === 'QF' ? 'รอบ 8 ทีม' : um.label)} • Bo${um.bo}</div><div class="row" style="gap:12px;margin-top:6px">${badge(me, 40)}<b style="font-size:18px">${esc(me.name)}</b><span class="muted">vs</span><b style="font-size:18px">${esc(S.teams[um.a === 'DRU' ? um.b : um.a].name)}</b>${badge(S.teams[um.a === 'DRU' ? um.b : um.a], 40)}</div><div class="muted" style="font-size:12.5px;margin-top:4px">พลังทีม ${teamPower(me).toFixed(1)} vs ${teamPower(S.teams[um.a === 'DRU' ? um.b : um.a]).toFixed(1)}</div></div><button class="primary" data-act="dplay" style="padding:12px 22px">▶ ไปแข่ง</button></div></div>` : ''}
+    <div class="grid g2" style="margin-top:14px">
+      <div>${D.cfg.format === 'groups' && D.groups ? stand(D.groups.A, 'GA', 'กลุ่ม A') + stand(D.groups.B, 'GB', 'กลุ่ม B') : D.cfg.format === 'league' ? stand(D.order, 'L', 'ตารางลีก') : `<div class="panel"><h3>สายการแข่ง</h3>${D.matchdays.map((md, i) => `<div class="dround"><b class="gold">${['', 'รอบแรก'][0]}${md[0] ? (md[0].label === 'F' ? 'รอบชิง' : md[0].label === 'SF' ? 'รองชนะเลิศ' : md[0].label === 'QF' ? 'รอบ 8 ทีม' : 'รอบแรก') : ''}</b>${md.map(m => { const r = D.results.find(x => x.md === i && x.a === m.a && x.b === m.b); return `<div class="dmatch ${m.a === 'DRU' || m.b === 'DRU' ? 'me' : ''}"><span class="${r && r.sa > r.sb ? 'good' : ''}">${esc(S.teams[m.a].name)}</span><b class="num">${r ? `${r.sa}:${r.sb}` : 'vs'}</b><span class="${r && r.sb > r.sa ? 'good' : ''}">${esc(S.teams[m.b].name)}</span></div>`; }).join('')}</div>`).join('')}</div>`}</div>
+      <div class="panel"><h3>ผลการแข่งล่าสุด</h3><table><tbody>${D.results.slice().reverse().slice(0, 16).map(resRow).join('') || '<tr><td class="muted">ยังไม่มี</td></tr>'}</tbody></table></div></div>`;
+}
+function vDraftTeams() { return `<div class="viewhead"><div><h1>ทุกทีม</h1><p>ทีมที่ดราฟต์ได้ เรียงตามพลังทีม</p></div></div><div class="grid g3">${dTeams().slice().sort((a, b) => (S.draft.phase !== 'draft' ? teamPower(b) - teamPower(a) : b.squad.length - a.squad.length)).map(t => dSquadPanel(t, `${badge(t, 22)} ${esc(t.name)} ${S.draft.phase !== 'draft' ? `<span class="muted" style="font-size:12.5px">พลัง ${teamPower(t).toFixed(1)} • เคมี ${t.chem}</span>` : ''}`)).join('')}</div>`; }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+  if (!/^(d(set|start|exit|pick|star|autopick|play|new)|dr(drop|confirm|pick|apply)|dmode)$/.test(a)) return;
+  e.stopPropagation();
+  if (a === 'dmode') return enterDraftMode();
+  if (a === 'dexit') return isDraft() ? exitDraftMode() : (S ? renderShell() : (load() ? renderShell() : renderStart()));
+  if (a === 'dset') { const nm = document.getElementById('dname'); if (nm) DSET.name = nm.value; const v = el.dataset.v; DSET[el.dataset.k] = isNaN(+v) ? v : +v; if (DSET.format === 'groups' && DSET.n === 4) DSET.n = 8; return draftSetup(); }
+  if (a === 'dstart') { const nm = document.getElementById('dname'); if (nm) DSET.name = nm.value; if (DSET.format === 'groups' && DSET.n < 6) DSET.n = 8; if (S && !isDraft()) save(); const r = draftBuild(); if (r.err) return toast(r.err); S = r.W; hydrateImages(); VIEW = 'dhub'; save(); return renderShell(); }
+  if (a === 'dnew') { if (!confirm('เริ่มดราฟต์ใหม่? ทัวร์ปัจจุบันจะหายไป')) return; try { localStorage.removeItem(DRAFT_KEY); } catch (er) { } return draftSetup(); }
+  if (!isDraft()) return;
+  if (a === 'dpick') return draftPick(el.dataset.id);
+  if (a === 'dautopick') { const p = dAutoPick(S.teams.DRU, dSetFor(0)); if (p) draftPick(p.id); return; }
+  if (a === 'dstar') { S.draft.star[el.dataset.id] = !S.draft.star[el.dataset.id]; save(); return renderView(); }
+  if (a === 'dplay') return draftPlayUser();
+  const rd = S.draft.rd;
+  if (a === 'drdrop') { const id = el.dataset.id; if (rd.drop.includes(id)) rd.drop = rd.drop.filter(x => x !== id); else if (rd.drop.length < S.draft.cfg.swap) rd.drop.push(id); else toast(`เปลี่ยนได้สูงสุด ${S.draft.cfg.swap} คน`); return renderView(); }
+  if (a === 'drconfirm') { if (!rd.drop.length) { draftRedraftSkip(); save(); return renderShell(); } draftRedraftConfirmDrop(); save(); return renderView(); }
+  if (a === 'drpick') { rd.picked[+el.dataset.slot] = el.dataset.id; return renderView(); }
+  if (a === 'drapply') { draftRedraftApply(); save(); return renderShell(); }
+}, true);
 
 {
   const WEBMODE = !(window.claude && window.claude.use) && typeof supabase !== 'undefined' && !!supabase.createClient;
