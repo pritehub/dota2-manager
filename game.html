@@ -375,6 +375,51 @@ button:hover{border-color:var(--gold)}
 .musbox{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin:6px 0 10px;border-radius:10px;border:1px solid rgba(165,133,230,.35);background:linear-gradient(90deg,rgba(165,133,230,.10),rgba(224,160,74,.06))}.musbig{font-size:17px}
 
 .sfxtbl tr.sfxg td{padding-top:14px;color:var(--gold2);font-size:13px;border-bottom:1px solid var(--line2)}
+
+body.noedit .adminonly{display:none!important}.izprev.ro{display:inline-block}
+
+.gateor{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12.5px}.gateor::before,.gateor::after{content:'';flex:1;height:1px;background:var(--line2)}
+
+.hallcups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.cup{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:12px 10px;border-radius:12px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(224,160,74,.08),rgba(0,0,0,.15))}
+.cup span{font-size:28px}.cup small{color:var(--muted);font-size:12px}.cup em{font-style:normal;color:var(--dim);font-size:11.5px;margin-top:4px}
+.cup.kTI{border-color:rgba(165,133,230,.55);background:linear-gradient(180deg,rgba(165,133,230,.16),rgba(0,0,0,.2));box-shadow:0 0 22px rgba(165,133,230,.15)}
+.cup.big span{font-size:40px}.cup.big b{font-size:16px}
+tr.me td{background:rgba(224,160,74,.10)}
+
+.staffcard{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(224,160,74,.06)}.anbox{margin-top:12px;border-color:rgba(95,198,216,.4);background:linear-gradient(90deg,rgba(95,198,216,.08),transparent)}
+.staffcard .row .bar,td .row .bar{flex:1;min-width:50px}
+
+.choices{display:grid;gap:8px;margin-top:14px}.choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 14px}.choice span{font-size:12.5px}.choice:hover{background:rgba(224,160,74,.12)}.choicedone{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(107,209,138,.08);border:1px solid rgba(107,209,138,.35)}.talkbox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line2);border-radius:10px}
+
+.ttsbox{margin:8px 0;padding:8px 10px;border:1px solid rgba(95,198,216,.3);border-radius:10px;background:rgba(95,198,216,.05)}
+/* ===== มือถือ (ปรับเพิ่ม) ===== */
+@media(max-width:760px){
+ .top{padding:8px 10px;gap:8px 10px}
+ .top .brand{display:none}
+ .top .club b{font-size:15px}
+ .top .stats{width:100%;justify-content:space-between;gap:6px}
+ .top .stat b{font-size:15px}.top .stat span{font-size:11px}
+ #cloudst{display:none}
+ .top .stats button{min-height:36px;padding:6px 10px;font-size:13px}
+ .top .stats button.primary{flex:1}
+ #toast{bottom:78px;font-size:13.5px}
+ #webbadge{bottom:70px;left:8px}#webbadge button{font-size:12px;min-height:30px;padding:4px 8px}
+ main#view{padding-bottom:84px}
+ .fogbox{flex-direction:column;align-items:stretch}
+ .viewhead{flex-wrap:wrap;gap:8px}
+ .dhead .dteam b.display{font-size:14px!important}
+ .dhead .dteam .muted{display:none}
+ .dhead .dteam .badge,.dhead .dteam .crest{width:30px!important;height:30px!important}
+ .annbox{min-width:0;max-width:94%;padding:8px 12px}.annhero{width:38px;height:38px}.anntitle{font-size:22px}.annsub{font-size:12px}
+ .kfeed{max-width:72%}.kfi{font-size:11px}
+ .musbox{flex-direction:column;align-items:stretch}.musbox>div{text-align:left!important}
+ .setrow input[type=range]{width:110px}
+ .hallcups{grid-template-columns:repeat(2,1fr)}
+ .choice{padding:9px 10px}
+ .modal .sheet,#modal .sheet{padding:14px;max-height:92vh}
+}
+@media(max-width:760px){.top .stats button{white-space:nowrap}.top .stats .stat{min-width:0}}
 </style>
 </head>
 <body>
@@ -774,7 +819,7 @@ function teamPower(t, opts = {}) {
   const c = S.coaches[t.coachId]; if (c) { base += (c.tactic - 70) / 15; if (opts.plan && c.style === opts.plan) base += 0.8; }
   return base;
 }
-const wageBill = t => allTeamPlayers(t).reduce((a, p) => a + p.wage, 0) + (S.coaches[t.coachId]?.wage || 0);
+const wageBill = t => allTeamPlayers(t).reduce((a, p) => a + p.wage, 0) + (S.coaches[t.coachId]?.wage || 0) + (t.id === S.userTeam && typeof staffWageBill === 'function' ? staffWageBill() : 0);
 const sponsorIncome = t => Math.round(9000 + Math.pow(t.rep, 2.2) * 2.4);
 function rankList() { return Object.values(S.teams).map(t => ({ id: t.id, score: t.points * 0.6 + (t.elo - 1000) * 1.0 })).sort((a, b) => b.score - a.score); }
 function rankOf(tag) { return rankList().findIndex(x => x.id === tag) + 1; }
@@ -955,6 +1000,7 @@ function closeEvent(ev) {
     const t = S.teams[tag]; const share = PLACE_SHARE[pl] || 0;
     const money = Math.round(ev.def.prize * share); const pts = Math.round(ev.def.pts * (share || 0.02));
     t.balance += money; t.seasonPrize += money; t.points += pts;
+    if (tag === S.userTeam && typeof careerInit === 'function') { careerInit(); S.career.prize = (S.career.prize || 0) + money; if (pl === '1') careerTrophy(ev, pl); }
     if (pl === '1') { t.trophies.push(`${ev.name}`); t.rep = clamp(t.rep + (ev.def.major ? 8 : 3), 0, 99); }
     else if (pl === '2') t.rep = clamp(t.rep + 1, 0, 99);
     if (tag === S.userTeam) mail(`${ev.name}: จบอันดับ ${pl}`, `เงินรางวัล ${fmtMoney(money)} • คะแนนจัดอันดับ +${pts}` + (pl === '1' ? '<br><b>🏆 แชมป์!</b> บอร์ดและแฟน ๆ ปลื้มมาก' : ''));
@@ -995,9 +1041,13 @@ function trainPlayer(p, team, report) {
 }
 function processWeek() {
   const report = [];
+  if (typeof careerWeekly === 'function') careerWeekly();
+  if (typeof staffWeekly === 'function') { staffInit(); staffWeekly(); }
+  if (typeof mediaWeekly === 'function') mediaWeekly();
   for (const t of Object.values(S.teams)) {
     for (const p of allTeamPlayers(t)) trainPlayer(p, t, t.id === S.userTeam ? report : null);
-    for (const id of t.subs) { const p = S.players[id]; if (p) p.morale = clamp(p.morale - 0.8, 10, 100); }
+    const psyK = t.id === S.userTeam && typeof staffSkill === 'function' ? 1 - staffSkill('psych') / 150 : 1;
+    for (const id of t.subs) { const p = S.players[id]; if (p) p.morale = clamp(p.morale - 0.8 * psyK, 10, 100); }
     t.chem = clamp(t.chem + ({ light: 2, normal: 3, hard: 3.5 }[t.intensity]), 0, 100);
   }
   for (const p of freeAgents()) trainPlayer(p, null, null);
@@ -1390,6 +1440,7 @@ function createMatch(cfg) {
       const ms = mastery(p, heroName, pos);
       let power = (eff / 86) * ms.mult * hero.metaMod * (1 + (team.chem - 50) / 1000);
       if (coach) power *= 1 + (coach.tactic - 70) / 900 + (coach.style === cfg.plans[side] ? 0.025 : 0);
+      if (team.id === S.userTeam && typeof staffSkill === 'function') power *= 1 + Math.max(0, staffSkill('analyst') - 50) / 2500;
       if (pm[side] === 'WIN') power *= 1.01; else if (pm[side] === 'LOSE') power *= 0.995;
       if (!isFinite(power)) power = 1;
       const u = {
@@ -2408,7 +2459,7 @@ function stepMatch(M, dt) {
     if (!u.dead && u.tpUntil && M.t >= u.tpUntil) { u.tpUntil = 0; if (u.tpDest) { u.x = u.tpDest.x; u.y = u.tpDest.y; u.tpDest = null; u.wp = -1; } }
   }
   openingTick(M);
-  if (M.t >= M.aiAdaptAt) { M.aiAdaptAt = M.t + 60; for (const s of ['R', 'D']) if (s !== M.cfg.userSide) aiAdapt(M, s); }
+  if (M.t >= M.aiAdaptAt) { M.aiAdaptAt = M.t + 60; for (const s of ['R', 'D']) { if (s !== M.cfg.userSide) aiAdapt(M, s); else if (!M.userTempoSet) { const lead = teamNW(M, s) - teamNW(M, other(s)); M.cfg.style[s].tempo = lead < -7000 ? 'SAFE' : lead > 7000 ? 'AGGRO' : 'BAL'; } } } // ทีมผู้เล่นปรับจังหวะอัตโนมัติจนกว่าจะเลือกเอง
   if (M.t >= M.nextDecision) {
     M.nextDecision = M.t + 2;
     for (const s of (Math.random() < 0.5 ? ['R', 'D'] : ['D', 'R'])) { decideTeam(M, s); considerGank(M, s); }
@@ -2485,7 +2536,8 @@ function aiAdapt(M, s) {
   const st = M.cfg.style[s]; const lead = teamNW(M, s) - teamNW(M, other(s));
   st.tempo = lead < -7000 ? 'SAFE' : lead > 7000 ? 'AGGRO' : 'BAL';
   const opp = M.cfg.style[other(s)].fight;
-  if (Math.random() < 0.35) { const counter = Object.values(FIGHT_STYLES).find(f => f.beats === opp); if (counter && counter.id !== st.fight) { st.fight = counter.id; addLog(M, `🔄 ${tName(M, s)} ปรับสไตล์ไฟต์เป็น ${counter.name}`, sideCol(s)); } }
+  // AI ปรับสไตล์ไฟต์สวนทาง เฉพาะตอนไม่ได้นำ และไม่บ่อยเกินไป (เดิมสวนทุกนาที → ได้เปรียบเกินจริง)
+  if (lead < 2500 && M.t >= (M.aiFightCd?.[s] || 0) && Math.random() < 0.22) { (M.aiFightCd || (M.aiFightCd = {}))[s] = M.t + 240; const counter = Object.values(FIGHT_STYLES).find(f => f.beats === opp); if (counter && counter.id !== st.fight) { st.fight = counter.id; addLog(M, `🔄 ${tName(M, s)} ปรับสไตล์ไฟต์เป็น ${counter.name}`, sideCol(s)); } }
 }
 function roshEdge(M, side) {
   const o = other(side), P = roshPit(M);
@@ -2510,6 +2562,7 @@ const SHOTCALLS = [
 function userSetStyle(M, key, val) {
   const side = M.cfg.userSide; if (!side) return 'no';
   const st = M.cfg.style[side];
+  if (key === 'tempo') M.userTempoSet = true;
   if (key === 'variant') { if (st.variant === val) return 'ok'; if (M.t < M.variantCdUntil) return `เปลี่ยนแผนหลักได้อีกใน ${Math.ceil(M.variantCdUntil - M.t)} วิ (เวลาเกม)`; st.variant = val; M.cfg.plans[side] = VARIANTS[val].cat; M.planResult = { R: planMatchup(M.cfg.plans.R, M.cfg.plans.D), D: planMatchup(M.cfg.plans.D, M.cfg.plans.R) }; M.variantCdUntil = M.t + 180; M.userOrder = null; addLog(M, `📋 เปลี่ยนแผนหลักเป็น ${VARIANTS[val].name}`, '#ffd76a', 'call'); return 'ok'; }
   if (key === 'tempo') { st.tempo = val; addLog(M, `⏱️ จังหวะเกม: ${TEMPOS[val].name}`, '#ffd76a', 'call'); return 'ok'; }
   if (key === 'fight') { st.fight = val; addLog(M, `⚔️ สไตล์ไฟต์: ${FIGHT_STYLES[val].name}`, '#ffd76a', 'call'); return 'ok'; }
@@ -2751,8 +2804,8 @@ function hpBar(ctx, x, y, w, pct, col) { ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.f
 const $ = s => document.querySelector(s);
 let VIEW = 'home', VIEWARG = null;
 const NAV = [
-  ['home', '🏠', 'หน้าหลัก'], ['squad', '🧑‍🤝‍🧑', 'ทีม'], ['training', '🎯', 'ฝึกซ้อม'], ['transfers', '💱', 'ตลาดซื้อขาย'],
-  ['events', '🏆', 'ทัวร์นาเมนต์'], ['rankings', '📊', 'อันดับโลก'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['club', '🏛️', 'สโมสร'], ['images', '🖼️', 'คลังรูป'], ['guide', '📖', 'คู่มือ'], ['settings', '⚙️', 'ตั้งค่า']
+  ['home', '🏠', 'หน้าหลัก'], ['squad', '🧑‍🤝‍🧑', 'ทีม'], ['training', '🎯', 'ฝึกซ้อม'], ['staff', '👔', 'ทีมงาน'], ['transfers', '💱', 'ตลาดซื้อขาย'],
+  ['events', '🏆', 'ทัวร์นาเมนต์'], ['rankings', '📊', 'อันดับโลก'], ['hall', '🏅', 'หอเกียรติยศ'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['club', '🏛️', 'สโมสร'], ['images', '🖼️', 'คลังรูป'], ['guide', '📖', 'คู่มือ'], ['settings', '⚙️', 'ตั้งค่า']
 ];
 function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), (typeof SET !== 'undefined' && SET.toastSec ? SET.toastSec : 2.6) * 1000); }
 function openModal(html) { $('#modal .sheet').innerHTML = `<button class="x ghost small" data-act="close">✕</button>` + html; $('#modal').classList.remove('hidden'); }
@@ -2860,7 +2913,11 @@ document.addEventListener('pointerdown', e => {
   window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
 });
 document.addEventListener('wheel', e => { const box = e.target.closest && e.target.closest('#adjbig'); if (!box || !window._adj) return; e.preventDefault(); window._adj.z = clamp(window._adj.z - Math.sign(e.deltaY) * 0.08, 1, 3.5); adjApply(); }, { passive: false });
+// ผู้ดูแล (เวอร์ชัน Claude หรือบัญชีแอดมินบนเว็บ) เท่านั้นที่ใส่รูป/เพลง/เสียงได้
+const canEdit = () => !(typeof webOn === 'function' && webOn()) || !!(typeof WEB !== 'undefined' && WEB.user && WEB.admin);
+function applyEditMode() { document.body && document.body.classList.toggle('noedit', !canEdit()); }
 function imgZone(target, preview, opts = {}) {
+  if (!canEdit()) return `<div class="izprev ro">${preview}</div>`;
   if (opts.compact) return `<div class="imgzone compact" tabindex="0" contenteditable="true" spellcheck="false" data-target="${esc(target)}" title="คลิกแล้วกด Ctrl+V เพื่อวางรูป หรือลากไฟล์มาวาง"><div class="izprev" contenteditable="false">${preview}</div><div class="row" contenteditable="false" style="gap:4px"><button class="small" data-act="izpaste" data-target="${esc(target)}" title="วางรูป">📋</button><label class="btnlike small" title="เลือกไฟล์">📁<input type="file" accept="image/*" data-act="izfile" data-target="${esc(target)}" hidden></label>${opts.clear ? `<button class="small ghost" data-act="izclear" data-target="${esc(target)}" title="ลบ">✕</button>` : ''}</div></div>`;
   return `<div class="imgzone" tabindex="0" contenteditable="true" spellcheck="false" data-target="${esc(target)}" aria-label="ช่องใส่รูป: คลิกแล้วกด Ctrl+V เพื่อวาง หรือลากไฟล์มาวาง">
     <div class="izprev" contenteditable="false">${preview}</div>
@@ -2897,6 +2954,7 @@ async function dataUrlToFile(txt) { const r = await fetch(txt); const b = await 
 document.addEventListener('focusin', e => { const z = e.target.closest && e.target.closest('.imgzone'); if (z) { IZ_ACTIVE = z.dataset.target; document.querySelectorAll('.imgzone.izfocus').forEach(x => x.classList.remove('izfocus')); z.classList.add('izfocus'); } });
 document.addEventListener('beforeinput', e => { if (e.target.closest && e.target.closest('.imgzone') && e.inputType !== 'insertFromPaste') e.preventDefault(); });
 document.addEventListener('paste', async e => {
+  if (!canEdit()) return;
   const z = e.target.closest && e.target.closest('.imgzone'); const target = z ? z.dataset.target : IZ_ACTIVE;
   if (!target || (!z && !document.querySelector(`.imgzone[data-target="${CSS.escape(target)}"]`))) return;
   e.preventDefault();
@@ -2951,7 +3009,7 @@ async function bulkImport(kind, files) {
 }
 document.addEventListener('dragover', e => { const z = e.target.closest && e.target.closest('.imgzone'); if (z) { e.preventDefault(); z.classList.add('izdrag'); return; } const b = e.target.closest && e.target.closest('[data-bulkdrop]'); if (b) { e.preventDefault(); b.classList.add('izdrag'); } });
 document.addEventListener('dragleave', e => { const z = e.target.closest && (e.target.closest('.imgzone') || e.target.closest('[data-bulkdrop]')); if (z && !z.contains(e.relatedTarget)) z.classList.remove('izdrag'); });
-document.addEventListener('drop', async e => { const z0 = e.target.closest && e.target.closest('.imgzone'); const fl = [...((e.dataTransfer && e.dataTransfer.files) || [])]; const b = e.target.closest && e.target.closest('[data-bulkdrop]'); if (b && (!z0 || fl.length > 1)) { e.preventDefault(); b.classList.remove('izdrag'); if (fl.length) await bulkImport(b.dataset.bulkdrop, fl); else toast('ลากไฟล์รูปจากโฟลเดอร์มาวาง (ลากรูปจากหน้าเว็บตรง ๆ ไม่ได้)'); return; } const z = z0; if (!z) return; e.preventDefault(); z.classList.remove('izdrag'); const f = [...(e.dataTransfer.files || [])].find(x => x.type.startsWith('image/')); if (f) { try { await applyImage(z.dataset.target, f); } catch (err) { toast('อ่านรูปไม่ได้'); } } else toast('ลากไฟล์รูปมาวาง (ลากลิงก์จากเว็บอื่นไม่ได้)'); });
+document.addEventListener('drop', async e => { if (!canEdit()) return; const z0 = e.target.closest && e.target.closest('.imgzone'); const fl = [...((e.dataTransfer && e.dataTransfer.files) || [])]; const b = e.target.closest && e.target.closest('[data-bulkdrop]'); if (b && (!z0 || fl.length > 1)) { e.preventDefault(); b.classList.remove('izdrag'); if (fl.length) await bulkImport(b.dataset.bulkdrop, fl); else toast('ลากไฟล์รูปจากโฟลเดอร์มาวาง (ลากรูปจากหน้าเว็บตรง ๆ ไม่ได้)'); return; } const z = z0; if (!z) return; e.preventDefault(); z.classList.remove('izdrag'); const f = [...(e.dataTransfer.files || [])].find(x => x.type.startsWith('image/')); if (f) { try { await applyImage(z.dataset.target, f); } catch (err) { toast('อ่านรูปไม่ได้'); } } else toast('ลากไฟล์รูปมาวาง (ลากลิงก์จากเว็บอื่นไม่ได้)'); });
 function badge(t, size = 34) {
   if (!t) return '';
   if (t.logo) return `<span class="badge" style="width:${size}px;height:${size}px" title="${esc(t.name)}"><img src="${t.logo}" alt=""></span>`;
@@ -3030,6 +3088,7 @@ function playerRow(p, extra = '') {
 
 // ---------- shell ----------
 function renderShell() {
+  applyEditMode();
   if (!S) return renderStart();
   const t = ut();
   const unread = S.inbox.filter(m => !m.read).length;
@@ -3046,14 +3105,14 @@ function renderShell() {
       <button class="primary" data-act="continue">ดำเนินต่อ ▶</button>
     </div>
   </header>
-  <nav class="side">${NAV.map(([id, ico, lbl]) => `<button class="${VIEW === id ? 'on' : ''}" data-act="nav" data-view="${id}"><span class="ico">${ico}</span><span class="lbl">${lbl}${id === 'home' && unread ? ` <span class="pill">${unread}</span>` : ''}</span></button>`).join('')}</nav>
+  <nav class="side">${NAV.filter(([id]) => id !== 'images' || canEdit()).map(([id, ico, lbl]) => `<button class="${VIEW === id ? 'on' : ''}" data-act="nav" data-view="${id}"><span class="ico">${ico}</span><span class="lbl">${lbl}${id === 'home' && unread ? ` <span class="pill">${unread}</span>` : ''}</span></button>`).join('')}</nav>
   <main id="view"></main>`;
   renderView();
   if (typeof musicContext === 'function' && SM() && SM().classList.contains('hidden')) musicContext(viewMusic(VIEW));
 }
 function renderView() {
   const v = $('#view'); if (!v) return;
-  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam, settings: vSettings }[VIEW] || vHome;
+  const fn = { home: vHome, squad: vSquad, training: vTraining, transfers: vTransfers, events: vEvents, event: vEvent, rankings: vRankings, heroes: vHeroes, club: vClub, images: vImages, guide: vGuide, team: vTeam, settings: vSettings, hall: vHall, staff: vStaff }[VIEW] || vHome;
   v.innerHTML = fn(VIEWARG);
   window.scrollTo({ top: 0 });
 }
@@ -3061,13 +3120,14 @@ function go(view, arg = null) { VIEW = view; VIEWARG = arg; renderShell(); }
 
 // ---------- start / new game ----------
 function renderStart() {
+  applyEditMode();
   if (typeof musicContext === 'function') musicContext('menu');
   const hasSave = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();
   const list = ROSTERS.map(r => ({ tag: r[2], name: r[1], region: r[3], elo: r[4], prize: r[5], wr: r[6], base: teamBaseOvr(r[4], r[5], r[6]), roster: r[9] }));
   $('#app').innerHTML = `<div class="hero-start" style="grid-column:1/-1">
     <div class="art" aria-hidden="true" style="background:linear-gradient(180deg,rgba(15,12,9,.15),rgba(15,12,9,.75)),url(${MAP_IMAGE_SRC}) center 42%/cover;display:grid;place-items:end start;padding:22px"><div class="display" style="font-size:clamp(24px,4vw,40px);color:#efe6d2;text-shadow:0 2px 12px #000">The Road to the Aegis</div></div>
     <div class="row between"><div><h1>Dota 2 Esports Manager</h1><p class="muted" style="max-width:62ch">คุมทีม Dota 2 อาชีพแบบ Football Manager: ซื้อขายนักแข่ง ฝึกพัฒนาตามอายุและพรสวรรค์ วางแผนดราฟต์ ช็อตคอลกลางเกม ไล่ล่าแชมป์ The International • ทีม/นักแข่งจริง ${ROSTERS.length} ทีม (GosuGamers + OpenDota + ข่าวย้ายทีม 29 พ.ย. 2026) • ฮีโร่และเมต้าแพตช์ ${PATCH}</p></div>
-    <div class="row">${hasSave ? '<button class="primary" data-act="loadgame">เล่นต่อจากเซฟ</button>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
+    <div class="row">${hasSave ? '<button class="primary" data-act="loadgame">เล่นต่อจากเซฟ</button>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike adminonly">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
     ${(() => { const n = Object.keys(LIB.teams).length + Object.keys(LIB.players).length + Object.keys(LIB.heroes).length; return n ? `<p class="muted" style="margin:0">🖼️ คลังรูปของคุณ: โลโก้ ${Object.keys(LIB.teams).length} • รูปนักแข่ง ${Object.keys(LIB.players).length} • รูปฮีโร่ ${Object.keys(LIB.heroes).length} — ใช้กับทุกเซฟอัตโนมัติ เริ่มเกมใหม่ก็ไม่หาย</p>` : ''; })()}
     <div class="panel"><h2>เลือกทีมที่จะคุม</h2><p class="muted">ทีมอันดับต้นมีนักแข่งเก่งแต่ความคาดหวังสูง ทีมท้ายตารางมีงบน้อยแต่โอกาสปั้นดาวรุ่น</p>
     <div class="teampick">${list.map(t => `<button class="tp" data-act="pickteam" data-tag="${t.tag}">${badge({ id: t.tag, name: t.name, logo: LIB.teams[t.tag] || null, color: `hsl(${hashStr(t.tag) % 360} 65% 55%)` }, 42)}<div><b>${esc(t.name)}</b><div class="meta">${t.region} • Elo ${t.elo} • ระดับ ~${Math.round(t.base)}</div><div class="meta">${t.roster.filter(x => x[0]).map(x => esc(x[0])).join(', ')}</div><div class="meta">${t.base >= 85 ? '<span class="tag r">ยาก: ต้องคว้าแชมป์</span>' : t.base >= 75 ? '<span class="tag y">กลาง</span>' : '<span class="tag g">ปั้นทีม</span>'}</div></div></button>`).join('')}</div></div></div>`;
@@ -3099,7 +3159,7 @@ function vHome() {
       <div class="row" style="margin-top:12px"><button data-act="friendly">⚔️ แมตช์กระชับมิตร (Scrim)</button></div>
     </div>
     <div class="panel"><div class="row between"><h2>กล่องจดหมาย</h2><button class="ghost small" data-act="readall">อ่านทั้งหมด</button></div>
-      ${inbox.map(m => `<div class="mail ${m.read ? '' : 'unread'}" data-act="mail" data-id="${m.id}"><div class="row between"><b>${esc(m.title)}</b><span class="dim" style="font-size:12px">ส.${m.week}/${m.season}</span></div>${m.offer ? '<span class="tag y">รอการตัดสินใจ</span>' : ''}</div>`).join('') || '<p class="muted">ว่าง</p>'}
+      ${inbox.map(m => `<div class="mail ${m.read ? '' : 'unread'}" data-act="mail" data-id="${m.id}"><div class="row between"><b>${esc(m.title)}${m.choice && m.choice.done == null ? ' <span class="tag y">ต้องตัดสินใจ</span>' : ''}</b><span class="dim" style="font-size:12px">ส.${m.week}/${m.season}</span></div>${m.offer ? '<span class="tag y">รอการตัดสินใจ</span>' : ''}</div>`).join('') || '<p class="muted">ว่าง</p>'}
     </div>
     <div class="panel"><h2>ข่าววงการ</h2>${S.news.slice(0, 12).map(n => `<div style="padding:5px 0;border-bottom:1px solid var(--line);font-size:14px">${esc(n.text)} <span class="dim" style="font-size:12px">ส.${n.week}</span></div>`).join('') || '<p class="muted">ยังไม่มีข่าว</p>'}</div>
     <div class="panel"><h2>ตัวจริง</h2><div class="grid" style="gap:8px">${teamPlayers(t).map(p => playerRow(p, `<div style="font-size:12.5px">ฟอร์ม ${formStr(p)}</div>`)).join('')}</div></div>
@@ -3115,7 +3175,7 @@ function vSquad() {
   ${[1, 2, 3, 4, 5].map(pos => { const p = S.players[t.lineup[pos]]; return `<div class="slot"><div><b class="gold">${POS_TH[pos]}</b><select data-act="setslot" data-pos="${pos}" style="width:100%;margin-top:4px">${opts(pos)}</select></div>${p ? playerRow(p, `<div class="row" style="gap:14px;font-size:12.5px;margin-top:3px"><span>ในตำแหน่งนี้ <b style="color:${ovrCol(ovrAt(p, pos))}">${ovrAt(p, pos)}</b></span><span style="width:80px">ขวัญ ${bar(p.morale, 100, p.morale > 60 ? 'var(--good)' : p.morale < 40 ? 'var(--bad)' : 'var(--warn)')}</span><span style="width:80px">ความฟิต ${bar(p.fitness, 100, p.fitness > 75 ? 'var(--good)' : 'var(--warn)')}</span><span>ฟอร์ม ${formStr(p)}</span></div>`) : '<div class="muted">ยังไม่มีผู้เล่น — ไปที่ตลาดซื้อขาย</div>'}</div>`; }).join('')}
   </div></div>
   <div class="panel" style="margin-top:14px"><h2>ตัวสำรอง</h2><div class="grid g2">${t.subs.map(id => S.players[id]).filter(Boolean).map(p => playerRow(p, `<div style="font-size:12.5px" class="muted">สัญญาถึง ${p.contractEnd} • ${fmtMoney(p.wage)}/เดือน</div>`)).join('') || '<p class="muted">ไม่มีตัวสำรอง</p>'}</div></div>
-  <div class="panel" data-bulkdrop="player" style="margin-top:14px"><div class="row between"><h2>รูปนักแข่ง</h2><label class="btnlike">📂 นำเข้าหลายรูป (ตั้งชื่อไฟล์ = ชื่อนักแข่ง)<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="player" hidden></label></div>
+  <div class="panel adminonly" data-bulkdrop="player" style="margin-top:14px"><div class="row between"><h2>รูปนักแข่ง</h2><label class="btnlike">📂 นำเข้าหลายรูป (ตั้งชื่อไฟล์ = ชื่อนักแข่ง)<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="player" hidden></label></div>
     <p class="muted" style="font-size:13px;margin-top:4px">คลิกช่องแล้วกด Ctrl+V (Mac: ⌘+V) เพื่อวางรูป • ลากไฟล์มาวาง • หรือกด 📁 — ไม่ใส่ก็ใช้รูปการ์ตูนอัตโนมัติ • นักแข่งทีมอื่นใส่ได้ที่โปรไฟล์ของเขา</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px">${all.map(p => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(p.name)} • ${POS_LABEL[p.pos]}</div>${imgZone('player:' + p.id, avatar(p, 52), { clear: !!p.photo })}</div>`).join('')}</div></div>
   <div class="panel" style="margin-top:14px"><h2>สัญญาทั้งหมด</h2><div class="scroll"><table><thead><tr><th>นักแข่ง</th><th>ตำแหน่ง</th><th class="r">อายุ</th><th class="r">OVR</th><th>ศักยภาพ</th><th class="r">ค่าจ้าง/เดือน</th><th class="r">มูลค่า</th><th class="r">สัญญาถึง</th></tr></thead><tbody>
@@ -3150,6 +3210,7 @@ function playerModal(id) {
       ${known ? '' : '<div class="muted" style="font-size:12.5px">ฮีโร่พูลเต็มและระดับความชำนาญ (S/A/B) ต้องสอดแนม</div>'}
       ${mine ? `<label class="muted" style="font-size:13px">ฝึกฮีโร่เฉพาะ: <select data-act="focushero" data-id="${p.id}"><option value="">— ไม่ระบุ —</option>${Object.keys(p.heroes).sort().map(h => `<option ${p.focusHero === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></label>` : ''}</div>
     </div>
+    ${mine && typeof talkOptions === 'function' ? talkOptions(p) : ''}
     <div class="row" style="margin-top:16px">${mine ? `<button data-act="renew" data-id="${p.id}" data-y="1">ต่อสัญญา 1 ปี</button><button data-act="renew" data-id="${p.id}" data-y="2">ต่อสัญญา 2 ปี</button><button class="danger" data-act="release" data-id="${p.id}">ปล่อยตัว</button>` : `<button class="primary" data-act="bidopen" data-id="${p.id}">${typeof negOf === 'function' && negOf(p.id) ? '📂 ดูดีลที่เจรจาอยู่' : p.teamId ? '🤝 เริ่มเจรจาซื้อ' : '🤝 เสนอสัญญา'}</button>`}</div>`);
 }
 function bidModal(id) {
@@ -3245,7 +3306,7 @@ function vHeroes() {
   list.sort((a, b) => { const x = k(a), y = k(b); return typeof x === 'string' ? x.localeCompare(y) : x - y; });
   const curveTh = { E: 'ต้นเกม', M: 'กลางเกม', L: 'เลทเกม' }; const ultTh = { burst: 'เบิร์สต์', aoe: 'AoE', stun: 'คุมสถานะ', save: 'เซฟ', buff: 'บัฟตัวเอง' };
   return `<div class="viewhead"><div><h1>ฮีโร่ & เมต้า แพตช์ ${PATCH}</h1><p>${HEROES.length} ฮีโร่ • Pro pick/ban และ Win rate ระดับ Divine จาก OpenDota • เมต้า S/A ได้บัฟพลังเล็กน้อยในเกม</p></div></div>
-  <div class="panel" data-bulkdrop="hero" style="margin-bottom:14px"><div class="row between"><div><h3>รูปฮีโร่ <span class="muted" style="font-size:13px">ใส่แล้ว ${Object.keys(S.heroImages || {}).length}/${HEROES.length}</span></h3><p class="muted" style="font-size:13px;margin:4px 0 0">ใส่รูปในช่องของแต่ละฮีโร่ในตาราง (คลิกแล้ว Ctrl+V / ลากไฟล์ / 📁) หรือนำเข้าหลายรูปพร้อมกัน — <b>ลากไฟล์ทั้งโฟลเดอร์มาวางในกรอบนี้ได้เลย</b> — ชื่อไฟล์แบบไหนก็จับคู่ได้ เช่น <code>Anti-Mage.png</code>, <code>anti-mage.webp</code>, <code>npc_dota_hero_antimage.png</code>, <code>furion_full.png</code> • รูปจะขึ้นในหน้าดราฟต์ หน้าโหลด และบนแมพ</p></div><div class="row"><button data-act="heroautoall">✨ จัดสัดส่วนอัตโนมัติทุกรูป</button><label class="btnlike">📂 นำเข้ารูปฮีโร่หลายรูป<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="hero" hidden></label></div></div></div>
+  <div class="panel adminonly" data-bulkdrop="hero" style="margin-bottom:14px"><div class="row between"><div><h3>รูปฮีโร่ <span class="muted" style="font-size:13px">ใส่แล้ว ${Object.keys(S.heroImages || {}).length}/${HEROES.length}</span></h3><p class="muted" style="font-size:13px;margin:4px 0 0">ใส่รูปในช่องของแต่ละฮีโร่ในตาราง (คลิกแล้ว Ctrl+V / ลากไฟล์ / 📁) หรือนำเข้าหลายรูปพร้อมกัน — <b>ลากไฟล์ทั้งโฟลเดอร์มาวางในกรอบนี้ได้เลย</b> — ชื่อไฟล์แบบไหนก็จับคู่ได้ เช่น <code>Anti-Mage.png</code>, <code>anti-mage.webp</code>, <code>npc_dota_hero_antimage.png</code>, <code>furion_full.png</code> • รูปจะขึ้นในหน้าดราฟต์ หน้าโหลด และบนแมพ</p></div><div class="row"><button data-act="heroautoall">✨ จัดสัดส่วนอัตโนมัติทุกรูป</button><label class="btnlike">📂 นำเข้ารูปฮีโร่หลายรูป<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="hero" hidden></label></div></div></div>
   <div class="panel"><div class="row" style="margin-bottom:10px"><input type="search" placeholder="ค้นหาฮีโร่" value="${esc(HF.q)}" data-act="hf" data-k="q" style="flex:1"><select data-act="hf" data-k="pos"><option value="">ทุกตำแหน่ง</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${+HF.pos === i ? 'selected' : ''}>${POS_TH[i]}</option>`).join('')}</select><select data-act="hf" data-k="sort"><option value="presence">เรียงความนิยมโปร</option><option value="wr" ${HF.sort === 'wr' ? 'selected' : ''}>เรียง Win rate</option><option value="name" ${HF.sort === 'name' ? 'selected' : ''}>เรียงชื่อ</option></select></div>
   <div class="scroll"><table class="stack"><thead><tr><th>รูป</th><th>ฮีโร่</th><th>ตำแหน่ง</th><th>ช่วงแรง</th><th>สไตล์แผน</th><th>อัลติ</th><th>เมต้า</th><th class="r">Pro P/B</th><th class="r">Divine WR</th></tr></thead><tbody>
   ${list.map(h => `<tr><td style="width:210px"><div class="row" style="gap:4px;flex-wrap:nowrap">${imgZone('hero:' + h.name, heroChip(h.name, 40), { compact: true, clear: !!heroImg(h.name) })}${heroImg(h.name) ? `<button class="small" data-act="heroadj" data-hero="${esc(h.name)}" title="ปรับซูม/ตำแหน่ง">✂️</button>` : ''}</div></td><td><b class="attr${h.attr}">●</b> <b>${esc(h.name)}</b> <span class="dim">${h.ranged ? 'ระยะไกล' : 'ระยะประชิด'}</span></td><td>${h.pos.join('/')}</td><td>${curveTh[h.curve]}</td><td>${PLANS[h.style].name}</td><td>${ultTh[h.ult]}</td><td><span class="pill tier${h.meta}">${h.meta}</span></td><td class="r num">${h.proPick}/${h.proBan}</td><td class="r num ${h.wr >= 52 ? 'good' : h.wr < 48 ? 'bad' : ''}">${h.wr.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>
@@ -3270,16 +3331,17 @@ function vClub() {
       <tr><td>เงินรางวัลซีซั่นนี้</td><td class="r num">${fmtMoney(t.seasonPrize)}</td></tr></tbody></table>
       <p class="muted" style="font-size:13px">สปอนเซอร์ขึ้นกับชื่อเสียง (${t.rep}/100) ซึ่งเพิ่มเมื่อชนะทัวร์ใหญ่</p></div>
     <div class="panel"><h2>ตราสโมสร</h2>${imgZone('team:' + t.id, badge(t, 72), { label: 'โลโก้ ' + esc(t.name), clear: !!t.logo })}<div class="row" style="margin-top:8px"><div><p class="dim" style="font-size:12.5px">ทุกทีมมีตราสโมสรการ์ตูนให้อัตโนมัติ (ออกแบบใหม่ ไม่ใช่โลโก้จริง) • อัปโหลดรูปเพื่อแทนที่ • ภาพจะถูกย่อเป็น 96×96 • นักแข่ง: เปิดโปรไฟล์แล้วคลิกที่รูปเพื่ออัปโหลด</p>${t.logo ? '<button class="small ghost" data-act="clearlogo">ลบโลโก้</button>' : ''}</div></div>
-      <h3 style="margin-top:14px">นำเข้าโลโก้หลายทีมพร้อมกัน</h3><p class="muted" style="font-size:13px">เลือกไฟล์รูปหลายไฟล์ทีเดียว ตั้งชื่อไฟล์เป็นตัวย่อทีมหรือชื่อทีม เช่น <code>TSpirit.png</code>, <code>OG.webp</code>, <code>Team Liquid.png</code> แล้วเกมจะจับคู่ให้อัตโนมัติ</p>
+      <div class="adminonly"><h3 style="margin-top:14px">นำเข้าโลโก้หลายทีมพร้อมกัน</h3><p class="muted" style="font-size:13px">เลือกไฟล์รูปหลายไฟล์ทีเดียว ตั้งชื่อไฟล์เป็นตัวย่อทีมหรือชื่อทีม เช่น <code>TSpirit.png</code>, <code>OG.webp</code>, <code>Team Liquid.png</code> แล้วเกมจะจับคู่ให้อัตโนมัติ</p>
       <input type="file" accept="image/*" multiple data-act="uploadlogos">
       <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">ดูชื่อไฟล์ที่ใช้ได้ (${Object.keys(S.teams).length} ทีม)</summary><div style="font-size:12.5px;columns:2;margin-top:6px">${Object.values(S.teams).map(x => `${x.logo ? '✅' : '⬜'} <code>${esc(x.id)}</code> ${esc(x.name)}`).join('<br>')}</div></details>
-      <h3 style="margin-top:12px">ถ้วยรางวัล</h3>${t.trophies.map(x => '🏆 ' + esc(x)).join('<br>') || '<p class="muted">ยังไม่มี</p>'}</div>
+      </div><h3 style="margin-top:12px">ถ้วยรางวัล</h3>${t.trophies.map(x => '🏆 ' + esc(x)).join('<br>') || '<p class="muted">ยังไม่มี</p>'}</div>
   </div>`;
 }
 
 // ---------- GUIDE ----------
 let IMG_TAB = 'item', IMG_TEAM = null, IMG_Q = '';
 function vImages() {
+  if (!canEdit()) return '<div class="viewhead"><div><h1>คลังรูป</h1><p>รูปทั้งหมดจัดการโดยผู้ดูแลเว็บ</p></div></div>';
   const tabs = [['item', '🎒 ไอเทม', Object.keys(LIB.items || {}).length, ALL_ITEMS().length], ['player', '👤 นักแข่ง', Object.values(S.players).filter(p => p.photo).length, Object.values(S.players).filter(p => !p.retired && p.teamId).length], ['hero', '🦸 ฮีโร่', Object.keys(S.heroImages || {}).length, HEROES.length], ['team', '🛡️ โลโก้ทีม', Object.values(S.teams).filter(t => t.logo).length, Object.keys(S.teams).length]];
   const tabBar = `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">${tabs.map(([k, l, n, tot]) => `<button class="${IMG_TAB === k ? 'primary' : ''}" data-act="imgtab" data-v="${k}">${l} <span class="muted" style="font-size:12px">${n}/${tot}</span></button>`).join('')}</div>`;
   const bulk = (kind, hint) => `<div class="panel" data-bulkdrop="${kind}" style="margin-bottom:12px"><div class="row between"><div><b>นำเข้าหลายรูปพร้อมกัน</b><div class="muted" style="font-size:12.5px">${hint} • ลากไฟล์ทั้งโฟลเดอร์มาวางในกรอบนี้ หรือกดปุ่ม</div></div><label class="btnlike">📂 เลือกหลายไฟล์<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="${kind}" hidden></label></div></div>`;
@@ -3356,7 +3418,7 @@ document.addEventListener('click', async e => {
     case 'bid': { const r = makeBid(id, +$('#bidfee').value || 0, +$('#bidwage').value || 0, +$('#bidyears').value || 1); if (r.ok) { closeModal(); toast(r.msg); save(); renderShell(); } else $('#bidmsg').textContent = r.msg; break; }
     case 'renew': toast(renewContract(id, +el.dataset.y)); save(); playerModal(id); break;
     case 'release': { const p = S.players[id]; if (!el.dataset.confirm) { el.dataset.confirm = 1; el.textContent = `ยืนยันปล่อยตัว (ชดเชย ${fmtMoney(Math.round(p.wage * 4 * (Math.max(0, p.contractEnd - S.season) + 0.5)))})`; break; } toast(releasePlayer(id)); closeModal(); save(); renderShell(); break; }
-    case 'mail': { const m = S.inbox.find(x => x.id === id); m.read = true; openModal(`<h2>${esc(m.title)}</h2><div class="muted" style="font-size:12.5px">สัปดาห์ ${m.week} ซีซั่น ${m.season}</div><div style="margin-top:10px">${m.body}</div>${m.offer ? `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="primary" data-act="acceptoffer" data-id="${m.id}">ตอบรับ ${fmtMoney(m.offer.fee)}</button>${m.offer.clause ? '' : `<button data-act="rejectoffer" data-id="${m.id}">ปฏิเสธ</button>${m.offer.countered ? '' : `<input type="number" id="txask" value="${Math.round(m.offer.fee * 1.25 / 5000) * 5000}" step="5000" style="width:140px"><button data-act="txcounter" data-id="${m.id}">↩️ สวนราคา</button>`}`}</div>` : ''}${m.neg && (S.negs || []).find(n => n.id === m.neg) ? `<div class="row" style="margin-top:12px"><button class="primary" data-act="txopen" data-id="${(S.negs || []).find(n => n.id === m.neg).pid}">เปิดหน้าเจรจา ▶</button></div>` : ''}`); save(); break; }
+    case 'mail': { const m = S.inbox.find(x => x.id === id); m.read = true; openModal(`<h2>${esc(m.title)}</h2><div class="muted" style="font-size:12.5px">สัปดาห์ ${m.week} ซีซั่น ${m.season}</div><div style="margin-top:10px">${m.body}</div>${typeof choiceRender === 'function' ? choiceRender(m) : ''}${m.offer ? `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="primary" data-act="acceptoffer" data-id="${m.id}">ตอบรับ ${fmtMoney(m.offer.fee)}</button>${m.offer.clause ? '' : `<button data-act="rejectoffer" data-id="${m.id}">ปฏิเสธ</button>${m.offer.countered ? '' : `<input type="number" id="txask" value="${Math.round(m.offer.fee * 1.25 / 5000) * 5000}" step="5000" style="width:140px"><button data-act="txcounter" data-id="${m.id}">↩️ สวนราคา</button>`}`}</div>` : ''}${m.neg && (S.negs || []).find(n => n.id === m.neg) ? `<div class="row" style="margin-top:12px"><button class="primary" data-act="txopen" data-id="${(S.negs || []).find(n => n.id === m.neg).pid}">เปิดหน้าเจรจา ▶</button></div>` : ''}`); save(); break; }
     case 'acceptoffer': { const m = S.inbox.find(x => x.id === id); toast(acceptOffer(m)); closeModal(); save(); renderShell(); break; }
     case 'rejectoffer': { const m = S.inbox.find(x => x.id === id); const p = S.players[m.offer.pid]; if (p) p.morale = clamp(p.morale - 6, 0, 100); m.offer = null; m.body += '<br><b>❌ ปฏิเสธแล้ว</b>'; closeModal(); save(); renderShell(); break; }
     case 'readall': S.inbox.forEach(m => { if (!m.offer) m.read = true; }); save(); renderShell(); break;
@@ -3465,7 +3527,7 @@ function quickOne(m) {
       DR = { step: 0, bans: { R: [], D: [] }, picks: { R: {}, D: {} }, used: new Set(), us, teams, sel: null, f: { pos: '', q: '', tab: 'pool' }, aiPlanHint: pick(['PUSH', 'GANK', 'FARM']) };
       while (DR.step < CM_SEQ.length) { const [k, s] = CM_SEQ[DR.step]; const c = aiChoose(s, k); applyDraft(s, k, c.hero, c.pos); }
       const style = { R: aiStyle('R'), D: aiStyle('D') };
-      const M = createMatch({ R: teams.R, D: teams.D, picks: DR.picks, style, userSide: us });
+      const M = createMatch({ R: teams.R, D: teams.D, picks: DR.picks, style, userSide: null }); // จำลองเร็ว: ทั้งสองทีมปรับแผนเองเท่ากัน
       runToEnd(M); const res = matchResult(M); careerFromResult(res);
       w = M.cfg[res.winner];
       m.liveGames.push({ winner: w, quick: true, dur: Math.round(res.duration), kills: res.kills, mvp: res.players.filter(p => p.side === res.winner).sort((a, b) => b.rating - a.rating)[0]?.pname });
@@ -3485,8 +3547,10 @@ function endSeries() {
   const m = SER.m; const [a, b] = seriesScore(m);
   if (m.friendly) { S.friendly = null; }
   else { m.userRated = true; finishSeries(m, a, b, m.liveGames); }
-  S.pendingMatch = null; save();
+  S.pendingMatch = null;
   const won = (m.a === S.userTeam ? a > b : b > a);
+  if (!m.friendly && typeof pressAfterSeries === 'function') pressAfterSeries(m, won);
+  save();
   if (won && m.round === 'F' && !m.friendly) {
     const t = S.teams[S.userTeam]; const isTI = /International/i.test(m.evName || '');
     if (typeof musicSting === 'function') musicSting('trophy');
@@ -3652,6 +3716,7 @@ function toStrategy() {
   const ocard = o => { const O = OPENINGS[o]; return `<button class="plan ${st.opening === o ? 'on' : ''}" data-act="dopen" data-v="${o}"><div class="row between"><b style="font-size:15px">${O.icon} ${O.name}</b><span class="tag ${O.risk.includes('เสี่ยง') ? 'r' : O.risk === 'ปลอดภัย' ? 'g' : 'y'}">${O.risk}</span></div><span class="muted" style="font-size:12px">${O.sub}</span><span style="font-size:13px">${O.desc}</span><span class="gold" style="font-size:12.5px">• ${O.fx}</span></button>`; };
   showMatchScreen(`<div class="mwrap">
   <div class="panel coachbox"><div class="row" style="gap:14px"><span class="avatar" style="width:56px;height:56px;font-size:18px">${esc(initials(c ? c.name : 'HC'))}</span><div><div class="gold" style="font-size:12.5px">🎧 ข้อเสนอแนะจากเฮดโค้ชหลังเห็นดราฟต์คู่แข่ง</div><b style="font-size:17px">[${esc(ut().id)}] เฮดโค้ช ${esc(c ? c.name : '-')} (แท็กติก ${c ? c.tactic : '-'}) → แนะนำแผน: <span class="gold">${VARIANTS[rec].icon} ${VARIANTS[rec].name}</span></b><div class="muted" style="font-size:13px">ฮีโร่ของเราเข้ากับหมวด ${PLANS[recCat].name} มากที่สุด${c && c.style === recCat ? ' และตรงกับปรัชญาการคุมทีมของโค้ช' : ''} • คอมพ์คู่แข่ง: ${compAnalysis(opH, myH, null).notes.slice(0, 2).map(esc).join(' • ') || 'ไม่มีจุดเด่นชัด'}</div></div></div></div>
+  ${typeof analystReport === 'function' ? analystReport(DR.ai) : ''}
   <h2 style="margin:16px 0 8px">แผนหลัก (Macro Plan)</h2><p class="muted" style="margin:0 0 8px">สามเหลี่ยม: Push/Split ชนะ Gank/Pickoff • Gank/Pickoff ชนะ Farm • Farm ชนะ Push/Split</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${Object.keys(VARIANTS).map(vcard).join('')}</div>
   <h2 style="margin:20px 0 8px">แผนเปิดเกม (Early-Game Playbook • 00:00–08:00)</h2>
@@ -3678,7 +3743,7 @@ function loadingScreen() {
 
 // ---------- live ----------
 let RAF = null;
-function stopLive() { cancelAnimationFrame(RAF); RAF = null; clearInterval(window._lt); }
+function stopLive() { cancelAnimationFrame(RAF); RAF = null; clearInterval(window._lt); if (typeof ttsStop === 'function') ttsStop(); }
 function startLive(fast) {
   clearInterval(window._lt);
   const style = { [DR.us]: DR.style, [other(DR.us)]: DR.ai };
@@ -3846,6 +3911,7 @@ function annTick(M, now) {
   if (ANN.cur && ANN.q.length && ANN.q[0].prio > ANN.cur.prio && now < ANN.until) ANN.until = now;
   if (now >= ANN.until && ANN.q.length) annShow(M, ANN.q.shift(), now);
   else if (ANN.cur && now >= ANN.until) { const el = document.getElementById('lann'); if (el) el.classList.remove('on'); ANN.cur = null; }
+  ttsCasterTick(M);
 }
 function annShow(M, a, now) {
   const el = document.getElementById('lann'); if (!el) return;
@@ -3856,6 +3922,7 @@ function annShow(M, a, now) {
   el.innerHTML = `<div class="annbox"><div class="annside">${ally ? 'ทีมคุณ' : 'ฝ่ายตรงข้าม'}</div><div class="annrow">${annHero(a.kh)}${a.vh ? (a.kh ? '<span class="annvs">⚔</span>' : '') + annHero(a.vh, 'dead') : ''}</div><div class="anntitle">${esc(a.title || '')}</div><div class="annsub">${esc(a.sub || '')}</div></div>`;
   void el.offsetWidth; el.classList.add('on');
   sfx(a.k, a);
+  if (SET.tts) setTimeout(() => ttsSay(a.k === 'ult' ? (a.sub || '') : `${TTS_SAY[a.title] || a.title || ''} ${a.sub || ''}`, Math.max(2, a.prio)), a.k === 'kill' ? 0 : 450);
   if (a.prio >= 4 && SET.shake !== false && !SET.reduceMotion) { const box = el.closest('.mapbox'); if (box) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); } }
 }
 function annKillFeed(M, a) {
@@ -3903,6 +3970,33 @@ function sfxSynth(kind, a) {
   }
 }
 
+// ---------- พากย์ไทยด้วยเสียงเบราว์เซอร์ (Text-to-Speech) ----------
+const TTS = { lastSpeak: 0, lastBanner: 0, voice: null, voices: [] };
+const TTS_SAY = { 'FIRST BLOOD': 'เฟิร์สบลัด!', 'DOUBLE KILL': 'ดับเบิ้ลคิล!', 'TRIPLE KILL': 'ทริปเปิ้ลคิล!', 'ULTRA KILL': 'อัลตร้าคิล!', 'RAMPAGE!': 'แรมเพจ!', 'KILLING SPREE': 'คิลลิ่งสปรี!', DOMINATING: 'โดมิเนทติ้ง!', 'MEGA KILL': 'เมก้าคิล!', UNSTOPPABLE: 'อันสต็อปเปเบิ้ล!', 'WICKED SICK': 'วิกเก็ดซิก!', 'MONSTER KILL': 'มอนสเตอร์คิล!', GODLIKE: 'ก็อดไลค์!', 'BEYOND GODLIKE': 'บียอนด์ก็อดไลค์!', SHUTDOWN: 'ชัตดาวน์!', 'TOWER DESTROYED': 'ป้อมแตก!', 'ANCIENT EXPOSED': 'ป้อมสุดท้ายแตกแล้ว! เอนเชียนต์ไร้การป้องกัน!', 'BARRACKS DESTROYED': 'แบร็คแตก!', 'ROSHAN SLAIN': 'โรชานถูกสังหาร!', 'ROSHAN STOLEN!': 'ขโมยโรชาน!', 'AEGIS RECLAIMED': 'อีจิสช่วยชีวิต!', 'TEAM WIPE': 'ทีมไวป์! กวาดเรียบ!', 'TEAMFIGHT WON': 'ชนะทีมไฟต์!', 'COMEBACK!': 'คัมแบ็ค!', BUYBACK: 'บายแบ็ค!' };
+function ttsVoices() { try { TTS.voices = speechSynthesis.getVoices() || []; } catch (e) { TTS.voices = []; } return TTS.voices; }
+const ttsThai = () => ttsVoices().filter(v => /^th/i.test(v.lang));
+function ttsPickVoice() { const th = ttsThai(); return th.find(v => v.name === SET.ttsVoice) || th.find(v => /Google|Natural|Online/i.test(v.name)) || th[0] || null; }
+try { speechSynthesis.onvoiceschanged = () => { ttsVoices(); if (typeof VIEW !== 'undefined' && VIEW === 'settings' && document.getElementById('ttsvoice') === null) { } }; } catch (e) { }
+function ttsSay(text, prio = 1) {
+  if (!SET.tts || typeof speechSynthesis === 'undefined') return false;
+  const v = ttsPickVoice(); if (!v) return false;
+  const now = performance.now();
+  if (prio < 2 && (speechSynthesis.speaking || now - TTS.lastBanner < 2500)) return false; // ไม่พากย์ทับเหตุการณ์สำคัญ
+  if (prio >= 2 && speechSynthesis.speaking) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim());
+  u.voice = v; u.lang = v.lang; u.rate = SET.ttsRate || 1.15; u.volume = Math.min(1, (SET.ttsVol ?? 90) / 100); u.pitch = 1;
+  speechSynthesis.speak(u); TTS.lastSpeak = now; if (prio >= 2) TTS.lastBanner = now; return true;
+}
+function ttsStop() { try { speechSynthesis.cancel(); } catch (e) { } }
+// พากย์คำบรรยายผู้บรรยาย (log ที่เป็น 'cast') — เรียกจาก annTick
+function ttsCasterTick(M) {
+  if (!SET.tts || !M.log) return;
+  for (let i = M.log.length - 1; i >= Math.max(0, M.log.length - 6); i--) {
+    const l = M.log[i]; if (l._tts) break; l._tts = true;
+    if (l.kind === 'cast' && (LIVE.speed <= 2 || /GG|จบเกม/.test(l.text))) { ttsSay(l.text, /GG|จบเกม/.test(l.text) ? 2 : 1); break; }
+  }
+}
+
 // =====================================================================
 // TRANSFERS v2 — ซื้อขายแบบ Football Manager เป็นขั้นตอน
 // 1) สอดแนม  2) เจรจาสโมสร (รอคำตอบรายสัปดาห์ / สวนราคา / ปฏิเสธ)  3) สัญญาส่วนตัวกับเอเจนต์
@@ -3925,7 +4019,7 @@ function releaseClause(p) {
 const isScouted = p => !p.teamId || p.teamId === S.userTeam || (S.scout && S.scout[p.id] && S.scout[p.id] <= absWeek());
 // ----- ข้อมูลไม่ชัดเจนก่อนสอดแนม (แบบ FM: เห็นเป็นช่วง ไม่เห็นค่าจริง) -----
 const scouting = p => !!(S.scout && S.scout[p.id] && S.scout[p.id] > absWeek());
-function knowW(p) { if (isScouted(p)) return 0; const t = S.teams[p.teamId], u = ut(); return t && u && t.region === u.region ? 9 : 13; }
+function knowW(p) { if (isScouted(p)) return 0; const t = S.teams[p.teamId], u = ut(); const sk = typeof staffSkill === 'function' ? staffSkill('scout') : 0; return Math.max(2, Math.round((t && u && t.region === u.region ? 9 : 13) * (sk ? 1.25 - sk / 100 : 1.2))); }
 function fz(p, v, key, w) {
   v = Math.round(v); if (!w) return [v, v];
   const r = (hashStr(p.id + '|' + key) % 1000) / 1000; let lo = Math.round(v - r * w), hi = lo + w;
@@ -3938,7 +4032,7 @@ function potEst(p) { const ps = potStars(p); if (isScouted(p)) return ps; const 
 const potShow = p => isScouted(p) ? stars(potStars(p)) : `${stars(potEst(p))}<span class="dim" title="ประมาณการ — ส่งแมวมองเพื่อดูจริง">?</span>`;
 function valueRange(p) { const v = playerValue(p); if (isScouted(p)) return [v, v]; const r = 0.15 + (hashStr(p.id + 'val') % 100) / 1000; return [Math.round(v * (1 - r - 0.08) / 5000) * 5000, Math.round(v * (1 + r + 0.12) / 5000) * 5000]; }
 const valueShow = p => { const [a, b] = valueRange(p); return a === b ? fmtMoney(a) : `${fmtMoney(a)}–${fmtMoney(b)}`; };
-const scoutCost = p => p.teamId ? 12000 + Math.round(ovr(p) * 120) : 4000;
+const scoutCost = p => Math.round((p.teamId ? 12000 + Math.round(ovr(p) * 120) : 4000) * (typeof staffSkill === 'function' && staffSkill('scout') ? 1.15 - staffSkill('scout') / 250 : 1.1) / 500) * 500;
 function negOf(pid) { return (S.negs || []).find(n => n.pid === pid && !['done', 'dead'].includes(n.stage)); }
 const starterOf = (t, p) => Object.values(t.lineup).includes(p.id);
 const bestInTeam = (t, p) => teamPlayers(t).every(x => ovr(x) <= ovr(p));
@@ -3949,7 +4043,9 @@ function scoutPlayer(pid) {
   const p = S.players[pid]; const t = ut(); const c = scoutCost(p);
   if (t.balance < c) return 'เงินไม่พอส่งแมวมอง';
   S.scout = S.scout || {}; if (S.scout[pid]) return 'กำลังสอดแนมอยู่แล้ว';
-  t.balance -= c; S.scout[pid] = absWeek() + 1;
+  t.balance -= c;
+  if (typeof staffSkill === 'function' && staffSkill('scout') >= 80) { S.scout[pid] = absWeek(); mail(`🔭 รายงานแมวมอง: ${p.name}`, scoutReport(p)); return `หัวหน้าแมวมองเก่งมาก — ได้รายงาน ${p.name} ทันที (${fmtMoney(c)})`; }
+  S.scout[pid] = absWeek() + 1;
   return `ส่งแมวมองไปดู ${p.name} แล้ว (${fmtMoney(c)}) — รายงานจะมาสัปดาห์หน้า`;
 }
 function scoutReport(p) {
@@ -4081,7 +4177,7 @@ function negWeekly() {
       if (!starterOf(t, p)) { p.promise.miss++; if (p.promise.miss === 3) { p.morale = clamp(p.morale - 12, 0, 100); mail(`😠 ${p.name} ไม่พอใจ`, `คุณสัญญาว่าจะให้เป็น${ROLE_TH[p.promise.role]} แต่ไม่ได้ลงเล่นมา 3 สัปดาห์ ขวัญกำลังใจลดลง`); } if (p.promise.miss >= 6 && !p.wantsOut) { p.wantsOut = true; mail(`📢 ${p.name} ยื่นขอย้ายทีม`, 'ผิดสัญญาบทบาทนานเกินไป นักแข่งขอให้ขายออก ทีมอื่นจะยื่นซื้อในราคาต่ำลง'); } }
       else p.promise.miss = Math.max(0, p.promise.miss - 1);
     }
-    if ((p.morale ?? 60) < 22 && !p.wantsOut && Math.random() < 0.3) { p.wantsOut = true; mail(`📢 ${p.name} ขอย้ายทีม`, 'ขวัญกำลังใจต่ำมาก นักแข่งต้องการย้ายออก'); }
+    if ((p.morale ?? 60) < 22 && !p.wantsOut && Math.random() < 0.3) { if (typeof choiceMail === 'function') choiceMail(`📢 ${p.name} ขอย้ายทีม`, `ขวัญกำลังใจของ ${esc(p.name)} ต่ำมาก (${Math.round(p.morale)}) นักแข่งเดินมาบอกว่าอยากย้ายออก`, [{ t: 'ขึ้นค่าจ้าง 20% และขอให้อยู่ต่อ', hint: 'ขวัญกำลังใจกลับมา แต่จ่ายแพงขึ้น', fx: { raise: [p.id, 1.2], p: { [p.id]: 18 }, stay: p.id } }, { t: 'ปฏิเสธ — ยังอยู่ในสัญญา', hint: 'นักแข่งไม่พอใจ เคมีทีมลด', fx: { p: { [p.id]: -8 }, chem: -3 } }, { t: 'ตกลง ตั้งขาย', hint: 'ทีมอื่นจะยื่นซื้อในราคาถูกลง', fx: { wantsOut: p.id, p: { [p.id]: 6 } } }]); else { p.wantsOut = true; mail(`📢 ${p.name} ขอย้ายทีม`, 'ขวัญกำลังใจต่ำมาก นักแข่งต้องการย้ายออก'); } }
   }
 }
 
@@ -4170,6 +4266,323 @@ document.addEventListener('click', e => {
   if (a === 'txcancel') { const n = negOf(id); if (n) { n.stage = 'dead'; n.log.push('ยกเลิกโดยคุณ'); } closeModal(); save(); renderShell(); toast('ยกเลิกดีลแล้ว'); return; }
   if (a === 'txcounter') { const m = S.inbox.find(x => x.id === id); const ask = +v('txask') || 0; const r = counterSell(m, ask); closeModal(); save(); renderShell(); toast(r); return; }
   save(); negModal(id, msg); if (msg) toast(msg);
+});
+
+// =====================================================================
+// HALL OF FAME — บันทึกเส้นทางอาชีพ + หอเกียรติยศรวมทุกคน (Supabase)
+// =====================================================================
+function careerInit() {
+  if (!S) return;
+  const c = S.career || (S.career = { trophies: [], peakRank: 999, peakOvr: 0, prize: 0, devs: {}, seasons: 1, startSeason: S.season, teams: [S.userTeam] });
+  const t = S.teams[S.userTeam]; if (!t) return c;
+  for (const p of allTeamPlayers(t)) if (!c.devs[p.id]) c.devs[p.id] = { name: p.name, from: ovr(p), best: ovr(p), age: p.age };
+  return c;
+}
+function careerWeekly() {
+  const c = careerInit(); if (!c) return; const t = S.teams[S.userTeam];
+  c.peakRank = Math.min(c.peakRank, rankOf(t.id) || 999);
+  c.peakOvr = Math.max(c.peakOvr, Math.round(teamOvr(t) * 10) / 10);
+  c.seasons = S.season - c.startSeason + 1;
+  for (const p of allTeamPlayers(t)) { const d = c.devs[p.id]; d.best = Math.max(d.best, ovr(p)); d.name = p.name; }
+}
+function careerBestDev() {
+  const c = S && S.career; if (!c) return null;
+  let best = null; for (const [id, d] of Object.entries(c.devs)) { const g = d.best - d.from; if (!best || g > best.gain) best = { id, name: d.name, from: d.from, to: d.best, gain: g, age: d.age }; }
+  return best && best.gain > 0 ? best : null;
+}
+function careerTrophy(ev, place) {
+  const c = careerInit(); if (!c) return; const t = S.teams[S.userTeam];
+  const kind = ev.def.id === 'TI' ? 'TI' : ev.def.major ? 'MAJOR' : 'OTHER';
+  const rec = { event: ev.name, kind, season: S.season, team: t.id, team_name: t.name, prize: Math.round(ev.def.prize * (PLACE_SHARE['1'] || 0)), roster: allTeamPlayers(t).map(p => p.name).slice(0, 5) };
+  c.trophies.push(rec);
+  if (typeof webOn === 'function' && webOn() && WEB.user) WEB.sb.from('trophies').insert({ user_id: WEB.user.id, name: webName(), team: rec.team, team_name: rec.team_name, event: rec.event, kind, season: rec.season, roster: rec.roster }).then(({ error }) => { if (error) console.warn('trophy', error.message); });
+}
+// ข้อมูลเพิ่มในโปรไฟล์ (ใช้ในหอเกียรติยศ)
+function careerProfileExtra() {
+  const c = careerInit() || {}; const b = careerBestDev();
+  return { peak_rank: c.peakRank < 999 ? c.peakRank : null, peak_ovr: c.peakOvr || null, prize_total: Math.round((c.prize || 0)), seasons: c.seasons || 1, ti_titles: (c.trophies || []).filter(x => x.kind === 'TI').length, best_dev: b ? { name: b.name, from: b.from, to: b.to, gain: b.gain } : null };
+}
+
+// ---------- หน้า หอเกียรติยศ ----------
+let HALL = { data: null, loading: false, err: null, at: 0 };
+async function hallLoad() {
+  if (!(typeof webOn === 'function' && webOn())) return;
+  HALL.loading = true;
+  try {
+    const [tr, pr] = await Promise.all([
+      WEB.sb.from('trophies').select('name,team,team_name,event,kind,season,roster,created_at').order('created_at', { ascending: false }).limit(200),
+      WEB.sb.from('profiles').select('*').limit(300),
+    ]);
+    if (tr.error && pr.error) throw tr.error;
+    HALL.data = { trophies: tr.data || [], profiles: pr.data || [], trErr: tr.error ? tr.error.message : null };
+    HALL.err = null; HALL.at = Date.now();
+  } catch (e) { HALL.err = e.message || String(e); }
+  HALL.loading = false; if (VIEW === 'hall') renderView();
+}
+function vHall() {
+  const c = careerInit() || { trophies: [] }; const b = careerBestDev();
+  const mine = `<div class="panel"><h2>🧑‍💼 เส้นทางของคุณ</h2>
+    <div class="grid g4" style="margin-top:6px">
+      <div class="kpi"><b class="num">${c.trophies.length}</b><span>ถ้วยแชมป์</span></div>
+      <div class="kpi"><b class="num">${c.trophies.filter(x => x.kind === 'TI').length}</b><span>แชมป์ TI 🛡️</span></div>
+      <div class="kpi"><b class="num">#${c.peakRank < 999 ? c.peakRank : '-'}</b><span>อันดับโลกสูงสุด</span></div>
+      <div class="kpi"><b class="num">${c.peakOvr || '-'}</b><span>OVR ทีมสูงสุด</span></div></div>
+    <p class="muted" style="margin:10px 0 4px">🌱 นักแข่งที่คุณปั้นเก่งที่สุด: ${b ? `<b>${esc(b.name)}</b> ${b.from} → <b class="good">${b.to}</b> (+${b.gain})` : 'ยังไม่มี — ฝึกซ้อมนักแข่งให้พัฒนา'}</p>
+    ${c.trophies.length ? `<div class="hallcups">${c.trophies.slice().reverse().map(x => `<div class="cup k${x.kind}"><span>${x.kind === 'TI' ? '🛡️' : '🏆'}</span><b>${esc(x.event)}</b><small>${esc(x.team_name)} • ${x.season}</small></div>`).join('')}</div>` : ''}</div>`;
+  const web = typeof webOn === 'function' && webOn();
+  if (!web) return `<div class="viewhead"><div><h1>หอเกียรติยศ</h1><p>เส้นทางอาชีพของคุณ • เล่นบนเว็บแล้วล็อกอิน เพื่อขึ้นหอเกียรติยศรวมกับทุกคน</p></div></div>${mine}`;
+  if (!HALL.data && !HALL.loading && !HALL.err) setTimeout(hallLoad, 0);
+  if (HALL.data && Date.now() - HALL.at > 60000 && !HALL.loading) setTimeout(hallLoad, 0);
+  const D = HALL.data || { trophies: [], profiles: [] };
+  const ti = D.trophies.filter(x => x.kind === 'TI');
+  const P = D.profiles;
+  const top = (arr, key, dir = -1, n = 10) => arr.filter(x => x[key] != null && x[key] !== '').sort((a, b) => dir * (a[key] - b[key]) || 0).slice(0, n);
+  const row = (i, p, val) => `<tr${WEB.user && p.user_id === WEB.user.id ? ' class="me"' : ''}><td class="num dim">${i + 1}</td><td><b>${esc(p.name || '?')}</b><div class="dim" style="font-size:12px">${esc(p.team_name || '')}</div></td><td class="r num">${val}</td></tr>`;
+  const board = (title, list, fmt) => `<div class="panel"><h3>${title}</h3>${list.length ? `<table><tbody>${list.map((p, i) => row(i, p, fmt(p))).join('')}</tbody></table>` : '<p class="muted">ยังไม่มีข้อมูล</p>'}</div>`;
+  const devs = P.filter(p => p.best_dev && p.best_dev.gain > 0).sort((a, b) => b.best_dev.gain - a.best_dev.gain).slice(0, 10);
+  return `<div class="viewhead"><div><h1>หอเกียรติยศ</h1><p>ผู้จัดการทุกคนบนเว็บนี้ • อัปเดตทุกครั้งที่มีคนเซฟ</p></div><button class="small ghost" data-act="hallreload">↻ รีเฟรช</button></div>
+  ${HALL.err ? `<div class="txmsg">โหลดไม่สำเร็จ: ${esc(HALL.err)}</div>` : ''}${D.trErr ? `<div class="txmsg">ตารางถ้วยรางวัลยังไม่พร้อม (${esc(D.trErr)}) — ผู้ดูแลต้องรัน SQL หอเกียรติยศใน Supabase</div>` : ''}${HALL.loading && !HALL.data ? '<p class="muted">กำลังโหลด…</p>' : ''}
+  <div class="panel tihall"><h2>🛡️ ทำเนียบแชมป์ The International</h2>${ti.length ? `<div class="hallcups">${ti.map(x => `<div class="cup kTI big"><span>🛡️</span><b>${esc(x.team_name)}</b><small>ผู้จัดการ ${esc(x.name || '?')} • ซีซั่น ${x.season}</small>${x.roster ? `<em>${(x.roster || []).map(esc).join(' • ')}</em>` : ''}</div>`).join('')}</div>` : '<p class="muted">ยังไม่มีใครยก Aegis — คุณอาจเป็นคนแรก!</p>'}</div>
+  <div class="grid g3" style="margin-top:14px">
+    ${board('🏆 แชมป์มากที่สุด', top(P, 'titles'), p => `🏆 ${p.titles}`)}
+    ${board('🛡️ แชมป์ TI มากที่สุด', top(P, 'ti_titles').filter(p => p.ti_titles > 0), p => `🛡️ ${p.ti_titles}`)}
+    ${board('📊 อันดับโลกสูงสุดที่เคยทำได้', top(P, 'peak_rank', 1), p => `#${p.peak_rank}`)}
+    ${board('💪 ทีมแกร่งที่สุด (OVR สูงสุด)', top(P, 'peak_ovr'), p => p.peak_ovr)}
+    ${board('📅 คุมทีมนานที่สุด', top(P, 'seasons'), p => `${p.seasons} ซีซั่น`)}
+    <div class="panel"><h3>🌱 นักแข่งที่ปั้นเก่งที่สุด</h3>${devs.length ? `<table><tbody>${devs.map((p, i) => `<tr${WEB.user && p.user_id === WEB.user.id ? ' class="me"' : ''}><td class="num dim">${i + 1}</td><td><b>${esc(p.best_dev.name)}</b><div class="dim" style="font-size:12px">ปั้นโดย ${esc(p.name || '?')} • ${esc(p.team_name || '')}</div></td><td class="r num">${p.best_dev.from} → <b class="good">${p.best_dev.to}</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่มีข้อมูล</p>'}</div>
+  </div>
+  <h2 style="margin:18px 0 8px">🏆 ถ้วยล่าสุดของทุกคน</h2><div class="panel">${D.trophies.length ? `<table><tbody>${D.trophies.slice(0, 30).map(x => `<tr><td>${x.kind === 'TI' ? '🛡️' : '🏆'} <b>${esc(x.event)}</b></td><td>${esc(x.team_name)}</td><td class="muted">${esc(x.name || '')}</td><td class="r dim">${new Date(x.created_at).toLocaleDateString('th-TH')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">ยังไม่มี</p>'}</div>
+  <div style="margin-top:14px">${mine}</div>`;
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-act="hallreload"]'); if (el) { HALL.at = 0; hallLoad(); } });
+
+// =====================================================================
+// STAFF — ทีมงาน: นักวิเคราะห์ (ดราฟต์/แผน), หัวหน้าแมวมอง (สอดแนม), นักจิตวิทยา (ขวัญกำลังใจ)
+// เฮดโค้ชใช้ระบบเดิม (S.coaches) • ทีมงานใหม่อยู่ใน S.staff
+// =====================================================================
+const STAFF_ROLES = {
+  analyst: { icon: '📊', name: 'นักวิเคราะห์', skill: 'อ่านเกม', desc: 'อ่านแผนคู่แข่งก่อนเกม (ยิ่งเก่งยิ่งแม่น) • เห็นการบุกป่า Lv.1 • ทีมได้เปรียบเล็กน้อยในแมตช์' },
+  scout: { icon: '🔭', name: 'หัวหน้าแมวมอง', skill: 'ประเมินผู้เล่น', desc: 'ค่าพลังนักแข่งทีมอื่นแม่นขึ้นก่อนสอดแนม • ค่าส่งแมวมองถูกลง • เก่งมากได้รายงานภายในสัปดาห์เดียว' },
+  psych: { icon: '🧠', name: 'นักจิตวิทยาการกีฬา', skill: 'ดูแลจิตใจ', desc: 'ขวัญกำลังใจฟื้นเร็ว • ตัวสำรองไม่หงุดหงิดง่าย • ลดผลเสียจากดราม่าและข่าวฉาว' },
+};
+const STAFF_FIRST = ['Alex', 'Mikhail', 'Chen', 'Lucas', 'Arkady', 'Jonas', 'Ivan', 'Kenji', 'Marco', 'Pavel', 'Tomas', 'Rafael', 'Sergei', 'Wei', 'Daniel', 'Nikita', 'Oskar', 'Leo', 'Bruno', 'Yusuf', 'Ploy', 'Arthit', 'Somchai', 'Kim'];
+const STAFF_NICK = ['Kuroky', 'Maelk', 'Fly', 'Puppey', 'Sunlight', 'Lebron', 'Mag', 'Ghostik', 'Silent', 'Dendi-sensei', 'Owl', 'Atlas', 'Brain', 'Sage', 'Oracle', 'Hawk', 'Zen', 'Tutor', 'Coach K', 'Prof'];
+const staffWage = s => Math.round((900 + Math.pow(clamp((s.skill - 40) / 55, 0, 1.1), 2) * 7500) / 100) * 100;
+function staffInit() {
+  if (!S) return;
+  if (S.staff && S.staff.pool) return S.staff;
+  const r = seeded(hashStr('staff' + S.season + S.userTeam));
+  const pool = {};
+  for (const role of Object.keys(STAFF_ROLES)) for (let i = 0; i < 7; i++) {
+    const skill = Math.round(clamp(48 + r() * 46 - (i === 0 ? 0 : 0), 40, 95));
+    const id = uid('st');
+    pool[id] = { id, role, name: `${STAFF_FIRST[Math.floor(r() * STAFF_FIRST.length)]} "${STAFF_NICK[Math.floor(r() * STAFF_NICK.length)]}"`, skill, age: 26 + Math.floor(r() * 24), teamId: null, contractEnd: S.season + 1 + Math.floor(r() * 2) };
+    pool[id].wage = staffWage(pool[id]);
+  }
+  S.staff = { pool, team: {} };
+  return S.staff;
+}
+const staffOf = role => { const st = staffInit(); const id = st && st.team[role]; return id ? st.pool[id] : null; };
+const staffSkill = role => { const s = staffOf(role); return s ? s.skill : 0; };
+const staffWageBill = () => { const st = S && S.staff; if (!st) return 0; return Object.values(st.team).reduce((a, id) => a + (st.pool[id] ? st.pool[id].wage : 0), 0); };
+function staffHire(id) {
+  const st = staffInit(); const s = st.pool[id]; const t = ut(); if (!s || s.teamId) return 'จ้างไม่ได้';
+  const fee = s.wage * 2; if (t.balance < fee) return `เงินไม่พอ (ค่าเซ็นสัญญา ${fmtMoney(fee)})`;
+  const old = staffOf(s.role); if (old) old.teamId = null;
+  t.balance -= fee; s.teamId = t.id; s.contractEnd = S.season + 2; st.team[s.role] = id;
+  news(`👔 ${t.name} แต่งตั้ง ${s.name} เป็น${STAFF_ROLES[s.role].name}`);
+  return `จ้าง ${s.name} แล้ว (ค่าเซ็น ${fmtMoney(fee)})`;
+}
+function staffFire(role) {
+  const s = staffOf(role); if (!s) return; const t = ut(); const comp = s.wage * 1; t.balance -= comp;
+  s.teamId = null; delete S.staff.team[role]; return `เลิกจ้าง ${s.name} (ชดเชย ${fmtMoney(comp)})`;
+}
+// รายงานนักวิเคราะห์ในหน้าเลือกแผน: ทายแผนคู่แข่ง
+function analystReport(aiStyleObj) {
+  const s = staffOf('analyst'); if (!s || !aiStyleObj) return '';
+  const real = VARIANTS[aiStyleObj.variant].cat;
+  if (!DR._anGuess) { const acc = clamp(0.35 + s.skill / 150, 0.4, 0.96); DR._anGuess = Math.random() < acc ? real : pick(Object.keys(PLANS).filter(k => k !== real)); DR._anConf = Math.round(acc * 100 - 5 + rand(0, 10)); }
+  const counter = { FARM: 'PUSH', PUSH: 'GANK', GANK: 'FARM' }; const beats = Object.keys(counter).find(k => counter[k] === DR._anGuess) || 'PUSH';
+  const inv = s.skill >= 78 && aiStyleObj.opening === 'INVADE';
+  return `<div class="panel anbox"><div class="row" style="gap:12px"><span class="avatar" style="width:46px;height:46px">📊</span><div><div class="gold" style="font-size:12.5px">รายงานนักวิเคราะห์ • ${esc(s.name)} (อ่านเกม ${s.skill})</div>
+    <div>คาดว่าคู่แข่งจะเล่น <b>${PLANS[DR._anGuess].name}</b> <span class="muted">(มั่นใจ ~${clamp(DR._anConf, 30, 98)}%)</span> → แผนที่ชนะทางคือ <b class="good">${PLANS[beats].name}</b></div>
+    ${inv ? '<div class="bad">⚠️ เห็นสัญญาณคู่แข่งจะ <b>บุกป่า Lv.1</b> — เลือกแผนเปิดเกมที่ตั้งรับ</div>' : ''}</div></div></div>`;
+}
+function staffWeekly() {
+  const st = S && S.staff; if (!st) return;
+  // หมดสัญญา
+  for (const [role, id] of Object.entries(st.team)) { const s = st.pool[id]; if (s && s.contractEnd < S.season) { s.teamId = null; delete st.team[role]; mail(`สัญญา${STAFF_ROLES[role].name}หมดแล้ว`, `${esc(s.name)} ออกจากทีม — จ้างใหม่ได้ที่หน้า “ทีมงาน”`); } }
+  // ค่าจ้างรายเดือน
+  if (S.week % 4 === 0) { const t = ut(); t.balance -= staffWageBill(); }
+  // นักจิตวิทยา: ขวัญกำลังใจทีมฟื้น
+  const ps = staffSkill('psych'); if (ps) for (const p of allTeamPlayers(ut())) p.morale = clamp(p.morale + ps / 70, 0, 100);
+}
+function vStaff() {
+  staffInit(); const t = ut(); const c = S.coaches[t.coachId];
+  const card = role => {
+    const R = STAFF_ROLES[role], s = staffOf(role);
+    const market = Object.values(S.staff.pool).filter(x => x.role === role && !x.teamId).sort((a, b) => b.skill - a.skill);
+    return `<div class="panel"><h2>${R.icon} ${R.name}</h2><p class="muted" style="font-size:13px;margin:-4px 0 10px">${R.desc}</p>
+      ${s ? `<div class="staffcard"><div><b style="font-size:17px">${esc(s.name)}</b><div class="muted" style="font-size:13px">อายุ ${s.age} • ${fmtMoney(s.wage)}/เดือน • สัญญาถึง ${s.contractEnd}</div><div class="row" style="gap:8px;margin-top:6px"><span style="width:110px">${R.skill}</span>${bar(s.skill, 100, ovrCol(s.skill))}<b class="num">${s.skill}</b></div></div><button class="small danger" data-act="stafffire" data-role="${role}">เลิกจ้าง</button></div>` : `<div class="txmsg">ยังไม่มี${R.name} — ${role === 'analyst' ? 'จะไม่มีรายงานแผนคู่แข่งก่อนเกม' : role === 'scout' ? 'ค่าพลังทีมอื่นจะคลาดเคลื่อนมาก' : 'ขวัญกำลังใจฟื้นช้า ดราม่ากระทบหนัก'}</div>`}
+      <h3 style="margin-top:12px">ตลาด${R.name}</h3><table class="stack"><tbody>${market.map(x => `<tr><td><b>${esc(x.name)}</b><div class="dim" style="font-size:12px">อายุ ${x.age}</div></td><td style="width:140px"><div class="row" style="gap:6px">${bar(x.skill, 100, ovrCol(x.skill))}<b class="num">${x.skill}</b></div></td><td class="r num">${fmtMoney(x.wage)}/ด.</td><td class="r"><button class="small" data-act="staffhire" data-id="${x.id}">จ้าง (${fmtMoney(x.wage * 2)})</button></td></tr>`).join('') || '<tr><td class="muted">ไม่มีคนว่าง</td></tr>'}</tbody></table></div>`;
+  };
+  return `<div class="viewhead"><div><h1>ทีมงาน</h1><p>ค่าจ้างทีมงานรวม ${fmtMoney(staffWageBill() + (c ? c.wage : 0))}/เดือน • จ้างใหม่จ่ายค่าเซ็นสัญญา 2 เดือน • เลิกจ้างจ่ายชดเชย 1 เดือน</p></div></div>
+  <div class="panel" style="margin-bottom:14px"><div class="row between"><div><h2>🎧 เฮดโค้ช</h2>${c ? `<b>${esc(c.name)}</b> <span class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ ${PLANS[c.style].name} • ${fmtMoney(c.wage)}/เดือน</span>` : '<span class="bad">ยังไม่มีเฮดโค้ช</span>'}<div class="muted" style="font-size:13px">การฝึก → นักแข่งพัฒนาเร็ว • แท็กติก → พลังทีมในแมตช์ • สไตล์ตรงแผน → โบนัสเพิ่ม</div></div><button class="small" data-act="nav" data-view="training">เปลี่ยนเฮดโค้ช (หน้าฝึกซ้อม) ▶</button></div></div>
+  <div class="grid g3">${Object.keys(STAFF_ROLES).map(card).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="staff"]'); if (!el) return;
+  const a = el.dataset.act; let msg = '';
+  if (a === 'staffhire') msg = staffHire(el.dataset.id);
+  if (a === 'stafffire') msg = staffFire(el.dataset.role);
+  save(); renderShell(); if (msg) toast(msg);
+});
+
+// =====================================================================
+// MEDIA — แถลงข่าว • คุยกับนักแข่ง • ข่าวดราม่า (โซเชียล/ในเกม/ข่าวลือ)
+// อีเวนต์ที่ต้องเลือก = จดหมายมี m.choice → ผลกระทบขวัญกำลังใจ/เคมี/ชื่อเสียง
+// =====================================================================
+const psyDamp = () => 1 - (typeof staffSkill === 'function' ? staffSkill('psych') : 0) / 200; // นักจิตวิทยาลดผลเสีย
+function fxApply(fx) {
+  const t = ut(); const out = [];
+  const neg = v => v < 0 ? v * psyDamp() : v;
+  if (fx.team) { for (const p of allTeamPlayers(t)) p.morale = clamp(p.morale + neg(fx.team), 0, 100); out.push(`ขวัญกำลังใจทีม ${fx.team > 0 ? '+' : ''}${Math.round(neg(fx.team))}`); }
+  if (fx.chem) { t.chem = clamp(t.chem + neg(fx.chem), 0, 100); out.push(`เคมีทีม ${fx.chem > 0 ? '+' : ''}${Math.round(neg(fx.chem))}`); }
+  if (fx.rep) { t.rep = clamp(t.rep + fx.rep, 0, 99); out.push(`ชื่อเสียง ${fx.rep > 0 ? '+' : ''}${fx.rep}`); }
+  for (const [pid, d] of Object.entries(fx.p || {})) { const p = S.players[pid]; if (!p) continue; p.morale = clamp(p.morale + neg(d), 0, 100); out.push(`${p.name} ${d > 0 ? '+' : ''}${Math.round(neg(d))}`); }
+  if (fx.promise) { const p = S.players[fx.promise]; if (p) { p.promise = { role: 'starter', miss: 0 }; out.push(`สัญญาว่าจะให้ ${p.name} ลงเล่น`); } }
+  if (fx.wantsOut) { const p = S.players[fx.wantsOut]; if (p) { p.wantsOut = true; out.push(`${p.name} อยู่ในรายชื่อขาย`); } }
+  if (fx.stay) { const p = S.players[fx.stay]; if (p) p.wantsOut = false; }
+  if (fx.raise) { const [pid, k] = fx.raise; const p = S.players[pid]; if (p) { p.wage = Math.round(p.wage * k / 100) * 100; out.push(`${p.name} ค่าจ้าง → ${fmtMoney(p.wage)}`); } }
+  if (fx.fine) { const p = S.players[fx.fine]; if (p) { t.balance += Math.round(p.wage * 0.5); out.push(`ปรับ ${p.name} ${fmtMoney(Math.round(p.wage * 0.5))}`); } }
+  if (fx.money) { t.balance += fx.money; out.push(`เงิน ${fx.money > 0 ? '+' : ''}${fmtMoney(fx.money)}`); }
+  return out.join(' • ');
+}
+function choiceMail(title, body, opts, extra = {}) { mail(title, body, { choice: { opts, done: null }, ...extra }); }
+function choiceRender(m) {
+  const c = m.choice; if (!c) return '';
+  if (c.done != null) return `<div class="choicedone">✅ คุณเลือก: <b>${esc(c.opts[c.done].t)}</b>${c.result ? `<div class="muted" style="font-size:13px;margin-top:4px">ผล: ${esc(c.result)}</div>` : ''}</div>`;
+  return `<div class="choices">${c.opts.map((o, i) => `<button class="choice" data-act="choice" data-id="${m.id}" data-i="${i}"><b>${esc(o.t)}</b>${o.hint ? `<span class="muted">${esc(o.hint)}</span>` : ''}</button>`).join('')}</div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act="choice"]'); if (!el) return;
+  const m = S.inbox.find(x => x.id === el.dataset.id); if (!m || !m.choice || m.choice.done != null) return;
+  const i = +el.dataset.i, o = m.choice.opts[i];
+  m.choice.done = i; m.choice.result = fxApply(typeof o.fx === 'function' ? o.fx() : o.fx || {}) || 'ไม่มีผลเพิ่มเติม';
+  if (o.news) news(o.news);
+  save(); closeModal(); renderShell(); toast('ตัดสินใจแล้ว • ' + m.choice.result);
+});
+const pickP = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const starters = t => [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]).filter(Boolean);
+
+// ---------- แถลงข่าวหลังจบซีรีส์ (เรียกจาก endSeries) ----------
+function pressAfterSeries(m, won) {
+  const t = ut(); const opp = S.teams[m.a === S.userTeam ? m.b : m.a]; if (!opp) return;
+  const sts = starters(t); const star = sts.slice().sort((a, b) => avgForm(b) - avgForm(a))[0]; const worst = sts.slice().sort((a, b) => avgForm(a) - avgForm(b))[0];
+  const ev = m.evName || 'กระชับมิตร';
+  if (won) {
+    choiceMail(`🎤 แถลงข่าวหลังชนะ ${opp.name}`, `นักข่าว: “ชนะ ${esc(opp.name)} ใน ${esc(ev)} ได้ คิดว่าทีมพร้อมคว้าแชมป์แค่ไหน?”`, [
+      { t: 'ถ่อมตัว — ยังต้องพัฒนาอีกเยอะ', hint: 'เคมีทีมดีขึ้น', fx: { chem: 3 } },
+      { t: 'มั่นใจเต็มร้อย เราคือทีมที่ดีที่สุด', hint: 'ขวัญกำลังใจพุ่ง ชื่อเสียงขึ้น แต่กดดันตัวเอง', fx: { team: 4, rep: 1 } },
+      ...(star ? [{ t: `ยกเครดิตให้ ${star.name}`, hint: `${star.name} ปลื้ม แต่คนอื่นอาจน้อยใจนิดหน่อย`, fx: { p: { [star.id]: 9 }, team: -1 } }] : []),
+    ]);
+  } else {
+    choiceMail(`🎤 แถลงข่าวหลังแพ้ ${opp.name}`, `นักข่าว: “แพ้ ${esc(opp.name)} ใน ${esc(ev)} คิดว่าอะไรผิดพลาด?”`, [
+      { t: 'ผมรับผิดชอบเอง — ดราฟต์ผิดเอง', hint: 'ทีมรู้สึกได้รับการปกป้อง', fx: { team: 3, rep: -1 } },
+      ...(worst ? [{ t: `${worst.name} เล่นต่ำกว่ามาตรฐาน`, hint: `${worst.name} เสียใจ เคมีทีมลด แต่คนอื่นตื่นตัว`, fx: { p: { [worst.id]: -12 }, chem: -4, team: 1 } }] : []),
+      { t: `ต้องชม ${opp.name} — วันนี้เขาเล่นดีกว่า`, hint: 'ชื่อเสียงดีขึ้น สื่อชอบ', fx: { rep: 1, chem: 1 } },
+    ]);
+  }
+  // บางครั้งมีคำถามแซะจากคู่แข่ง
+  if (Math.random() < 0.3) {
+    const rp = pickP(allTeamPlayers(opp)); if (!rp) return;
+    choiceMail(`🗯️ ${rp.name} (${opp.name}) แซะทีมคุณ`, `“${esc(rp.name)}” ให้สัมภาษณ์ว่า “${esc(t.name)} ${won ? 'แค่ดวงดี เจอกันใหม่ไม่รอดแน่' : 'เล่นช้า ไม่มีแผนอะไรเลย'}” — คุณจะตอบสื่อว่าอะไร?`, [
+      { t: 'ตอบโต้แรง ๆ — เจอกันในเกม', hint: 'ทีมฮึกเหิม แต่ดราม่าลุกลาม', fx: { team: 5, rep: -1 }, news: `🔥 ผู้จัดการ ${t.name} ตอบโต้ ${rp.name} เดือด — แฟน ๆ รอดูนัดล้างตา` },
+      { t: 'ไม่สนใจ ให้ผลงานพูดแทน', hint: 'นิ่ง ๆ เคมีทีมดี', fx: { chem: 2 } },
+      { t: 'ตอบกลับด้วยมีมขำ ๆ', hint: 'ชื่อเสียงขึ้น แฟนคลับชอบ', fx: { rep: 2, team: 1 }, news: `😂 มีม ${t.name} ตอบ ${rp.name} ไวรัลทั่วโซเชียล` },
+    ]);
+  }
+}
+
+// ---------- ทุกสัปดาห์: นักแข่งไม่พอใจ / ดราม่า / ข่าววงการ ----------
+function mediaWeekly() {
+  const t = ut(); if (!t) return; S.media = S.media || { cd: {} };
+  const cd = (k, w) => { if ((S.media.cd[k] || 0) > S.week + S.season * 100) return false; S.media.cd[k] = S.week + S.season * 100 + w; return true; };
+  // 1) ตัวสำรองไม่พอใจ
+  const lineupIds = new Set(Object.values(t.lineup));
+  for (const p of allTeamPlayers(t)) {
+    if (lineupIds.has(p.id) || p.promise || p.wantsOut) continue;
+    const starter = S.players[t.lineup[p.pos]]; const better = starter && ovr(p) >= ovr(starter) - 2;
+    if ((better || p.morale < 45) && Math.random() < 0.35 * psyDamp() && cd('sub' + p.id, 5)) {
+      choiceMail(`😤 ${p.name} ไม่พอใจที่ได้เป็นตัวสำรอง`, `${esc(p.name)} (OVR ${ovr(p)}) ขอคุยด้วย: “ผมคิดว่าผมควรได้ลงเล่นตัวจริง${starter ? ` มากกว่า ${esc(starter.name)}` : ''}”`, [
+        { t: 'สัญญาว่าจะให้ลงเล่นเร็ว ๆ นี้', hint: 'ขวัญกำลังใจขึ้นมาก — แต่ถ้าไม่ได้ลง 3 สัปดาห์จะโกรธหนัก', fx: { p: { [p.id]: 12 }, promise: p.id } },
+        { t: 'บอกให้พิสูจน์ตัวเองในการซ้อม', hint: p.prof >= 14 ? 'นักแข่งมืออาชีพ น่าจะรับได้' : 'อาจไม่พอใจ', fx: { p: { [p.id]: p.prof >= 14 ? 3 : -5 } } },
+        { t: 'ถ้าไม่พอใจ ก็ตั้งขายได้', hint: 'ใส่รายชื่อขาย ทีมอื่นจะยื่นซื้อ', fx: { p: { [p.id]: -8 }, wantsOut: p.id } },
+      ]);
+      break;
+    }
+  }
+  // 2) ดราม่าในทีมเรา
+  const sts = starters(t);
+  if (sts.length >= 2 && Math.random() < 0.12 * psyDamp() && cd('drama', 3)) {
+    const [a, b] = [...sts].sort(() => Math.random() - 0.5);
+    const kind = pickP(['ingame', 'social', 'stream', 'party']);
+    if (kind === 'ingame') choiceMail(`🎮 คลิปหลุด: ${a.name} ด่า ${b.name} กลางเกมแรงค์`, `คลิปเสียงในเกมแรงค์หลุดออกมา ${esc(a.name)} ด่า ${esc(b.name)} แรงมาก แฟน ๆ แตกเป็นสองฝั่ง`, [
+      { t: 'เรียกคุยทั้งคู่ เคลียร์กันให้จบ', hint: 'เคมีลดนิดหน่อย แต่จบเรื่อง', fx: { chem: -2, p: { [a.id]: -2, [b.id]: 2 } } },
+      { t: `ปรับเงิน ${a.name}`, hint: 'ทีมเห็นว่าคุณยุติธรรม', fx: { fine: a.id, p: { [a.id]: -10, [b.id]: 4 }, chem: 2, rep: 1 } },
+      { t: 'ปล่อยผ่าน เรื่องปกติของเกมเมอร์', hint: 'เคมีทีมพัง ชื่อเสียงลด', fx: { chem: -7, rep: -2 } },
+    ]);
+    if (kind === 'social') choiceMail(`📱 ${a.name} ทะเลาะกับแฟนคลับบนโซเชียล`, `${esc(a.name)} ตอบโต้แฟน ๆ ที่วิจารณ์ฟอร์มแรงเกินไป โพสต์ถูกแชร์หลายหมื่นครั้ง`, [
+      { t: 'ให้โพสต์ขอโทษ', hint: 'ชื่อเสียงดีขึ้น นักแข่งเสียหน้านิดหน่อย', fx: { p: { [a.id]: -4 }, rep: 1 } },
+      { t: 'ปกป้องนักแข่งของเรา', hint: 'นักแข่งรักคุณ แต่สื่อไม่ชอบ', fx: { p: { [a.id]: 8 }, rep: -2 } },
+      { t: 'สั่งงดโซเชียล 2 สัปดาห์', hint: 'ทีมโฟกัสขึ้น', fx: { p: { [a.id]: -6 }, chem: 2 } },
+    ]);
+    if (kind === 'stream') choiceMail(`📺 ${a.name} โดนแบนสตรีม 3 วัน`, `${esc(a.name)} พูดจาไม่เหมาะสมระหว่างสตรีม แพลตฟอร์มสั่งแบนชั่วคราว สปอนเซอร์เริ่มกังวล`, [
+      { t: 'ออกแถลงการณ์ขอโทษในนามทีม', hint: 'สปอนเซอร์สบายใจ', fx: { rep: 1, p: { [a.id]: -3 } } },
+      { t: 'ปรับเงินและตักเตือน', hint: 'นักแข่งไม่พอใจ แต่ทีมได้เงินคืน', fx: { fine: a.id, p: { [a.id]: -8 } } },
+      { t: 'เงียบไว้ รอข่าวซา', hint: 'สปอนเซอร์ลดเงินสนับสนุน', fx: { rep: -2, money: -15000 } },
+    ]);
+    if (kind === 'party') choiceMail(`🎉 ${a.name} กับ ${b.name} ไปปาร์ตี้ก่อนแข่ง`, `มีภาพ ${esc(a.name)} และ ${esc(b.name)} ไปปาร์ตี้ดึกก่อนวันแข่ง แฟน ๆ ตั้งคำถามเรื่องความเป็นมืออาชีพ`, [
+      { t: 'ไม่เป็นไร ให้ผ่อนคลายบ้าง', hint: 'นักแข่งชอบ แต่วินัยหย่อน', fx: { p: { [a.id]: 5, [b.id]: 5 }, chem: 2, rep: -1 } },
+      { t: 'ตั้งกฎเคอร์ฟิวใหม่', hint: 'ทีมมีวินัยขึ้น บางคนไม่ชอบ', fx: { team: -2, chem: 3 } },
+      { t: 'ปรับเงินทั้งคู่', hint: 'ชื่อเสียงดี แต่สองคนนี้หงุดหงิด', fx: { fine: a.id, p: { [a.id]: -7, [b.id]: -7 }, rep: 1 } },
+    ]);
+  }
+  // 3) ข่าววงการ (ทีมอื่น) — ดราม่า/ข่าวลือ มีผลกับทีมนั้นจริง
+  const others = Object.values(S.teams).filter(x => x.id !== S.userTeam);
+  const n = Math.random() < 0.6 ? 1 : 2;
+  for (let i = 0; i < n; i++) {
+    const A = pickP(others), B = pickP(others.filter(x => x !== A)); const pa = pickP(allTeamPlayers(A)), pb = pickP(allTeamPlayers(B)); if (!pa || !pb) continue;
+    const items = [
+      [`🔥 ${pa.name} (${A.name}) โพสต์แซะ ${pb.name} (${B.name}) บน X หลังแพ้ — ${pb.name} ตอบกลับ “เจอกันใน TI”`, () => { pa.morale = clamp(pa.morale - 3, 0, 100); }],
+      [`🎮 คลิปหลุด ${pa.name} ด่าเพื่อนร่วมทีมกลางแรงค์ — ${A.name} เรียกคุยด่วน`, () => { A.chem = clamp(A.chem - 6, 0, 100); }],
+      [`📺 ${pa.name} (${A.name}) โดนแบนสตรีม 3 วันเพราะพูดจาแรง`, () => { pa.morale = clamp(pa.morale - 5, 0, 100); }],
+      [`🗣️ ลือหนัก! ${pa.name} ไม่ถูกกับโค้ช ${A.name} — ทีมออกมาปฏิเสธ`, () => { A.chem = clamp(A.chem - 4, 0, 100); }],
+      [`💬 ${pa.name} ให้สัมภาษณ์ “อยากลองเล่นต่างภูมิภาค” แฟน ${A.name} ใจหาย`, () => { pa.wantsOut = Math.random() < 0.3; }],
+      [`🏅 ${pa.name} (${A.name}) ขึ้นอันดับ 1 MMR เซิร์ฟเวอร์ ${A.region}`, () => { pa.morale = clamp(pa.morale + 5, 0, 100); }],
+      [`🤒 ${pa.name} ป่วย พลาดการซ้อมของ ${A.name} ทั้งสัปดาห์`, () => { pa.fitness = clamp((pa.fitness ?? 80) - 15, 0, 100); }],
+      [`🤝 ${A.name} กับ ${B.name} จับมือซ้อมสแครมด้วยกันตลอดเดือน`, () => { A.chem = clamp(A.chem + 3, 0, 100); B.chem = clamp(B.chem + 3, 0, 100); }],
+      [`💸 สปอนเซอร์รายใหญ่เซ็นสัญญากับ ${A.name} มูลค่าหลักล้าน`, () => { A.balance += 120000; }],
+      [`😬 ${pa.name} พิมพ์ “gg ez” ใส่ ${pb.name} หลังจบเกม — ทั้งสองทีมเดือด`, () => { }],
+    ];
+    const [txt, eff] = pickP(items); eff(); news(txt);
+  }
+}
+// ---------- คุยกับนักแข่ง (ปุ่มในโปรไฟล์นักแข่งของเรา) ----------
+function talkOptions(p) {
+  const f = avgForm(p); const okW = !(p.talkW && p.talkW > S.season * 100 + S.week);
+  if (!okW) return `<div class="muted" style="font-size:13px">💬 คุยกับ ${esc(p.name)} ไปเมื่อเร็ว ๆ นี้ — คุยได้อีกครั้งสัปดาห์หน้า</div>`;
+  return `<div class="talkbox"><b>💬 คุยกับ ${esc(p.name)}</b> <span class="muted" style="font-size:12.5px">ขวัญกำลังใจ ${Math.round(p.morale)} • ฟอร์ม ${f.toFixed(1)}</span>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="small" data-act="talk" data-id="${p.id}" data-k="praise">👏 ชมผลงาน</button><button class="small" data-act="talk" data-id="${p.id}" data-k="push">📣 กระตุ้นให้เล่นดีขึ้น</button><button class="small" data-act="talk" data-id="${p.id}" data-k="role">🤔 ถามเรื่องบทบาทในทีม</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act="talk"]'); if (!el) return;
+  const p = S.players[el.dataset.id]; if (!p) return; const f = avgForm(p); let d = 0, msg = '';
+  if (el.dataset.k === 'praise') { d = f >= 7 ? 7 : f >= 6.3 ? 3 : -2; msg = d > 0 ? `${p.name} ดีใจที่คุณเห็นความพยายาม` : `${p.name} รู้สึกว่าคุณชมไม่จริงใจ (ฟอร์มยังไม่ดี)`; }
+  if (el.dataset.k === 'push') { d = f < 6.3 ? (p.prof >= 13 ? 6 : -6) : -4; msg = d > 0 ? `${p.name} รับคำติและมุ่งมั่นขึ้น` : f >= 6.3 ? `${p.name} งงว่าทำไมโดนว่า ทั้งที่เล่นดี` : `${p.name} ไม่พอใจที่ถูกกดดัน`; }
+  if (el.dataset.k === 'role') { const st = Object.values(ut().lineup).includes(p.id); d = st ? 2 : -3; msg = st ? `${p.name} พอใจกับบทบาทตัวจริง` : `${p.name} บอกว่าอยากได้ลงเล่นมากกว่านี้`; }
+  d = d < 0 ? d * psyDamp() : d; p.morale = clamp(p.morale + d, 0, 100); p.talkW = S.season * 100 + S.week + 1;
+  save(); toast(`💬 ${msg} (ขวัญกำลังใจ ${d > 0 ? '+' : ''}${Math.round(d)})`); if (typeof playerModal === 'function') playerModal(p.id);
 });
 
 // =====================================================================
@@ -4318,7 +4731,7 @@ const hasLocalBackup = () => { try { return !!localStorage.getItem(BACKUP_KEY); 
 // เว็บ GitHub: ใส่ไฟล์ในโฟลเดอร์ music/ ของ repo เช่น music/menu.mp3 → ทุกคนได้ยิน
 // =====================================================================
 const SET_KEY = 'd2em_settings_v1';
-const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false, annOn: true, sfxOn: true, sfxVol: 70, shake: true };
+const SET_DEF = { musicOn: true, musicVol: 55, stingVol: 80, fade: true, fontScale: 100, reduceMotion: false, toastSec: 2.6, liveSpeed: 1, wardRange: true, confirmUnread: false, annOn: true, sfxOn: true, sfxVol: 70, shake: true, tts: true, ttsRate: 1.15, ttsVol: 90, ttsVoice: '' };
 let SET = { ...SET_DEF };
 function setLoad() { try { SET = { ...SET_DEF, ...JSON.parse(localStorage.getItem(SET_KEY) || '{}') }; } catch (e) { SET = { ...SET_DEF }; } setApply(); }
 function setSave() { try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (e) { } setApply(); }
@@ -4490,7 +4903,7 @@ function vSettings() {
   return `<div class="viewhead"><div><h1>ตั้งค่า</h1><p>บัญชีและเซฟ • เพลง • การแข่ง • การแสดงผล — การตั้งค่าเก็บในเครื่องนี้</p></div></div>
   <div class="grid g2">
     <div class="panel"><h2>👤 บัญชีและเซฟเกม</h2>${account}
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button data-act="exportsave">📋 คัดลอกเซฟ</button><button data-act="importopen">📥 นำเข้าเซฟ</button><button data-act="libexport">📦 ส่งออกคลังรูป</button><button class="danger" data-act="newgame">เริ่มเกมใหม่ (รูปไม่หาย • สำรองเซฟเดิมให้)</button></div><textarea id="savebox" class="hidden" readonly></textarea></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button data-act="exportsave">📋 คัดลอกเซฟ</button><button data-act="importopen">📥 นำเข้าเซฟ</button><button class="adminonly" data-act="libexport">📦 ส่งออกคลังรูป</button><button class="danger" data-act="newgame">เริ่มเกมใหม่ (รูปไม่หาย • สำรองเซฟเดิมให้)</button></div><textarea id="savebox" class="hidden" readonly></textarea></div>
     <div class="panel"><h2>🎮 การแข่ง</h2>
       ${sel('liveSpeed', 'ความเร็วเริ่มต้นของแมตช์สด', [[1, '1x'], [2, '2x'], [4, '4x'], [8, '8x']])}
       <label class="setrow"><span><b>ขยายแมพเป็นค่าเริ่มต้น</b></span><input type="checkbox" data-act="setls" data-k="d2em_mapbig" ${ls('d2em_mapbig') ? 'checked' : ''}></label>
@@ -4500,16 +4913,19 @@ function vSettings() {
       ${rng('sfxVol', 'ระดับเสียงเอฟเฟกต์')}
       ${sw('shake', 'เขย่าจอตอนเหตุการณ์ใหญ่', 'รอชาน • Team Wipe • Rampage')}
       <div class="row" style="gap:6px;margin:6px 0 2px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">ทดสอบเสียง:</span>${[['kill', 'คิล'], ['fb', 'First Blood'], ['multi', 'Multi-kill'], ['tower', 'ป้อมแตก'], ['rosh', 'รอชาน'], ['wipe', 'Team Wipe']].map(([k, n]) => `<button class="small ghost" data-act="sfxtest" data-k="${k}">${n}</button>`).join('')}</div>
+      <div class="ttsbox">${sw('tts', '🗣️ พากย์ไทยเป็นเสียง', 'อ่านคำบรรยายและแจ้งเตือนออกเสียง (ใช้เสียงภาษาไทยของเครื่อง)')}
+        ${(() => { const th = typeof ttsThai === 'function' ? ttsThai() : []; return th.length ? `<label class="setrow"><span><b>เสียงผู้พากย์</b></span><select data-act="setval" data-k="ttsVoice" id="ttsvoice">${th.map(v => `<option value="${esc(v.name)}" ${SET.ttsVoice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>` : '<p class="txmsg" style="font-size:13px">⚠️ เครื่องนี้ยังไม่มีเสียงภาษาไทย — Windows: ตั้งค่า → เวลาและภาษา → เพิ่มภาษาไทย (Speech) • Android/iPhone มักมีอยู่แล้ว • ลองเปิดด้วย Chrome/Edge</p>'; })()}
+        ${sel('ttsRate', 'ความเร็วพากย์', [[0.9, 'ช้า'], [1.15, 'ปกติ'], [1.4, 'เร็ว'], [1.7, 'เร็วมาก']])}${rng('ttsVol', 'ระดับเสียงพากย์')}<button class="small ghost" data-act="ttstest">▶ ทดสอบเสียงพากย์</button></div>
       ${sw('wardRange', 'แสดงระยะวิชั่นของวอร์ด', 'วงวิชั่น/True Sight และเวลาที่เหลือ')}
       ${sw('confirmUnread', 'เตือนก่อน “ดำเนินต่อ” ถ้ามีจดหมายยังไม่อ่าน', 'กันพลาดข้อเสนอซื้อขาย/ข่าวสำคัญ')}</div>
     <div class="panel" style="grid-column:1/-1"><div class="row between"><h2>🎵 เพลงและเสียง</h2><span class="row" style="gap:8px"><button class="small" data-act="musnow">▶ เล่นเพลงของหน้านี้</button><button class="small ghost" data-act="musstop">⏹ หยุด</button></span></div>
-      <div class="musbox"><div><div class="musbig">🎵 ใส่เพลงแล้ว <b>${nHas}/${MUSIC_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">${acct}</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag v">☁️ ทุกคนได้ยิน ${nCloud}</span><span class="tag y">💾 แค่เครื่องนี้ ${nLocalOnly}</span></div></div><div style="text-align:right;max-width:520px">${howShare}</div></div>
+      <div class="musbox adminonly"><div><div class="musbig">🎵 ใส่เพลงแล้ว <b>${nHas}/${MUSIC_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">${acct}</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag v">☁️ ทุกคนได้ยิน ${nCloud}</span><span class="tag y">💾 แค่เครื่องนี้ ${nLocalOnly}</span></div></div><div style="text-align:right;max-width:520px">${howShare}</div></div>
       ${SET.musicOn && SET.musicVol === 0 ? '<div class="txmsg">⚠️ ระดับเสียงเพลงอยู่ที่ 0 — เลื่อน “ระดับเสียงเพลง” ขึ้นเพื่อให้ได้ยิน</div>' : ''}${!SET.musicOn ? '<div class="txmsg">🔇 ปิดเพลงอยู่ — ติ๊ก “เปิดเพลง” เพื่อให้ได้ยิน</div>' : ''}
       <div class="grid g2" style="gap:4px 24px">${sw('musicOn', 'เปิดเพลง')}${rng('musicVol', 'ระดับเสียงเพลง')}${rng('stingVol', 'ระดับเสียงเพลงสั้น (ชนะ/แพ้)')}${sw('fade', 'เฟดข้ามเพลงนุ่ม ๆ', 'ค่อย ๆ เปลี่ยนเพลงเวลาเปลี่ยนหน้า')}</div>
-      <p class="muted" style="font-size:13px;margin:12px 0 6px">วิธีใส่: กด <b>📁 เลือกเพลง</b> ที่ช่องที่ต้องการ → กด <b>▶ ฟัง</b> เพื่อลอง • ไม่ต้องใส่ครบ ช่องว่างจะเล่นเพลงช่องอื่นแทน • ไฟล์ mp3 / mp4 / m4a / ogg ได้หมด</p>
+      <div class="adminonly"><p class="muted" style="font-size:13px;margin:12px 0 6px">วิธีใส่: กด <b>📁 เลือกเพลง</b> ที่ช่องที่ต้องการ → กด <b>▶ ฟัง</b> เพื่อลอง • ไม่ต้องใส่ครบ ช่องว่างจะเล่นเพลงช่องอื่นแทน • ไฟล์ mp3 / mp4 / m4a / ogg ได้หมด</p>
       <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ช่องเพลง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${slots}</tbody></table></div>
-      <details style="margin-top:8px"><summary class="dim" style="font-size:12.5px;cursor:pointer">ขั้นสูง: ใส่เพลงผ่าน GitHub แทน</summary><p class="muted" style="font-size:12.5px">สร้างโฟลเดอร์ <code>music</code> ใน repo แล้วตั้งชื่อไฟล์ตามช่อง: ${MUSIC_SLOTS.map(d => `<code>${d.id}.mp3</code>`).join(' ')} (หรือ .mp4 .m4a .ogg)</p></details></div>
-    ${sfxPanel()}
+      <details style="margin-top:8px"><summary class="dim" style="font-size:12.5px;cursor:pointer">ขั้นสูง: ใส่เพลงผ่าน GitHub แทน</summary><p class="muted" style="font-size:12.5px">สร้างโฟลเดอร์ <code>music</code> ใน repo แล้วตั้งชื่อไฟล์ตามช่อง: ${MUSIC_SLOTS.map(d => `<code>${d.id}.mp3</code>`).join(' ')} (หรือ .mp4 .m4a .ogg)</p></details></div></div>
+    ${canEdit() ? sfxPanel() : ''}
     <div class="panel"><h2>🖥️ การแสดงผล</h2>
       ${sel('fontScale', 'ขนาดหน้าจอ/ตัวอักษร', [[85, 'เล็ก 85%'], [100, 'ปกติ'], [115, 'ใหญ่ 115%'], [130, 'ใหญ่มาก 130%']])}
       ${sw('reduceMotion', 'ลดแอนิเมชัน', 'ปิดเอฟเฟกต์เคลื่อนไหว เหมาะกับเครื่องช้า')}
@@ -4553,6 +4969,7 @@ document.addEventListener('click', async e => {
   if (a === 'musclr') { await musDbPut(el.dataset.id, null); if (MUS.blobUrl[el.dataset.id]) URL.revokeObjectURL(MUS.blobUrl[el.dataset.id]); delete MUS.blobUrl[el.dataset.id]; delete MUS.src[el.dataset.id]; delete MUS.has[el.dataset.id]; if (MUS.curSlot === el.dataset.id) musicStop(); renderView(); toast('ลบเพลงในเครื่องนี้แล้ว'); }
   if (a === 'musnow') { MUS.unlocked = true; SET.musicOn = true; setSave(); musicStop(); musicContext(viewMusic(VIEW)); }
   if (a === 'musstop') musicStop();
+  if (a === 'ttstest') { const ok = SET.tts && ttsSay('เฟิร์สบลัด! Yatoro เปิดเลือดใส่ Miracle กลางเลน ไฟต์นี้เดือดแน่นอนครับ', 3); if (!ok) toast(SET.tts ? 'ไม่พบเสียงภาษาไทยในเครื่องนี้' : 'เปิด “พากย์ไทยเป็นเสียง” ก่อน'); }
   if (a === 'sfxslot') { sfxCtx && sfxCtx(); const id = el.dataset.id; if (!sfxFile(id)) { const map = { double: ['multi', 'DOUBLE KILL'], triple: ['multi', 'TRIPLE KILL'], ultra: ['multi', 'ULTRA KILL'], rampage: ['multi', 'RAMPAGE!'], ancient: ['tower', 'ANCIENT'], steal: ['rosh', 'STOLEN'] }; const isStreak = ['spree', 'dominating', 'megakill', 'unstoppable', 'wickedsick', 'monsterkill', 'godlike', 'beyond'].includes(id); const [k, t] = map[id] || [isStreak ? 'streak' : id, '']; setTimeout(() => sfxSynth(k, { title: t }), 50); } }
   if (a === 'sfxtest' && typeof sfx === 'function') { sfxCtx(); setTimeout(() => sfx(el.dataset.k, { title: el.dataset.k === 'multi' ? 'RAMPAGE!' : '' }), 60); }
   if (a === 'muspushall') musCloudPushAll();
@@ -4590,6 +5007,7 @@ function webSetStatus(s) {
 function webBadge() {
   let b = document.getElementById('webbadge');
   if (!b) { b = document.createElement('div'); b.id = 'webbadge'; document.body.appendChild(b); }
+  if (!WEB.user && WEB.guest) { b.style.display = ''; b.innerHTML = '<button class="small primary" data-act="weblogin">👤 ผู้เยี่ยมชม • เข้าสู่ระบบเพื่อเซฟคลาวด์</button>'; return; }
   b.style.display = WEB.user ? '' : 'none'; b.innerHTML = WEB.user ? `<button class="small" data-act="webmenu">👤 ${esc(webName())}${WEB.admin ? ' ⭐' : ''} • ${WEB.status === 'saving' ? '☁️…' : WEB.status === 'error' ? '⚠️' : '☁️'}</button>` : `<button class="small primary" data-act="weblogin">☁️ เข้าสู่ระบบ / สมัคร</button>`;
 }
 async function webBoot() {
@@ -4629,9 +5047,9 @@ async function webAfterLogin() {
   try {
     // เซฟในเครื่องเป็นของบัญชีนี้หรือไม่ (กันเซฟเพื่อนปนกันถ้าใช้เครื่องเดียวกัน)
     let owner = null; try { owner = localStorage.getItem(OWNER_KEY); } catch (e) { }
-    S = null; if (!owner || owner === WEB.user.id) load();
+    S = null; if (!owner || owner === WEB.user.id || owner === 'guest') load(); // เซฟตอนเล่นแบบผู้เยี่ยมชม → ย้ายเข้าบัญชีนี้
     if (S && owner !== WEB.user.id) { /* เซฟเก่าก่อนมีระบบล็อกอิน → ยกให้บัญชีแรกที่ล็อกอิน */ }
-    try { localStorage.setItem(OWNER_KEY, WEB.user.id); } catch (e) { }
+    WEB.guest = false; try { localStorage.setItem(OWNER_KEY, WEB.user.id); } catch (e) { }
     const { data: adm } = await WEB.sb.from('admins').select('user_id').eq('user_id', WEB.user.id).maybeSingle(); WEB.admin = !!adm;
     webGateLoading('กำลังโหลดรูปจากคลังกลาง…');
     await webPullLibrary();
@@ -4676,6 +5094,7 @@ function webGate(mode, msg) {
     <label>รหัสผ่าน${mode === 'signup' ? ' (6 ตัวขึ้นไป)' : ''}<input type="password" id="wpass" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}"></label>
     <button class="primary wide" data-act="${mode === 'signup' ? 'websignup' : 'websignin'}">${mode === 'signup' ? 'สมัครและเริ่มเล่น' : 'เข้าสู่ระบบ'}</button>
     ${mode === 'login' ? '<button class="ghost wide" data-act="webgate" data-m="reset">ลืมรหัสผ่าน?</button>' : ''}
+    ${mode === 'login' ? '<div class="gateor"><span>หรือ</span></div><button class="wide" data-act="webguest">🎮 เล่นเลย ไม่ต้องล็อกอิน</button><p class="dim" style="font-size:12px;margin:0;text-align:center">เซฟอยู่ในเครื่องนี้เท่านั้น • สมัครทีหลังได้ เซฟจะย้ายเข้าบัญชีให้</p>' : ''}
     <p class="muted" style="font-size:12.5px;margin:4px 0 0">☁️ เซฟเก็บบนคลาวด์ เล่นต่อได้ทุกเครื่อง • 🖼️ รูปทั้งหมดโหลดให้อัตโนมัติ • 🏆 แข่งอันดับกับเพื่อน</p>`;
   webGateWrap(body);
   const f = document.querySelector('.gatecard input'); if (f) f.focus();
@@ -4690,7 +5109,10 @@ async function webSaveNow() {
     const { error } = await WEB.sb.from('saves').upsert({ user_id: WEB.user.id, data, meta, updated_at: new Date().toISOString() });
     if (error) throw error;
     const t = S.teams[S.userTeam]; const rank = (rankList().findIndex(r => r.id === t.id) + 1) || null;
-    await WEB.sb.from('profiles').upsert({ user_id: WEB.user.id, name: webName(), team: t.id, team_name: t.name, season: S.season, week: S.week, titles: (t.trophies || []).length, world_rank: rank, ovr: Math.round(teamPower(t)), updated_at: new Date().toISOString() });
+    const prof = { user_id: WEB.user.id, name: webName(), team: t.id, team_name: t.name, season: S.season, week: S.week, titles: (t.trophies || []).length, world_rank: rank, ovr: Math.round(teamPower(t)), updated_at: new Date().toISOString() };
+    const ext = typeof careerProfileExtra === 'function' ? careerProfileExtra() : {};
+    let pr = WEB.noProfExt ? { error: 1 } : await WEB.sb.from('profiles').upsert({ ...prof, ...ext });
+    if (pr.error) { WEB.noProfExt = true; await WEB.sb.from('profiles').upsert(prof); } // ยังไม่ได้รัน SQL คอลัมน์ใหม่ → บันทึกแบบเดิม
     WEB.at = Date.now(); webSetStatus('saved');
   } catch (e) { console.error(e); webSetStatus('error'); }
 }
@@ -4744,6 +5166,13 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act^="web"]'); if (!el) return;
   const a = el.dataset.act; const v = id => (document.getElementById(id) || {}).value || '';
   if (a === 'weblogin') return webGate('login');
+  if (a === 'webguest') {
+    WEB.guest = true; S = null; let owner = null; try { owner = localStorage.getItem(OWNER_KEY); } catch (e) { }
+    if (!owner || owner === 'guest') load(); // ไม่โหลดเซฟของบัญชีที่เคยล็อกอินในเครื่องนี้
+    try { localStorage.setItem(OWNER_KEY, 'guest'); } catch (e) { }
+    webGateLoading('กำลังเข้าเกม…'); try { await webPullLibrary(); } catch (e) { } if (S) hydrateImages();
+    renderShell(); webBadge(); return;
+  }
   if (a === 'webgate') return webGate(el.dataset.m);
   if (a === 'websignin' || a === 'websignup') {
     const email = v('wemail').trim(), password = v('wpass'), name = v('wname').trim();
