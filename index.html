@@ -4201,7 +4201,7 @@ async function musResolve(id) {
   if (MUS.src[id] !== undefined) return MUS.src[id];
   const rec = await musDbGet(id);
   if (rec && rec.blob) { MUS.blobUrl[id] && URL.revokeObjectURL(MUS.blobUrl[id]); MUS.blobUrl[id] = URL.createObjectURL(rec.blob); return (MUS.src[id] = { url: MUS.blobUrl[id], from: 'local', name: rec.name }); }
-  if (isWebHost()) for (const ext of ['mp3', 'ogg', 'm4a']) {
+  if (isWebHost()) for (const ext of ['mp3', 'mp4', 'm4a', 'ogg', 'webm', 'wav', 'aac']) {
     const u = `music/${id}.${ext}`;
     try { const r = await fetch(u, { method: 'HEAD', cache: 'no-cache' }); if (r.ok && !/text\/html/.test(r.headers.get('content-type') || '')) return (MUS.src[id] = { url: u, from: 'repo', name: `${id}.${ext}` }); } catch (e) { }
   }
@@ -4251,8 +4251,8 @@ function vSettings() {
       <div class="row" style="flex-wrap:wrap"><button data-act="websavenow">☁️ บันทึกขึ้นคลาวด์ตอนนี้</button><button data-act="webboard">🏆 อันดับเพื่อน</button>${WEB.admin ? '<button data-act="webpushlib">🖼️ อัปคลังรูปกลาง</button>' : ''}<button class="ghost" data-act="weblogout">ออกจากระบบ</button></div>`
     : `<p class="muted">${typeof CLOUD !== 'undefined' && CLOUD.ready ? '☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชี claude.ai คุณ — เปิดจากเครื่องไหนก็เล่นต่อได้' : '💾 ตอนนี้เซฟอยู่ในเบราว์เซอร์นี้ — สำรองไว้ด้วยปุ่มด้านล่าง'}</p><p class="dim" style="font-size:12.5px">สถานะ: ${typeof cloudStatusHtml === 'function' ? cloudStatusHtml() : '-'}</p>`;
   const slots = MUSIC_SLOTS.map((d, i) => { const s = MUS.src[d.id]; const st = s === undefined ? '<span class="dim">…</span>' : s ? (s.from === 'local' ? `<span class="tag g" title="${esc(s.name || '')}">💾 เครื่องนี้</span>` : `<span class="tag b" title="${esc(s.name)}">🌐 repo</span>`) : `<span class="dim">— ไม่มี${d.fb ? ` (ใช้ “${MUSIC_SLOTS.find(x => x.id === d.fb).name}” แทน)` : ''}</span>`;
-    return `<tr><td class="num dim">${i + 1}</td><td><b>${d.name}</b> ${d.loop ? '' : '<span class="tag">สั้น</span>'}<div class="muted" style="font-size:12px">${d.where}</div><div class="dim" style="font-size:12px">แนวเพลง: ${d.mood}</div></td><td><code>music/${d.id}.mp3</code></td><td>${st}</td>
-      <td class="r" style="white-space:nowrap"><label class="btnlike small" title="อัปไฟล์เพลง (เก็บในเครื่องนี้)">📁<input type="file" accept="audio/*" data-act="musup" data-id="${d.id}" hidden></label> <button class="small" data-act="mustest" data-id="${d.id}" title="ฟังทดสอบ">▶</button> ${s && s.from === 'local' ? `<button class="small ghost" data-act="musclr" data-id="${d.id}" title="ลบไฟล์ในเครื่องนี้">✕</button>` : ''}</td></tr>`; }).join('');
+    return `<tr><td class="num dim">${i + 1}</td><td><b>${d.name}</b> ${d.loop ? '' : '<span class="tag">สั้น</span>'}<div class="muted" style="font-size:12px">${d.where}</div><div class="dim" style="font-size:12px">แนวเพลง: ${d.mood}</div></td><td><code>music/${d.id}.mp3</code><div class="dim" style="font-size:11.5px">หรือ .mp4 .m4a .ogg</div></td><td>${st}</td>
+      <td class="r" style="white-space:nowrap"><label class="btnlike small" title="อัปไฟล์เพลง (เก็บในเครื่องนี้)">📁<input type="file" accept="audio/*,video/mp4,video/webm,.mp4,.m4a,.webm" data-act="musup" data-id="${d.id}" hidden></label> <button class="small" data-act="mustest" data-id="${d.id}" title="ฟังทดสอบ">▶</button> ${s && s.from === 'local' ? `<button class="small ghost" data-act="musclr" data-id="${d.id}" title="ลบไฟล์ในเครื่องนี้">✕</button>` : ''}</td></tr>`; }).join('');
   setTimeout(() => { const need = MUSIC_SLOTS.filter(d => MUS.src[d.id] === undefined); if (need.length) Promise.all(need.map(d => musResolve(d.id))).then(() => { if (VIEW === 'settings') renderView(); }); }, 0);
   return `<div class="viewhead"><div><h1>ตั้งค่า</h1><p>บัญชีและเซฟ • เพลง • การแข่ง • การแสดงผล — การตั้งค่าเก็บในเครื่องนี้</p></div></div>
   <div class="grid g2">
@@ -4266,7 +4266,7 @@ function vSettings() {
       ${sw('confirmUnread', 'เตือนก่อน “ดำเนินต่อ” ถ้ามีจดหมายยังไม่อ่าน', 'กันพลาดข้อเสนอซื้อขาย/ข่าวสำคัญ')}</div>
     <div class="panel" style="grid-column:1/-1"><div class="row between"><h2>🎵 เพลงและเสียง</h2><span class="row" style="gap:8px"><button class="small" data-act="musnow">▶ เล่นเพลงของหน้านี้</button><button class="small ghost" data-act="musstop">⏹ หยุด</button></span></div>
       <div class="grid g2" style="gap:4px 24px">${sw('musicOn', 'เปิดเพลง')}${sw('fade', 'เฟดข้ามเพลงนุ่ม ๆ', 'ค่อย ๆ เปลี่ยนเพลงเวลาเปลี่ยนหน้า')}${rng('musicVol', 'ระดับเสียงเพลง')}${rng('stingVol', 'ระดับเสียงเพลงสั้น (ชนะ/แพ้)')}</div>
-      <p class="muted" style="font-size:13px;margin:10px 0 6px">ใส่เพลงได้ 2 แบบ: <b>📁 อัปในหน้านี้</b> (ได้ยินเฉพาะเครื่องนี้) หรือ <b>🌐 ใส่ไฟล์ในโฟลเดอร์ <code>music/</code> ของ repo GitHub</b> ตั้งชื่อตามช่องด้านล่าง (mp3/ogg/m4a) → เพื่อนทุกคนได้ยิน • ช่องที่ไม่มีเพลงจะใช้ช่องสำรองแทนอัตโนมัติ • เบราว์เซอร์จะเริ่มเล่นหลังคลิกครั้งแรก</p>
+      <p class="muted" style="font-size:13px;margin:10px 0 6px">ใส่เพลงได้ 2 แบบ: <b>📁 อัปในหน้านี้</b> (ได้ยินเฉพาะเครื่องนี้) หรือ <b>🌐 ใส่ไฟล์ในโฟลเดอร์ <code>music/</code> ของ repo GitHub</b> ตั้งชื่อตามช่องด้านล่าง (mp3 / mp4 / m4a / ogg / webm / wav — ไฟล์ mp4 ใช้แค่เสียง) → เพื่อนทุกคนได้ยิน • ช่องที่ไม่มีเพลงจะใช้ช่องสำรองแทนอัตโนมัติ • เบราว์เซอร์จะเริ่มเล่นหลังคลิกครั้งแรก</p>
       <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ช่องเพลง (เรียงตามความสำคัญ)</th><th>ชื่อไฟล์ใน repo</th><th>สถานะ</th><th></th></tr></thead><tbody>${slots}</tbody></table></div></div>
     <div class="panel"><h2>🖥️ การแสดงผล</h2>
       ${sel('fontScale', 'ขนาดหน้าจอ/ตัวอักษร', [[85, 'เล็ก 85%'], [100, 'ปกติ'], [115, 'ใหญ่ 115%'], [130, 'ใหญ่มาก 130%']])}
@@ -4282,7 +4282,7 @@ document.addEventListener('change', async e => {
   if (a === 'setls') { try { localStorage.setItem(el.dataset.k, el.checked ? '1' : ''); } catch (er) { } return; }
   if (a === 'setlsv') { try { localStorage.setItem(el.dataset.k, el.value); } catch (er) { } return; }
   if (a === 'musup' && el.files[0]) {
-    const f = el.files[0]; if (f.size > 40 * 1048576) { toast('ไฟล์ใหญ่เกิน 40MB'); return; }
+    const f = el.files[0]; if (f.size > 80 * 1048576) { toast('ไฟล์ใหญ่เกิน 80MB'); return; }
     try { await musDbPut(el.dataset.id, { blob: f, name: f.name }); delete MUS.src[el.dataset.id]; await musResolve(el.dataset.id); toast(`🎵 ใส่เพลง “${esc(f.name)}” แล้ว`); if (MUS.curSlot) { musicStop(); } MUS.unlocked = true; musicContext(viewMusic(VIEW)); }
     catch (er) { console.error(er); toast('บันทึกเพลงไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาตที่เก็บไฟล์)'); }
     renderView(); return;
