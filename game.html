@@ -866,36 +866,49 @@ const COMBOS = [
 ];
 function activeCombos(heroNames) { const set = new Set(heroNames); return COMBOS.filter(c => c.a.some(x => set.has(x)) && c.b.some(x => set.has(x))); }
 
-// แผนการเล่น (สามเหลี่ยม): PUSH ชนะ GANK, GANK ชนะ FARM, FARM ชนะ PUSH
+// หมวดสไตล์ฮีโร่/โค้ช (ใช้จับคู่ฮีโร่กับแผน): PUSH ดัน/ทีมไฟต์ • GANK เดินเกม/คุมแมพ • FARM ฟาร์ม/ตั้งรับ
 const PLANS = {
-  PUSH: { id: 'PUSH', name: 'Deathball Push', th: 'รวม 5 ดันป้อม', beats: 'GANK', desc: 'รวมกลุ่มเร็ว ดันป้อมต่อเนื่อง ชิงรอชาน — ชนะแผนเดินแก๊งเพราะไม่มีใครเดินเดี่ยว' },
-  GANK: { id: 'GANK', name: 'Tempo Smoke Gank', th: 'สโม้กแก๊งคุมจังหวะ', beats: 'FARM', desc: 'ซัพพอร์ตโรมมิ่ง สโม้กดักแครี่ศัตรู — ชนะทีมฟาร์มเพราะตัดเงินแครี่' },
-  FARM: { id: 'FARM', name: 'Farm & Scale', th: 'ฟาร์มรอเลทเกม', beats: 'PUSH', desc: 'เคลียร์เวฟป้องกัน ป้อนเงินแครี่ ชนะเลท — ชนะทีมดันเพราะป้องกันไฮกราวด์ได้' }
+  PUSH: { id: 'PUSH', name: 'Push & Teamfight', th: 'ดันป้อม/ทีมไฟต์', beats: 'GANK', desc: 'ฮีโร่ดันป้อม ออร่า ทีมไฟต์ — เข้ากับ Deathball และ Split Push' },
+  GANK: { id: 'GANK', name: 'Tempo & Map Control', th: 'เดินเกม/คุมแมพ', beats: 'FARM', desc: 'ฮีโร่โรมมิ่ง จับตัว คุมวิชั่น — เข้ากับ Smoke Gank และ Map Starve' },
+  FARM: { id: 'FARM', name: 'Scale & Defend', th: 'ฟาร์ม/ตั้งรับ', beats: 'PUSH', desc: 'ฮีโร่เลทเกม เคลียร์เวฟ สวนกลับ — เข้ากับ Stall & Scale และ Counter-Initiate' }
 };
-// แผนหลัก 5 แบบ (แต่ละแบบอยู่ในหมวดสามเหลี่ยม PUSH/GANK/FARM)
+// 1) แผนหลัก (MACRO PLAN) — 6 แบบ • weak = แพ้ทางแผนไหน (beats คำนวณกลับอัตโนมัติ)
 const VARIANTS = {
-  PUSH: { id: 'PUSH', cat: 'PUSH', icon: '🛡️', name: 'Deathball Push', sub: 'รวม 5 คน • ดันป้อม • ชิงรอชาน', desc: 'รวมทีมเร็ว ดันป้อมทีละเลน ชิงรอชานเป็นระบบ เหมาะกับคอมพ์ทีมไฟต์/ดันป้อม', fx: ['ดันป้อม +10%', 'พลังช่วง 10–30 นาที +6%', 'รวมกลุ่มตลอด ไม่มีใครเดินเดี่ยว'] },
-  SPLIT: { id: 'SPLIT', cat: 'PUSH', icon: '⚔️', name: 'Split Push 1-3-1', sub: 'แยกดันเลนข้าง • กดดันพร้อมกัน 3 เลน', desc: 'ส่งแครี่และออฟเลนแยกดันเลนข้าง อีก 3 คนคุมกลาง ดึงศัตรูให้กระจาย', fx: ['ดันป้อมเลนข้าง +30%', 'ศัตรูต้องแบ่งคนป้องกัน', 'เสี่ยงโดนจับตัวที่แยกดัน'] },
-  GANK: { id: 'GANK', cat: 'GANK', icon: '🔥', name: 'Tempo Smoke Gank', sub: 'สโม้กแก๊ง • คุมจังหวะต้นเกม', desc: 'ซัพพอร์ตและมิดโรมมิ่ง สโม้กดักแครี่ศัตรู ตัดเงินก่อนเลทเกม', fx: ['พลังก่อน 18 นาที +10%', 'สโม้กบ่อยขึ้น เป้าหมายหนียากขึ้น', 'ค่าหัวจากการแก๊ง +25%'] },
-  PICK: { id: 'PICK', cat: 'GANK', icon: '👁️', name: 'Vision & Pickoff', sub: 'คุมวิชั่น • จับตัวหลุดตำแหน่ง', desc: 'วางวาร์ดลึก ดักคนเดินเดี่ยว เห็นการตีรอชานของศัตรูง่ายขึ้น', fx: ['ศัตรูหนีการแก๊งยากขึ้น', 'ทีมเราหนีการแก๊งง่ายขึ้น', 'โอกาสเห็นศัตรูตีรอชาน +25%'] },
-  FARM: { id: 'FARM', cat: 'FARM', icon: '🌾', name: 'Farm & Scale', sub: 'ฟาร์มรอเลท • ป้องกันไฮกราวด์', desc: 'เคลียร์เวฟ ป้อนเงินแครี่ ป้องกันจนไอเทมครบแล้วค่อยปิดเกม', fx: ['เงินฟาร์ม +4%', 'พลังหลัง 30 นาที +1%', 'ป้องกันป้อมแน่น'] }
+  PUSH: { id: 'PUSH', cat: 'PUSH', icon: '🛡️', short: 'Deathball', name: 'Deathball & Aura Push', sub: 'รวม 5 คน • ดันป้อมเป็นระบบ', desc: 'รวมตัวออกไอเทมออร่าและกดดันป้อมเป็นชุด ชิง Roshan และปิดเกมก่อนที่แครี่ศัตรูจะมีของครบ', pros: 'ดันป้อมไว +15% • พลังทีมไฟต์ช่วงนาทีที่ 12–28 สูงขึ้น', cons: 'เสียเปรียบอย่างหนักหากโดนแผน Split Push 1-3-1 ดึงเวลา หรือโดนทีมที่มีสกิลเคลียร์ครีป/ตัดเวฟแรงๆ กันบ้าน', weak: ['SPLIT'] },
+  SPLIT: { id: 'SPLIT', cat: 'PUSH', icon: '⚔️', short: 'Split 1-3-1', name: 'Split Push 1-3-1', sub: 'ดันแยกเลน • ดึงเกม 3 ทาง', desc: 'ส่งตัวดันเลนแยกกดดันเลนข้าง อีก 3 คนคุมพื้นที่กลาง/ป่า บีบให้ศัตรูต้องวาร์ป (TP) กลับไปกันป้อมจนเสียรูปขบวน', pros: 'กดดันป้อมนอกแรง +30% • ถ่วงเวลาศัตรูไม่ให้รวมกลุ่มดันบ้านได้ง่าย', cons: 'ทีมไฟต์ 5v5 อ่อนแอลง • แพ้ทาง Tempo Smoke Gank หรือ Vision & Pickoff ที่ดักจับตัวแยกดันได้', weak: ['GANK'] },
+  GANK: { id: 'GANK', cat: 'GANK', icon: '🔥', short: 'Smoke Gank', name: 'Tempo Smoke Gank', sub: 'สโม้กเดินเกม • ตัดจังหวะสโนว์บอล', desc: 'ใช้ Smoke of Deceit พาซัพพอร์ตและตัวเดินเกมไล่แก๊งคอร์ศัตรูไม่ให้ฟาร์มสะดวก สร้างความได้เปรียบจากคิลและคุมพื้นที่', pros: 'พลังช่วงนาทีที่ 0–20 สูงขึ้น • ความถี่ในการแก๊งและค่าหัวจากคิลเพิ่มขึ้น', cons: 'หากแก๊งไม่ติดหรือเสียจังหวะตายสวน จะเสียทั้งเวลาฟาร์มและเลเวล • แพ้ทาง Counter-Initiate / Bait', weak: ['COUNTER'] },
+  STARVE: { id: 'STARVE', cat: 'GANK', icon: '🕸️', short: 'Map Starve', name: 'Map Starve & Jungle Lock', sub: 'ยึดป่าศัตรู • บีบพื้นที่จนอดตาย', desc: 'ปักวาร์ดยึดป่าฝั่งศัตรูและหน้าบ่อ Roshan ไม่รีบเสี่ยงขึ้น High Ground แต่ตัดทางฟาร์มจนเงินห่าง 15k–20k ค่อยปิดเกม', pros: 'ลดรายได้ฟาร์มของศัตรูลงอย่างต่อเนื่อง • คุม Roshan และ Tormentor ได้เบ็ดเสร็จ', cons: 'ใช้เวลานาน • เสี่ยงโดน Smoke & Cross-Map Punish สวนกลับหากยืนคุมโซนห่างกันเกินไป', weak: ['GANK'] },
+  FARM: { id: 'FARM', cat: 'FARM', icon: '⏳', short: 'Stall & Scale', name: 'Stall & Power Spike Scale', sub: 'ถ่วงเวลาดึงเกม • รอไอเทมหลักครบ', desc: 'หลีกเลี่ยงไฟต์เสียเปรียบ เน้นเคลียร์เวฟตัดจังหวะและฟาร์มรอจนแครี่/มิดได้ไอเทมชิ้นสำคัญ (BKB / Timing หลัก) แล้วค่อยเปิดไฟต์ตัดสิน', pros: 'โบนัสเงินฟาร์ม +5% • พลังหลังนาทีที่ 30+ พุ่งสูงขึ้นอย่างชัดเจน', cons: 'ยอมเสียพื้นที่และป้อมนอกช่วงต้น-กลางเกม • แพ้ทาง Deathball & Aura Push ที่จบเกมไวก่อนของครบ', weak: ['PUSH'] },
+  COUNTER: { id: 'COUNTER', cat: 'FARM', icon: '🪤', short: 'Counter & Trade', name: 'Counter-Initiate & Objective Trade', sub: 'ตั้งรับรอสวน • แลกเป้าหมาย', desc: 'ไม่ฝืนเปิดไฟต์ก่อน แต่ยืนซ้อนรอสวนจังหวะศัตรูพุ่งเข้าใส่ หรือเลือกปล่อยป้อม/โรชานที่กันไม่ได้เพื่อไปตีแลกอีกฝั่งของแผนที่', pros: 'ลดดาเมจเบิร์สต์จากการโดนเปิดก่อน • ลดความเสียหายเมื่อทีมตกเป็นฝ่ายตาม', cons: 'ยอมยกสิทธิ์ในการคุมจังหวะเกมให้ศัตรู • แพ้ทางทีมที่เล่น Map Starve แบบใจเย็นและไม่ยอมเปิดพลาด', weak: ['STARVE', 'FARM'] }
 };
+// 2) แผนเปิดเกม (EARLY-GAME PLAYBOOK • 00:00–08:00) — 6 แบบ
 const OPENINGS = {
-  STANDARD: { id: 'STANDARD', icon: '🌿', name: 'เลนมาตรฐาน & วางวาร์ด', sub: 'Standard Lanes • Safe', risk: 'ปลอดภัย', desc: 'ลงเลนตามปกติ วางวาร์ดกันบุกป่า — ถ้าศัตรูบุกป่า Lv.1 จะเสียเปรียบ', fx: 'กันบุกป่า Lv.1 • ไม่มีจุดอ่อน' },
-  INVADE: { id: 'INVADE', icon: '🗡️', name: 'บุกป่า Lv.1', sub: 'Level 1 Invade • 5 คน', risk: 'เสี่ยงสูง / รางวัลใหญ่', desc: 'ยกทีม 5 คนบุกป่าศัตรูตอนเริ่ม ลุ้น First Blood และขโมยของในป่า', fx: 'ลุ้น First Blood + เงินต้นเกม' },
-  SAFELANE: { id: 'SAFELANE', icon: '💰', name: 'ป้อนแครี่เลนปลอดภัย', sub: 'Safelane Trilane • ซัพ 4 คุมแครี่', risk: 'เน้นแครี่', desc: 'ซัพ 4 และ 5 คุมเลนปลอดภัยให้แครี่ฟาร์มสบายช่วง 8 นาทีแรก', fx: 'แครี่ฟาร์ม +15% ช่วง 0–8 นาที' },
-  OFFLANE: { id: 'OFFLANE', icon: '🪓', name: 'ออฟเลนกดดัน', sub: 'Aggressive Dual Offlane', risk: 'กดดันแครี่', desc: 'ออฟเลน + ซัพ 4 กดแครี่ศัตรูตั้งแต่เลเวล 1', fx: 'แครี่ศัตรูฟาร์ม -12% ช่วง 0–8 นาที' },
-  MIDROAM: { id: 'MIDROAM', icon: '🌀', name: 'มิด + ซัพ 4 โรมมิ่ง', sub: 'Mid-Roam Rotations', risk: 'เน้นจังหวะ', desc: 'มิดกับซัพ 4 หมุนแก๊งเลนข้างตั้งแต่ 2:30', fx: 'แก๊งเร็วและถี่ช่วง 0–8 นาที' },
-  STACK: { id: 'STACK', icon: '📦', name: 'สแต็กแคมป์ให้แครี่', sub: 'Stack & Pull', risk: 'ลงทุนระยะยาว', desc: 'ซัพ 5 สแต็กแคมป์ป่า แครี่เคลียร์ทีเดียวได้เงินก้อน', fx: 'แครี่ +1,500 ทองที่ 10:00' }
+  STANDARD: { id: 'STANDARD', icon: '🌿', name: 'เลนมาตรฐาน & คุมรูนต้นเกม', sub: 'Standard Lanes & Rune Control', risk: 'ปลอดภัย', desc: 'ยืนเลนตามตำแหน่งปกติ วางวาร์ดกันการบุกป่า Lv.1 และจัดจังหวะซัพพอร์ตเดินเก็บรูนน้ำ/รูนใหญ่', pros: 'ปลอดภัยสูง กันแผนบุกป่า Lv.1 ได้ • มิดและซัพพอร์ตมีมานา/เลือดเติมต่อเนื่อง', cons: 'ไม่มีโบนัสเร่งฟาร์มหรือกดดันเฉพาะทางในเลนใดเลนหนึ่ง' },
+  INVADE: { id: 'INVADE', icon: '🗡️', name: 'บุกป่า/ดักรูน Lv.1', sub: 'Level 1 Smoke Invade', risk: 'เสี่ยงสูง / รางวัลใหญ่', desc: 'รวม 5 คนกดสโม้กบุกฝั่งศัตรูตั้งแต่นาที 00:00 ลุ้น First Blood ปักวาร์ดลึก และแย่งรูนทองฝั่งตรงข้าม', pros: 'โอกาสได้ First Blood และเงินก้อนตั้งแต่นาทีแรกสูงมาก', cons: 'เสี่ยงสูง หากศัตรูวางวาร์ดดักไว้หรือตั้งรับรอสวน จะเสียทั้งคิลและเสียจังหวะเข้าเลน' },
+  SAFELANE: { id: 'SAFELANE', icon: '💰', name: 'ซัพ 5 คุมแครี่เลนปลอดภัย', sub: 'Safelane Babysit & Pull', risk: 'เน้นแครี่', desc: 'ซัพพอร์ตโฟกัสการพูลครีป ดึงตำแหน่งเวฟ และยืนค้ำไม่ให้ออฟเลนศัตรูเข้าถึงตัวแครี่ใน 8 นาทีแรก', pros: 'แครี่ฟาร์ม +15% ช่วง 0–8 นาที • ลดโอกาสแครี่ตายในเลน', cons: 'ซัพ 5 แทบไม่ได้เดินช่วยเลนอื่น ทำให้มิดและออฟเลนต้องเล่นแบบพึ่งพาตัวเอง' },
+  OFFLANE: { id: 'OFFLANE', icon: '🪓', name: 'ออฟเลนกดดันแครี่เต็มรูปแบบ', sub: 'Aggressive Offlane Pressure', risk: 'กดดันแครี่', desc: 'ออฟเลนและซัพ 4 เล่นดุดัน ไล่ตอดและบล็อกแคมป์ป่าไม่ให้แครี่ศัตรูยืนเลนได้ บีบให้ต้องหนีเข้าป่าตั้งแต่เลเวลต้น', pros: 'แครี่ศัตรูฟาร์ม -12% ช่วง 0–8 นาที • ป้อมเลนปลอดภัยศัตรูแตกไว', cons: 'ดันเลนลึกเสี่ยงโดนมิดหรือซัพ 5 ศัตรูวาร์ปมาซ้อนเก็บคิล' },
+  MIDROAM: { id: 'MIDROAM', icon: '🌀', name: 'มิด + ซัพ 4 โรมมิ่งตามรอบเวลา', sub: 'Mid-Roam & Lotus/Wisdom Tempo', risk: 'เน้นจังหวะ', desc: 'มิดดันเวฟแล้วเดินร่วมกับซัพ 4 ไล่แก๊งเลนข้างและแย่ง Wisdom Rune / Healing Lotus ตามรอบเวลา', pros: 'ความถี่ในการแก๊งช่วง 0–8 นาทีสูงขึ้น • เลเวลซัพพอร์ตและมิดนำอีกฝั่ง', cons: 'หากแก๊งไม่สำเร็จ มิดจะเสียเงินและเลเวลในเลนกลางไปฟรีๆ' },
+  STACK: { id: 'STACK', icon: '📦', name: 'สแต็กแคมป์ป่า & ทิ้งเลนข้าง', sub: 'Stack & Sacrifice Side', risk: 'ลงทุนระยะยาว', desc: 'ยอมปล่อยให้เลนที่แพ้ทางเล่นประคองตัว ไม่ฝืน TP ไปช่วย แต่ให้ซัพพอร์ตสแต็กแคมป์ป่าหลายชั้นรอให้ตัวแบกมาฟาร์มรวบยอด', pros: 'ตัวแบกได้เงินก้อนใหญ่ +1,500 ทองช่วงนาทีที่ 10 • ลดการตายซ้ำซ้อนในเลนที่เสียเปรียบ', cons: 'ป้อมเลนที่ทิ้งไว้จะแตกไว และเสี่ยงโดนศัตรูเดินสโม้กเข้ามาขโมยแคมป์ที่สแต็กไว้' }
 };
+// 3) สไตล์ไฟต์ (STARTING FIGHT STYLE) — 6 แบบ
 const FIGHT_STYLES = {
-  F2B: { id: 'F2B', icon: '🛡️', name: 'Front-to-Back', beats: 'DIVE', desc: 'แนวหน้ารับ แครี่ตีจากหลัง — แครี่รับดาเมจ -7%' },
-  DIVE: { id: 'DIVE', icon: '🎯', name: 'Dive ล้วงหลัง', beats: 'POKE', desc: 'พุ่งใส่แครี่/มิดศัตรู — ดาเมจใส่ Pos 1–2 +6%' },
-  POKE: { id: 'POKE', icon: '🏹', name: 'Poke โซน', beats: 'F2B', desc: 'ตอดระยะไกล — ฮีโร่ระยะไกล +8% ระยะประชิด -3%' },
-  VISION: { id: 'VISION', icon: '👁️', name: 'Vision Pick', beats: null, desc: 'เลือกจัดการตัวที่หลุดตำแหน่ง — โจมตีเป้าเลือดน้อย/โดดเดี่ยว' }
+  F2B: { id: 'F2B', icon: '🛡️', short: 'Front-to-Back', name: 'Front-to-Back', sub: 'ตั้งป้อมแนวหน้า • แครี่ยืนยิงฟรี', desc: 'ตัวแทงก์และออฟเลนยืนรับดาเมจและค้ำพื้นที่ด้านหน้า ให้แครี่และมิดทำดาเมจจากแนวหลังอย่างปลอดภัย', pros: 'แครี่รับดาเมจลดลง • ชนะทาง Dive ล้วงหลัง', cons: 'แพ้ทาง ตอดระยะไกล/คุมเชิง (Kite & Siege) ที่ไม่ยอมเข้ามาปะทะตรงๆ', weak: ['POKE'] },
+  DIVE: { id: 'DIVE', icon: '🎯', short: 'Dive', name: 'Dive ล้วงหลัง', sub: 'พุ่งข้ามแนวหน้า • เก็บตัวแบก/ตัวเซฟ', desc: 'ใช้ตัวคล่องตัวพุ่งข้ามแนวหน้าเข้าไปล็อกและเบิร์สต์แครี่หรือซัพพอร์ตตัวเซฟของศัตรูให้ตายก่อน', pros: 'ดาเมจใส่ Pos 1–2 และตัวเซฟสูงขึ้น • ชนะทาง ตอดระยะไกล/คุมเชิง', cons: 'แพ้ทาง Front-to-Back และทีมที่มีสกิลเซฟซ้อนกันแน่น', weak: ['F2B', 'COMBO'] },
+  POKE: { id: 'POKE', icon: '🏹', short: 'Kite & Siege', name: 'ตอดระยะไกล / คุมเชิง (Kite & Siege)', sub: 'Kite & Siege', desc: 'ใช้สกิลระยะไกลตอดตัดเลือดและบีบพื้นที่ศัตรูก่อนเข้าไฟต์ ไม่เปิดหน้าแลกตรงๆ จนกว่าเลือดศัตรูจะลด', pros: 'ดาเมจและประสิทธิภาพฮีโร่ระยะไกลสูงขึ้น • ชนะทาง Front-to-Back', cons: 'แพ้ทาง Dive ล้วงหลัง ที่พุ่งประชิดตัวได้ไว', weak: ['DIVE', 'VISION'] },
+  VISION: { id: 'VISION', icon: '👁️', short: 'Pick & Catch', name: 'Vision Pick & Catch', sub: 'ดักจับตัวหลุดตำแหน่ง', desc: 'อาศัยวิชั่นและสกิลหยุดเดี่ยว ดักเก็บศัตรูที่เดินแยกตัวหรือหลุดตำแหน่งให้ตายก่อนจะเริ่มไฟต์ 5v5', pros: 'โอกาสปิดคิลเป้าหมายโดดเดี่ยวสูงขึ้น • สร้างความได้เปรียบตัวผู้เล่นก่อนเข้า Objective', cons: 'หากศัตรูเดินเกาะกลุ่ม 5 คนตลอดเวลา จะหาจังหวะจับแยกได้ยาก', weak: ['F2B', 'OBJ'] },
+  COMBO: { id: 'COMBO', icon: '💥', short: 'Wombo Combo', name: 'Counter-Initiate & Wombo Combo', sub: 'รอสวนด้วยอัลติหมู่', desc: 'ถอยคุมระยะรอให้ศัตรูรวมตัวหรือพุ่งเข้ามาเปิดก่อน แล้วสวนกลับด้วยสกิลหยุดหมู่และคอมโบใหญ่ในจังหวะเดียว', pros: 'ดาเมจสกิลหมู่และการสวนกลับแรงขึ้นอย่างมากเมื่อศัตรูเป็นฝ่ายเข้าใส่', cons: 'ต้องพึ่งพาคูลดาวน์สกิลใหญ่ หากโดนหลอกล่อให้กดสกิลพลาดจะเสียเปรียบทันที', weak: ['POKE'] },
+  OBJ: { id: 'OBJ', icon: '🏰', short: 'Objective Punish', name: 'Objective & Cooldown Punish', sub: 'เน้นตี Objective • กดดันตอนไร้ Buyback', desc: 'ไม่วิ่งไล่คิลลึกเกินจำเป็น แต่โฟกัสตีป้อม/Roshan ทันทีที่เห็นศัตรูใช้สกิลใหญ่ไปแล้วหรือตัวหลักไม่มีเงิน Buyback', pros: 'เปลี่ยนความได้เปรียบในไฟต์เป็นป้อมและ Aegis ได้รวดเร็วที่สุด', cons: 'หากคำนวณเวลาเกิดหรือคูลดาวน์ศัตรูพลาด อาจโดนศัตรูเกิดใหม่มาซ้อนตลบหลังได้', weak: ['COMBO'] }
 };
+for (const T of [VARIANTS, FIGHT_STYLES]) for (const k of Object.keys(T)) { T[k].beatsList = Object.keys(T).filter(o => T[o].weak.includes(k)); T[k].beats = T[k].beatsList[0] || null; }
+const VARIANT_ALIAS = { PICK: 'STARVE' }; // เซฟ/แผนเก่า
+const fixVariant = v => VARIANTS[v] ? v : VARIANTS[VARIANT_ALIAS[v]] ? VARIANT_ALIAS[v] : 'PUSH';
+const fixFight = f => FIGHT_STYLES[f] ? f : 'F2B';
+function variantMatchup(a, b) { if (VARIANTS[a].beatsList.includes(b)) return 'WIN'; if (VARIANTS[b].beatsList.includes(a)) return 'LOSE'; return 'EVEN'; }
+function fightMatchup(a, b) { if (FIGHT_STYLES[a].beatsList.includes(b)) return 'WIN'; if (FIGHT_STYLES[b].beatsList.includes(a)) return 'LOSE'; return 'EVEN'; }
+const countersOf = (T, k) => T[k].weak.slice(); // สไตล์ที่ชนะทาง k
+const mText = (T, k) => { const x = T[k]; return `${x.beatsList.length ? 'ชนะทาง ' + x.beatsList.map(o => T[o].short || T[o].name).join(', ') : ''}${x.beatsList.length && x.weak.length ? ' • ' : ''}${x.weak.length ? 'แพ้ทาง ' + x.weak.map(o => T[o].short || T[o].name).join(', ') : ''}`; };
 const TEMPOS = { SAFE: { id: 'SAFE', icon: '🛡️', name: 'ฟาร์มชัวร์' }, BAL: { id: 'BAL', icon: '⚖️', name: 'สมดุล' }, AGGRO: { id: 'AGGRO', icon: '🔥', name: 'เร่งบุก' } };
-function planMatchup(my, opp) { if (PLANS[my].beats === opp) return 'WIN'; if (PLANS[opp].beats === my) return 'LOSE'; return 'EVEN'; }
+function planMatchup(my, opp) { if (VARIANTS[my] && VARIANTS[opp]) return variantMatchup(my, opp); if (PLANS[my].beats === opp) return 'WIN'; if (PLANS[opp].beats === my) return 'LOSE'; return 'EVEN'; }
 
 // ---------- player model ----------
 const ATTRS = ['laning', 'farming', 'mechanics', 'teamfight', 'vision', 'mental'];
@@ -1768,6 +1781,7 @@ function lanePoint(lane, s) {
 }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const other = s => s === 'R' ? 'D' : 'R';
+const VAR = (M, s) => M.cfg.style[s].variant, FST = (M, s) => M.cfg.style[s].fight; // แผนหลัก / สไตล์ไฟต์ของฝั่ง s
 const sgn = s => s === 'R' ? 1 : -1;
 const isNight = M => Math.floor(M.t / 300) % 2 === 1;
 const mmss = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
@@ -1823,7 +1837,7 @@ function createMatch(cfg) {
   cfg.style = cfg.style || {};
   for (const sd of ['R', 'D']) {
     const st = cfg.style[sd] = Object.assign({ variant: (cfg.plans && cfg.plans[sd]) || 'PUSH', opening: 'STANDARD', tempo: 'BAL', fight: 'F2B' }, cfg.style[sd] || {});
-    if (!VARIANTS[st.variant]) st.variant = 'PUSH';
+    st.variant = fixVariant(st.variant); st.fight = fixFight(st.fight); if (!OPENINGS[st.opening]) st.opening = 'STANDARD'; if (!TEMPOS[st.tempo]) st.tempo = 'BAL';
   }
   cfg.plans = { R: VARIANTS[cfg.style.R.variant].cat, D: VARIANTS[cfg.style.D.variant].cat };
   const M = {
@@ -1839,7 +1853,7 @@ function createMatch(cfg) {
   };
   const comp = { R: compAnalysis(Object.values(cfg.picks.R), Object.values(cfg.picks.D), cfg.plans.R), D: compAnalysis(Object.values(cfg.picks.D), Object.values(cfg.picks.R), cfg.plans.D) };
   M.comp = comp;
-  const pm = { R: planMatchup(cfg.plans.R, cfg.plans.D), D: planMatchup(cfg.plans.D, cfg.plans.R) }; M.planResult = pm;
+  const pm = { R: variantMatchup(cfg.style.R.variant, cfg.style.D.variant), D: variantMatchup(cfg.style.D.variant, cfg.style.R.variant) }; M.planResult = pm;
   for (const side of ['R', 'D']) {
     const team = S.teams[cfg[side]]; const coach = S.coaches[team.coachId];
     for (let pos = 1; pos <= 5; pos++) {
@@ -1852,7 +1866,7 @@ function createMatch(cfg) {
       if (coach) power *= 1 + (coach.tactic - 70) / 900 + (coach.style === cfg.plans[side] ? 0.025 : 0);
       if (team.id === S.userTeam && typeof staffSkill === 'function') power *= 1 + Math.max(0, staffSkill('analyst') - 50) / 2500;
       if (team.id !== S.userTeam && (cfg.R === S.userTeam || cfg.D === S.userTeam)) { if (aiHard()) power *= 1.04; else if (aiEasy()) power *= 0.95; } // ระดับความยาก AI
-      if (pm[side] === 'WIN') power *= 1.01; else if (pm[side] === 'LOSE') power *= 0.995;
+      if (pm[side] === 'WIN') power *= 1.015; else if (pm[side] === 'LOSE') power *= 0.99;
       if (!isFinite(power)) power = 1;
       const u = {
         id: side + pos, side, pos, pid: p ? p.id : null, pname: p ? p.name : '???', hero, heroName, st, power, mastery: ms.tier,
@@ -1862,7 +1876,6 @@ function createMatch(cfg) {
         dmgDealt: 0, dmgTaken: 0, heal: 0, cs: 0, atkAt: 0, tpAt: 0, tpUntil: 0, tpDest: null, bbAt: 0, wp: -1, wpGoal: -1, itemCd: {}, kit: buildKit(hero), smokeUntil: 0, nextWardAt: 30 + pos * 7
       };
       u.lane = laneFor(side, pos);
-      if (pos === 4 && cfg.style[side].opening === 'SAFELANE') u.lane = laneFor(side, 1);
       if (pos === 4 && cfg.style[side].opening === 'MIDROAM') u.lane = 'mid';
       recalc(M, u); u.hp = u.maxHp; u.mana = u.maxMana;
       M.units.push(u);
@@ -1875,7 +1888,7 @@ function createMatch(cfg) {
     CAMPS_R.forEach((c, i) => { const [x, y] = side === 'R' ? [c[0], c[1]] : MIRROR(c); M.camps.push({ id: side + 'c' + i, side, x, y, type: c[2], creeps: [], stack: 0 }); });
   }
   addLog(M, `เริ่มเกม! ${S.teams[cfg.R].name} (Radiant) vs ${S.teams[cfg.D].name} (Dire) • แพตช์ ${PATCH}`, '#e8d9a8');
-  for (const s of ['R', 'D']) addLog(M, `${S.teams[cfg[s]].name}: แผน ${VARIANTS[cfg.style[s].variant].name} • เปิดเกม ${OPENINGS[cfg.style[s].opening].name}` + (pm[s] === 'WIN' ? ' — ได้เปรียบทางแผน!' : ''), sideCol(s));
+  for (const s of ['R', 'D']) addLog(M, `${S.teams[cfg[s]].name}: แผน ${VARIANTS[cfg.style[s].variant].name} • เปิดเกม ${OPENINGS[cfg.style[s].opening].name}` + ` • ไฟต์ ${FIGHT_STYLES[cfg.style[s].fight].short}` + (pm[s] === 'WIN' ? ' — ได้เปรียบทางแผน!' : ''), sideCol(s));
   return M;
 }
 function laneFor(side, pos) { if (pos === 2) return 'mid'; const safe = side === 'R' ? 'bot' : 'top', off = side === 'R' ? 'top' : 'bot'; return (pos === 1 || pos === 5) ? safe : off; }
@@ -1909,10 +1922,12 @@ function curveMod(M, u) {
   if (u.hero.curve === 'E') v = m < 15 ? 1.08 : m > 30 ? 0.95 : 1.08 - (m - 15) / 15 * 0.13;
   else if (u.hero.curve === 'L') v = m < 15 ? 0.93 : m > 30 ? 1.10 : 0.93 + (m - 15) / 15 * 0.17;
   if (m < 15) v *= c.early; if (m > 30) v *= c.late;
-  const plan = M.cfg.plans[u.side];
-  if (plan === 'GANK') v *= m < 18 ? 1.06 : m > 32 ? 0.97 : 1.02;
-  else if (plan === 'FARM') v *= m < 15 ? 0.97 : m > 30 ? 1.09 : 1.0 + (m - 15) / 15 * 0.05;
-  else if (plan === 'PUSH') v *= (m >= 10 && m <= 30) ? 1.07 : m > 34 ? 0.98 : 1;
+  const vr = VAR(M, u.side);
+  if (vr === 'GANK') v *= m < 20 ? 1.06 : m > 32 ? 0.97 : 1.02;                       // แรงช่วง 0–20
+  else if (vr === 'FARM') v *= m < 15 ? 0.96 : m > 30 ? 1.07 : 0.96 + (m - 15) / 15 * 0.11; // พุ่งหลัง 30 นาที
+  else if (vr === 'PUSH') v *= (m >= 12 && m <= 28) ? 1.04 : m > 34 ? 0.97 : 1;        // แรงช่วง 12–28
+  else if (vr === 'STARVE') v *= m < 12 ? 0.99 : m > 45 ? 1.0 : 1.04;
+  else if (vr === 'SPLIT') v *= m > 40 ? 1.0 : m > 15 ? 1.02 : 1;
   return v;
 }
 function recalc(M, u) {
@@ -2084,6 +2099,7 @@ function towersTick(M, dt) {
     st.atkAt = M.t + 1;
     const dmg = 110 + m * 3.2 + { T1: 0, T2: 15, T3: 25, T4: 30 }[st.type];
     if (tgt.hero) {
+      st.heroTgtUntil = M.t + 1.6; tgt.towerHitAt = M.t; tgt.towerHitBy = st;
       damage(M, st, tgt, dmg, 'tower');
       M.fx.push({ type: 'shot', x1: st.x, y1: st.y, x2: tgt.x, y2: tgt.y, t: M.t, col: st.side === 'R' ? '#a7f3b5' : '#fca5a5', life: 0.3 });
     } else { tgt.hp -= dmg * 1.4; tgt.lastBy = st; }
@@ -2126,7 +2142,7 @@ function campsTick(M, dt) {
       const c = M.camps.find(k => dist(k, u) < 34 && k.creeps.length && k.stack < 4);
       if (!c) continue;
       if ((u.pos >= 4 || (u.stacker && M.t < 900)) && Math.random() < 0.55 + u.st.vision / 300) {
-        c.stack++; spawnCampSet(M, c, m); M.stats.stacks[u.side]++;
+        c.stack++; spawnCampSet(M, c, m); M.stats.stacks[u.side]++; (c.aggro || (c.aggro = {}))[u.id] = M.t + 0.8;
         if (c.stack === 1 || c.stack === 3) addLog(M, `📦 ${u.pname} สแต็กแคมป์${NEUTRAL[c.type].th} (x${c.stack + 1})`, sideCol(u.side), 'farm');
       }
     }
@@ -2134,7 +2150,8 @@ function campsTick(M, dt) {
   // neutral attacks
   for (const c of M.camps) {
     if (!c.creeps.length) continue;
-    const near = M.units.filter(u => !u.dead && dist(u, c) < 26);
+    const ag = c.aggro || {};
+    const near = M.units.filter(u => !u.dead && dist(u, c) < 26 && ag[u.id] > M.t); // ครีปป่าตีเฉพาะคนที่ไปตีมัน (เดินผ่านไม่โดน)
     if (!near.length) { for (const n of c.creeps) n.hp = Math.min(n.maxHp, n.hp + n.maxHp * 0.05 * dt); continue; }
     const dmg = c.creeps.reduce((a, n) => a + n.dmg, 0);
     const victim = near.sort((a, b) => a.hp - b.hp)[0];
@@ -2145,11 +2162,20 @@ function spawnCampSet(M, c, m) {
   const d = NEUTRAL[c.type]; const g = 1.15 + m / 50, h = 1 + m / 35;
   for (let i = 0; i < d.n; i++) c.creeps.push({ camp: c, hp: d.hp * h, maxHp: d.hp * h, dmg: d.dmg * h, gold: d.gold * g / d.n, xp: d.xp * (1 + m / 40) / d.n });
 }
+const campDps = (M, c, u) => c.creeps.reduce((a, n) => a + n.dmg, 0) * armorMul(u.armor) * 0.75;
+// ฮีโร่สู้แคมป์นี้ไหวไหม (กันซัพเลือดน้อยไปตายครีปป่า)
+const campSafe = (M, c, u) => u.hp / u.maxHp > 0.4 && u.hp > campDps(M, c, u) * (u.pos >= 4 ? 10 : 6);
 function neutralDmg(M, src, n, amt) {
+  if (src && src.hero && n.camp) (n.camp.aggro || (n.camp.aggro = {}))[src.id] = M.t + 3;
   n.hp -= amt;
   if (n.hp <= 0) {
     const c = n.camp; c.creeps = c.creeps.filter(x => x !== n); if (!c.creeps.length) c.stack = 0;
-    if (src.hero) { const bf = has(src, 'Battle Fury') ? 1.2 : 1; giveGold(M, src, n.gold * bf); giveXp(src, n.xp); src.cs++; src.lh++; }
+    if (src.hero) {
+      const bf = has(src, 'Battle Fury') ? 1.2 : 1;
+      // Map Starve: ศัตรูยึดป่าเรา (มีวาร์ดใกล้แคมป์) → ฟาร์มในป่าตัวเองได้น้อยลง
+      const starve = c.side === src.side && VAR(M, other(src.side)) === 'STARVE' && M.t > 600 && M.wards.some(w => w.side !== src.side && w.kind === 'obs' && dist(w, c) < 150) ? 0.7 : 1;
+      giveGold(M, src, n.gold * bf * starve); giveXp(src, n.xp * (starve < 1 ? 0.85 : 1)); src.cs++; src.lh++;
+    }
   }
 }
 function runesTick(M) {
@@ -2260,15 +2286,15 @@ function wardsTick(M) {
       continue;
     }
     if (u.fight || u.retreat || M.t < (u.nextWardAt || 0)) continue;
-    const aggro = M.t < M.wardUntil[u.side];
+    const aggro = M.t < M.wardUntil[u.side] || (VAR(M, u.side) === 'STARVE' && M.t > 480); // Map Starve: วาร์ดลึกตลอด
     u.nextWardAt = M.t + (aggro ? 20 : 38) * (1.25 - u.st.vision / 200);
     // 1) เห็นวาร์ดศัตรู (จาก sentry/true sight) → ไปทำลาย
     const seen = M.wards.filter(w => w.side !== u.side && wardRevealed(M, w, u.side) && dist(w, u) < 200);
-    if (seen.length) { const w = seen.sort((a, b) => dist(a, u) - dist(b, u))[0]; u.wardTask = { kind: 'deward', x: w.x, y: w.y, ward: w, until: M.t + 25 }; continue; }
+    if (seen.length) { const w = seen.filter(w => !towerAt(M, other(u.side), w, 10)).sort((a, b) => dist(a, u) - dist(b, u))[0]; if (w) u.wardTask = { kind: 'deward', x: w.x, y: w.y, ward: w, until: M.t + 25 }; continue; }
     // 2) Observer
     const mine = M.wards.filter(w => w.side === u.side && w.kind === 'obs');
     if (M.wardStock[u.side] > 0 && mine.length < 4 + (aggro ? 2 : 0)) {
-      const cand = wardSpotsFor(M, u.side).filter(p => !mine.some(w => Math.hypot(w.x - p.x, w.y - p.y) < 40)).map(p => ({ ...p, sc: p.v - dist(u, p) / 180 })).filter(p => dist(u, p) < (aggro ? 260 : 190)).sort((a, b) => b.sc - a.sc);
+      const cand = wardSpotsFor(M, u.side).filter(p => !mine.some(w => Math.hypot(w.x - p.x, w.y - p.y) < 40) && !towerAt(M, other(u.side), p, 14)).map(p => ({ ...p, sc: p.v - dist(u, p) / 180 })).filter(p => dist(u, p) < (aggro ? 260 : 190)).sort((a, b) => b.sc - a.sc);
       if (cand.length) { const p = cand[0]; u.wardTask = { kind: 'obs', x: p.x, y: p.y, rosh: p.rosh, until: M.t + 30 }; continue; }
     }
     // 3) Sentry ที่จุดวาร์ดยอดนิยมของศัตรู (หลังนาที 4)
@@ -2324,13 +2350,15 @@ function fightScore(M, side, center, R = 200) {
     s += v;
   }
   // tower support
-  const st = M.structs.find(x => x.side === side && x.alive && x.type !== 'RAX' && dist(x, center) < 70); if (st) s *= (1.22 + (st.type === 'T4' || st.type === 'T3' ? 0.35 : 0)) * (M.cfg.plans[side] === 'FARM' ? 1.15 : 1);
+  const st = M.structs.find(x => x.side === side && x.alive && x.type !== 'RAX' && dist(x, center) < 70); if (st) s *= (1.22 + (st.type === 'T4' || st.type === 'T3' ? 0.35 : 0)) * (VAR(M, side) === 'FARM' ? 1.15 : VAR(M, side) === 'COUNTER' ? 1.08 : 1);
+  if (VAR(M, side) === 'SPLIT' && M.units.filter(u => u.side === side && !u.dead && dist(u, center) <= R).length >= 4) s *= 0.98; // Split: ทีมไฟต์ 5v5 อ่อนลง
   return s;
 }
 function decideTeam(M, side) {
-  const plan = M.cfg.plans[side]; const m = M.t / 60; const opp = other(side); const st = M.cfg.style[side];
+  const plan = M.cfg.plans[side]; const m = M.t / 60; const opp = other(side); const st = M.cfg.style[side]; const vr = st.variant, ovr = VAR(M, opp), fs = st.fight;
   const alive = aliveOf(M, side), oppAlive = aliveOf(M, opp), oppDead = 5 - oppAlive.length;
   const nwLead = teamNW(M, side) - teamNW(M, opp);
+  const noBB = oppAlive.length < 5 && M.units.some(u => u.side === opp && u.dead && u.pos <= 2 && u.bank < 200 + u.nw / 13 && u.respawnAt - M.t > 20); // แกนหลักศัตรูตายและไม่มีเงินซื้อชีวิต
   if (side === M.cfg.userSide && M.userOrder && M.t < M.userOrder.until && M.userOrder.type !== 'FARM') { engageCheck(M, side, true); return; }
   // 1) ไฟต์ที่กำลังจะเกิด: ประเมินบุกหรือถอย
   if (engageCheck(M, side, false)) return;
@@ -2343,29 +2371,41 @@ function decideTeam(M, side) {
     const heroes = oppAlive.filter(u => dist(u, tgt) < 100).length;
     const creeps = M.creeps.filter(c => c.side === opp && c.hp > 0 && dist(c, tgt) < 60).length;
     const threat = heroes * 2 + creeps * 0.35 + (tgt.hp < tgt.maxHp * 0.5 ? 1 : 0) + (tgt.type === 'T3' || tgt.type === 'RAX' || lane === 'base' ? 1.5 : 0);
-    if ((heroes >= 2 && threat >= (plan === 'FARM' ? 3 : 4.5) && m > 7) || (heroes >= 1 && lane === 'base')) {
+    if (vr === 'FARM' && tgt.type === 'T1' && m < 20 && heroes < 4) continue; // Stall: ยอมเสียป้อมนอกช่วงต้น-กลางเกม
+    const splitP = ovr === 'SPLIT' && m > 10 && heroes === 1 && lane !== 'mid'; // ตัวแยกดันมาคนเดียว → ต้องวาร์ปกลับไปกัน (เสียรูปขบวน)
+    if ((heroes >= 2 && threat >= (vr === 'FARM' || vr === 'COUNTER' ? 3 : 4.5) && m > 7) || (splitP && threat >= 2.5) || (heroes >= 1 && lane === 'base')) {
       const myS = fightScore(M, side, tgt, 400), opS = fightScore(M, opp, tgt, 160);
-      if (myS > opS * 0.75 || tgt.type === 'T3' || lane === 'base' || tgt.type === 'RAX') { M.orders[side] = { type: 'DEFEND', lane, until: M.t + 18, auto: true, x: tgt.x, y: tgt.y }; useTpTo(M, side, tgt); return; }
+      if (myS > opS * 0.75 || tgt.type === 'T3' || lane === 'base' || tgt.type === 'RAX') { M.orders[side] = { type: 'DEFEND', lane, until: M.t + (splitP ? 14 : 18), auto: true, x: tgt.x, y: tgt.y }; useTpTo(M, side, tgt); if (splitP && Math.random() < 0.3) addLog(M, `↩️ ${tName(M, side)} ต้องวาร์ปกลับกันป้อมจากตัวแยกดัน`, sideCol(side), 'obj'); return; }
+      if (vr === 'COUNTER' && alive.length >= 4 && tgt.type !== 'RAX' && lane !== 'base' && !(cur && cur.type === 'PUSH' && cur.trade)) { // กันไม่ได้ → ไปตีแลกอีกฝั่ง
+        const far = LANE_KEYS.filter(l => l !== lane).sort((a, b) => dist(lanePoint(b, .5), tgt) - dist(lanePoint(a, .5), tgt))[0];
+        M.orders[side] = { type: 'PUSH', lane: far, until: M.t + 30, auto: true, trade: true }; addLog(M, `🔁 ${tName(M, side)} ปล่อยป้อมเลน${LANE_TH[lane]} ไปตีแลกเลน${LANE_TH[far]}`, sideCol(side), 'obj'); return;
+      }
     }
   }
   // 3) roshan
-  if (M.rosh.alive && m >= 13 && alive.length >= 4 && avgLvl(M, side) >= 11 && (oppDead >= 2 || nwLead > 9000 || (plan === 'PUSH' && m > 20 && nwLead > 1500) || (m > 35 && nwLead > 0 && oppDead >= 1))) {
+  if (M.rosh.alive && m >= 13 && alive.length >= 4 && avgLvl(M, side) >= 11 && (oppDead >= 2 || nwLead > 9000 || (vr === 'PUSH' && m > 20 && nwLead > 1500) || (vr === 'STARVE' && m > 15 && nwLead > 3000) || (fs === 'OBJ' && (noBB || oppDead >= 1) && alive.length >= 4) || (m > 35 && nwLead > 0 && oppDead >= 1))) {
     if (!cur || cur.type !== 'ROSHAN') { M.orders[side] = { type: 'ROSHAN', until: M.t + 45, auto: true }; addLog(M, `🐲 ${tName(M, side)} เริ่มตีรอชาน`, sideCol(side), 'obj'); maybeReactRosh(M, opp); }
     return;
   }
   // 4) tormentor
   const T = M.tormentors.filter(t => t.alive).sort((a, b) => dist(a, BASE[side]) - dist(b, BASE[side]))[0];
-  if (T && alive.length >= 4 && m >= 20 && (oppDead >= 1 || nwLead > 4000 || Math.random() < 0.06) && M.units.some(u => u.side === side && !u.shard) && dist(T, BASE[side]) < 460) {
+  if (T && alive.length >= 4 && m >= 20 && (oppDead >= 1 || nwLead > 4000 || Math.random() < (vr === 'STARVE' ? 0.25 : 0.06)) && M.units.some(u => u.side === side && !u.shard) && dist(T, BASE[side]) < 460) {
     M.orders[side] = { type: 'TORMENTOR', until: M.t + 35, auto: true, x: T.x, y: T.y }; addLog(M, `🟦 ${tName(M, side)} ไปตี Tormentor`, sideCol(side), 'obj'); return;
   }
   if (m < 9) { M.orders[side] = { type: 'LANE', until: M.t + 4, auto: true }; return; }
   // 5) push when numbers advantage
-  if (oppDead >= 2 && alive.length >= 3 && alive.length > oppAlive.length) { M.orders[side] = { type: 'PUSH', lane: bestPushLane(M, side), until: M.t + 25, auto: true }; return; }
-  const pushMode = plan === 'PUSH' || (plan === 'FARM' && (m > 26 || nwLead > 16000)) || (plan === 'GANK' && (m > 14 || nwLead > 8000)) || m > 38;
+  if ((oppDead >= 2 || (fs === 'OBJ' && (oppDead >= 1 || noBB))) && alive.length >= 3 && alive.length > oppAlive.length) { // OBJ: เปลี่ยนไฟต์ที่ชนะเป็นป้อมทันที
+    const lane = bestPushLane(M, side); M.orders[side] = { type: 'PUSH', lane, until: M.t + 25, auto: true }; if (fs === 'OBJ') M.objUntil = Object.assign(M.objUntil || {}, { [side]: M.t + 25 }); return;
+  }
+  const pushMode = vr === 'PUSH' || (vr === 'SPLIT' && m > 10) || (vr === 'FARM' && (m > 30 || nwLead > 16000)) || (vr === 'GANK' && (m > 14 || nwLead > 8000)) || (vr === 'STARVE' && (nwLead > 15000 || m > 42)) || (vr === 'COUNTER' && (m > 32 || nwLead > 10000)) || m > 45;
   const hp = alive.reduce((a, u) => a + u.hp / u.maxHp, 0) / Math.max(1, alive.length);
-  if (pushMode && alive.length >= 4 && hp > 0.6 && !(nwLead < -14000 && plan !== 'PUSH')) {
-    const lane = st.variant === 'SPLIT' ? 'mid' : bestPushLane(M, side);
-    M.orders[side] = { type: 'PUSH', lane, until: M.t + 30, auto: true }; return;
+  // Map Starve: ไม่รีบขึ้นไฮกราวด์จนกว่าเงินจะห่าง 15k+ → ยึดป่าศัตรูแทน
+  if (vr === 'STARVE' && m >= 12 && alive.length >= 4 && hp > 0.55 && !(pushMode && nwLead > 15000) && Math.random() < 0.35) { M.orders[side] = { type: 'INVADE', until: M.t + 25, auto: true, starve: true }; return; }
+  if (pushMode && alive.length >= 4 && hp > 0.6 && !(nwLead < -14000 && vr !== 'PUSH')) {
+    const regroup = vr === 'SPLIT' && (nwLead > 6000 || m > 36); // 1-3-1 ได้เปรียบแล้ว/เกมยาว → รวม 5 ปิดเกม
+    let lane = vr === 'SPLIT' && !regroup ? 'mid' : bestPushLane(M, side);
+    if (vr === 'STARVE' && nwLead < 15000) { const t = nextDefStruct(M, opp, lane); if (t && (t.type === 'T3' || t.type === 'RAX')) { M.orders[side] = { type: 'INVADE', until: M.t + 20, auto: true, starve: true }; return; } }
+    M.orders[side] = { type: 'PUSH', lane, until: M.t + 30, auto: true, group: regroup }; return;
   }
   M.orders[side] = { type: 'FARM', until: M.t + 15, auto: true };
 }
@@ -2385,7 +2425,11 @@ function engageCheck(M, side, userControlled) {
   const center = { x: near.reduce((a, e) => a + e.x, 0) / near.length, y: near.reduce((a, e) => a + e.y, 0) / near.length };
   const my = fightScore(M, side, center, 230), op = fightScore(M, opp, center, 230);
   const ratio = my / Math.max(0.01, op);
-  const need = (st.tempo === 'AGGRO' ? 1.08 : st.tempo === 'SAFE' ? 1.35 : 1.2) + (M.t < 540 ? 0.2 : 0) - (st.fight === 'DIVE' ? 0.04 : 0) + (M.cfg.plans[side] === 'FARM' && M.t < 1800 ? 0.06 : 0) - Math.min(0.16, M.hold[side] * 0.012);
+  const vr = st.variant, mm = M.t / 60;
+  const need = (st.tempo === 'AGGRO' ? 1.08 : st.tempo === 'SAFE' ? 1.35 : 1.2) + (M.t < 540 ? 0.2 : 0) - (st.fight === 'DIVE' ? 0.04 : 0) + (st.fight === 'COMBO' ? 0.03 : 0)
+    + (vr === 'FARM' && mm < 30 ? 0.08 : 0) + (vr === 'COUNTER' ? 0.12 : 0)  + (vr === 'STARVE' ? 0.03 : 0) - (vr === 'GANK' && mm < 20 ? 0.04 : 0) - (vr === 'PUSH' && mm >= 12 && mm <= 28 ? 0.03 : 0)
+    - Math.min(0.16, M.hold[side] * 0.012)
+    + (vr === 'SPLIT' && M.t > 600 && !(M.orders[side] && M.orders[side].group) && alive.filter(a => dist(a, center) < 230).length < 4 ? 0.12 : 0); // 1-3-1: ตอนแยกกันอยู่ไม่รับไฟต์ 3v5
   if (ratio >= need) {
     M.hold[side] = 0;
     if (!userControlled || (M.userOrder && ['PUSH', 'DEFEND', 'GROUP'].includes(M.userOrder.type))) {
@@ -2397,7 +2441,7 @@ function engageCheck(M, side, userControlled) {
     }
     return false;
   }
-  if (ratio < 1 / need + (M.cfg.plans[side] === 'FARM' ? 0.2 : 0) && !userControlled) {
+  if (ratio < 1 / need + (vr === 'FARM' ? 0.2 : vr === 'COUNTER' ? -0.08 : vr === 'SPLIT' && M.t > 600 ? 0.12 : 0) && !userControlled) { // Counter: ยืนซ้อนรอสวน ไม่ถอยง่าย
     M.hold[side] = 0;
     const safe = nearestSafe(M, side, center);
     M.orders[side] = { type: 'RETREAT', until: M.t + 7, auto: true, x: safe.x, y: safe.y };
@@ -2423,8 +2467,12 @@ function useTpTo(M, side, tgt) {
 function maybeReactRosh(M, side) {
   const vis = M.units.filter(u => u.side === side).reduce((a, u) => a + u.st.vision, 0) / 5;
   const wardNear = M.wards.some(w => w.side === side && w.kind !== 'sen' && dist(w, roshPit(M)) < 110);
-  const chance = clamp(0.25 + (vis - 80) / 90 + (M.cfg.style[side].variant === 'PICK' ? 0.25 : 0) + (M.t < M.wardUntil[side] ? 0.2 : 0) + (wardNear ? 0.3 : 0), 0.1, 0.92);
+  const chance = clamp(0.25 + (vis - 80) / 90 + (VAR(M, side) === 'STARVE' ? 0.25 : 0) + (M.t < M.wardUntil[side] ? 0.2 : 0) + (wardNear ? 0.3 : 0), 0.1, 0.92);
   if (Math.random() < chance && aliveOf(M, side).length >= 3) {
+    if (VAR(M, side) === 'COUNTER' && side !== M.cfg.userSide && fightScore(M, side, roshPit(M), 400) < fightScore(M, other(side), roshPit(M), 200) * 0.95) { // แลกเป้าหมาย: ปล่อยรอชาน ไปดันป้อมแทน
+      const lane = bestPushLane(M, side); M.orders[side] = { type: 'PUSH', lane, until: M.t + 35, auto: true, trade: true };
+      addLog(M, `🔁 ${tName(M, side)} เห็นการตีรอชาน แต่เลือกไปตีแลกป้อมเลน${LANE_TH[lane]}`, sideCol(side), 'obj'); return;
+    }
     M.orders[side] = { type: 'CONTEST', until: M.t + 35, auto: true };
     addLog(M, `👁️ ${tName(M, side)} เห็นการตีรอชาน! รีบเข้าไปชิง`, sideCol(side), 'obj');
     const P = roshPit(M); useTpTo(M, side, nearestSafe(M, side, P));
@@ -2444,19 +2492,20 @@ function bestPushLane(M, side) {
 function considerGank(M, side) {
   if (M.t < M.nextGank[side]) return;
   const plan = M.cfg.plans[side]; const opp = other(side); const st = M.cfg.style[side];
-  let interval = plan === 'GANK' ? (M.t < 600 ? rand(100, 140) : rand(60, 85)) : rand(150, 230);
+  const vr = st.variant;
+  let interval = vr === 'GANK' ? (M.t < 600 ? rand(100, 140) : rand(60, 85)) : vr === 'STARVE' ? rand(110, 160) : (vr === 'FARM' || vr === 'COUNTER') ? rand(200, 280) : rand(150, 230);
   if (st.opening === 'MIDROAM' && M.t < 480) interval = rand(80, 100);
   interval *= st.tempo === 'AGGRO' ? 0.75 : st.tempo === 'SAFE' ? 1.3 : 1;
   M.nextGank[side] = M.t + interval;
-  const ord = teamOrder(M, side); if (ord && !['FARM', 'LANE'].includes(ord.type) && !(plan === 'GANK' && ord.type === 'PUSH')) return;
-  const maxAllies = plan === 'GANK' || st.variant === 'PICK' ? 1 : 0;
+  const ord = teamOrder(M, side); if (ord && !['FARM', 'LANE'].includes(ord.type) && !(vr === 'GANK' && ord.type === 'PUSH') && !(vr === 'STARVE' && ord.type === 'INVADE')) return;
+  const maxAllies = vr === 'GANK' || st.fight === 'VISION' ? 1 : 0;
   const targets = aliveOf(M, opp).filter(e => !e.retreat && aliveOf(M, opp).filter(a => a !== e && dist(a, e) < 120).length <= maxAllies && !(M.t < 600 && M.structs.some(s => s.side === opp && s.alive && s.type !== 'RAX' && dist(s, e) < 55)));
   if (!targets.length) return;
   targets.sort((a, b) => (a.pos - b.pos) * 0.3 + (a.hp / a.maxHp - b.hp / b.maxHp));
   const tgt = targets[0];
-  const n = M.t < 600 ? 2 : plan === 'GANK' ? 4 : 3;
+  const n = M.t < 600 ? 2 : vr === 'GANK' ? 4 : 3;
   let gankers = aliveOf(M, side).filter(u => !u.retreat && !u.fight && u.hp / u.maxHp > 0.45).sort((a, b) => (b.pos >= 4) - (a.pos >= 4) || dist(a, tgt) - dist(b, tgt));
-  if (M.t < 600) gankers = gankers.filter(g => g.pos === 4 || g.pos === 2 || g.pos === 3).slice(0, plan === 'GANK' ? 3 : 2); else gankers = gankers.filter(g => g.pos !== 1).slice(0, n);
+  if (M.t < 600) gankers = gankers.filter(g => (g.pos === 4 || g.pos === 2 || g.pos === 3)).slice(0, vr === 'GANK' || st.opening === 'MIDROAM' ? 3 : 2); else gankers = gankers.filter(g => g.pos !== 1).slice(0, n);
   if (gankers.length < 2) return;
   const guards = aliveOf(M, opp).filter(a => a !== tgt && dist(a, tgt) < 120).length; if (gankers.length < guards + 2) return;
   const smoke = M.t >= 300;
@@ -2473,19 +2522,30 @@ function laneSpot(M, u, lane) {
   // อย่าเข้าระยะป้อมศัตรูถ้าไม่มีครีปตัวเองนำ
   const et = nextDefStruct(M, other(u.side), lane);
   if (et) { const lim = et.s - sgn(u.side) * 0.075; if ((s - lim) * sgn(u.side) > 0 && !M.creeps.some(c => c.side === u.side && c.lane === lane && dist(c, et) < 50)) s = lim; }
-  const p = lanePoint(lane, s); const side = (u.pos % 2 ? 1 : -1) * 5 * sgn(u.side);
+  let p = lanePoint(lane, s);
+  // ห้ามยืนในระยะป้อมศัตรู เว้นแต่ครีปเรากำลังรับป้อม และเลือดยังดี
+  const tw = towerAt(M, other(u.side), p, 6);
+  if (tw && !(towerTanked(M, tw, u.side) && u.hp / u.maxHp > 0.5 && M.t > 240)) { for (let i = 0; i < 25 && dist(p, tw) < towerR(tw) + 6; i++) { s -= sgn(u.side) * 0.006; p = lanePoint(lane, s); } }
+  const side = (u.pos % 2 ? 1 : -1) * 5 * sgn(u.side);
   return { x: p.x + side * 0.6, y: p.y + side * 0.4 };
 }
 function unitGoal(M, u) {
   if (u.retreat) return FOUNTAIN[u.side];
-  if (u.gankTarget && M.t < u.gankUntil) { const tg = M.units.find(x => x.id === u.gankTarget); if (tg && !tg.dead) return { x: tg.x, y: tg.y }; u.gankTarget = null; }
+  if (u.avoidUntil > M.t && u.avoidFrom && u.avoidFrom.alive) return towerEscape(M, u, u.avoidFrom);
+  if (u.gankTarget && M.t < u.gankUntil) { const tg = M.units.find(x => x.id === u.gankTarget); if (tg && !tg.dead && !(underEnemyTower(M, u, tg) && !diveOK(M, u, tg))) return { x: tg.x, y: tg.y }; u.gankTarget = null; u.smokeUntil = 0; }
   let ord = teamOrder(M, u.side);
   if (ord && (ord.type === 'ENGAGE' || ord.type === 'RETREAT') && dist(u, ord) > (M.t < 900 ? 200 : 380)) ord = null;
   if (ord) {
     if (ord.type === 'ENGAGE') return { x: ord.x + (u.hero.ranged ? -sgn(u.side) * 8 : 0), y: ord.y };
     if (ord.type === 'RETREAT') return { x: ord.x, y: ord.y };
     if (ord.type === 'PUSH') {
-      if (M.cfg.style[u.side].variant === 'SPLIT' && (u.pos === 1 || u.pos === 3) && M.t > 600) { const sl = laneFor(u.side, u.pos); return laneSpot(M, u, sl === ord.lane ? (sl === 'top' ? 'bot' : 'top') : sl); }
+      if (M.cfg.style[u.side].variant === 'SPLIT' && (u.pos === 1 || u.pos === 3) && M.t > 600 && !ord.group && !ord.trade) { const sl = laneFor(u.side, u.pos); return laneSpot(M, u, sl === ord.lane ? (sl === 'top' ? 'bot' : 'top') : sl); }
+      if (VAR(M, u.side) === 'SPLIT' && M.t > 600 && ord.lane === 'mid' && !ord.group) { // 3 คนกลาง: คุมพื้นที่ ไม่ดันเข้าไปสู้ 3v5
+        const fs = frontS(M, u.side, 'mid'), fp = lanePoint('mid', fs);
+        const foes = M.units.filter(e => e.side !== u.side && !e.dead && dist(e, fp) < 170 && visibleTo(M, u.side, e)).length;
+        const mates = M.units.filter(x => x.side === u.side && !x.dead && dist(x, fp) < 170).length;
+        if (foes >= 3 && foes > mates) { const p = lanePoint('mid', clamp(fs - sgn(u.side) * 0.12, 0.05, 0.95)); return { x: p.x + (u.pos - 3) * 5, y: p.y }; }
+      }
       return laneSpot(M, u, ord.lane);
     }
     if (ord.type === 'INVADE') { const c = CAMPS[other(u.side)][(u.pos + Math.floor(M.t / 20)) % 5]; return { x: c[0], y: c[1] }; }
@@ -2519,8 +2579,8 @@ function unitGoal(M, u) {
     if (!u.farmUntil || M.t > u.farmUntil || (u.farmSpot && u.farmSpot.camp && !u.farmSpot.camp.creeps.length)) {
       u.farmUntil = M.t + rand(18, 30);
       const opp = other(u.side);
-      const lanes = LANE_KEYS.map(l => { const fs = frontS(M, u.side, l); const p = lanePoint(l, fs); const danger = M.units.filter(o => o.side === opp && !o.dead && dist(o, p) < 130).length; const waves = M.creeps.filter(c => c.side === opp && c.lane === l && c.hp > 0).length; return { l, v: waves * 0.25 + (u.side === 'R' ? 1 - fs : fs) * 0.6 - danger * (M.cfg.plans[u.side] === 'FARM' ? 1.8 : 0.9) + (l === u.lane ? 0.15 : 0) - dist(u, p) / 400 }; }).sort((a, b) => b.v - a.v);
-      const camps = M.camps.filter(c => c.creeps.length && (c.side === u.side || (M.cfg.style[u.side].tempo === 'AGGRO' && u.pos <= 2))).map(c => ({ c, v: c.creeps.length * 0.25 + c.stack * 0.5 - dist(u, c) / 260 - (c.side !== u.side ? 0.4 : 0) + (M.cfg.plans[u.side] === 'FARM' ? 0.25 : 0) - M.units.filter(o => o.side === opp && !o.dead && dist(o, c) < 130).length * 0.8 })).sort((a, b) => b.v - a.v);
+      const lanes = LANE_KEYS.map(l => { const fs = frontS(M, u.side, l); const p = lanePoint(l, fs); const danger = M.units.filter(o => o.side === opp && !o.dead && dist(o, p) < 130).length; const waves = M.creeps.filter(c => c.side === opp && c.lane === l && c.hp > 0).length; return { l, v: waves * 0.25 + (u.side === 'R' ? 1 - fs : fs) * 0.6 - danger * (VAR(M, u.side) === 'FARM' ? 1.8 : 0.9) + (l === u.lane ? 0.15 : 0) - dist(u, p) / 400 }; }).sort((a, b) => b.v - a.v);
+      const camps = M.camps.filter(c => c.creeps.length && campSafe(M, c, u) && (c.side === u.side || ((M.cfg.style[u.side].tempo === 'AGGRO' || VAR(M, u.side) === 'STARVE') && u.pos <= 3 && M.t > 600))).map(c => ({ c, v: c.creeps.length * 0.25 + c.stack * 0.5 - dist(u, c) / 260 - (c.side !== u.side ? 0.4 : 0) + (VAR(M, u.side) === 'FARM' ? 0.25 : 0) - M.units.filter(o => o.side === opp && !o.dead && dist(o, c) < 130).length * 0.8 })).sort((a, b) => b.v - a.v);
       u.farmSpot = (camps.length && (camps[0].v > lanes[0].v || Math.random() < 0.3)) ? { camp: camps[0].c } : { lane: lanes[0].l };
     }
     if (u.farmSpot.lane) return laneSpot(M, u, u.farmSpot.lane);
@@ -2547,7 +2607,19 @@ function moveTo(M, u, goal, dt, speedMul = 1) {
     if (u.wp >= 0) { W = NAVG.nodes[u.wp]; if (dist(W, goal) < d - 4) { tx = W.x; ty = W.y; } }
   } else u.wp = -1;
   const dd = Math.hypot(tx - u.x, ty - u.y); if (dd < 0.01) return;
-  const k = Math.min(1, sp / dd); u.x += (tx - u.x) * k; u.y += (ty - u.y) * k;
+  const k = Math.min(1, sp / dd); let nx = u.x + (tx - u.x) * k, ny = u.y + (ty - u.y) * k;
+  // เดินอ้อมระยะป้อมศัตรู (ไม่เดินทะลุป้อมตอนถอย/ย้ายเลน) — ยกเว้นกำลังไฟต์ หรือครีปเรากำลังรับป้อม
+  if (!u.fight && !u.aegis) {
+    const tw = towerAt(M, other(u.side), { x: nx, y: ny }, 6);
+    if (tw && !(towerTanked(M, tw, u.side) && u.hp / u.maxHp > 0.5 && !u.retreat) && dist({ x: nx, y: ny }, tw) < dist(u, tw) + 0.01) {
+      const rx = u.x - tw.x, ry = u.y - tw.y, rl = Math.max(0.01, Math.hypot(rx, ry));
+      const t1 = { x: -ry / rl, y: rx / rl }, gx = goal.x - u.x, gy = goal.y - u.y; const sg = (t1.x * gx + t1.y * gy) >= 0 ? 1 : -1;
+      const out = rl < towerR(tw) + 6 ? 0.6 : 0.15; // อยู่ในระยะแล้ว → ออกก่อน, ขอบระยะ → เดินเลียบ
+      let vx = t1.x * sg * (1 - out) + rx / rl * out, vy = t1.y * sg * (1 - out) + ry / rl * out; const vl = Math.max(0.01, Math.hypot(vx, vy));
+      nx = u.x + vx / vl * sp; ny = u.y + vy / vl * sp;
+    }
+  }
+  u.x = nx; u.y = ny;
 }
 
 // =====================================================================
@@ -2565,6 +2637,18 @@ function damage(M, src, tgt, amount, kind = 'phys') {
   if (kind === 'phys' && has(tgt, 'Butterfly') && Math.random() < 0.3) return 0;
   const pm = M.planResult[tgt.side] === 'WIN' ? 0.99 : M.planResult[tgt.side] === 'LOSE' ? 1.005 : 1;
   amount *= M.comp[tgt.side].mod.taken * pm;
+  if (tgt.initSide && tgt.initSide !== tgt.side && M.t - tgt.initAt < 8 && VAR(M, tgt.side) === 'COUNTER') amount *= 0.85; // Counter: ลดเบิร์สต์จากการโดนเปิดก่อน
+  if (VAR(M, tgt.side) === 'COUNTER' && teamNW(M, tgt.side) - teamNW(M, other(tgt.side)) < -3000) amount *= 0.95;   // ลดความเสียหายตอนเป็นฝ่ายตาม
+  if (src && src.hero) {
+    if (src.initSide && M.t - src.initAt < 9) {
+      const enemyOpened = src.initSide !== src.side;
+      if (VAR(M, src.side) === 'COUNTER' && enemyOpened) amount *= 1.06;
+      if (FST(M, src.side) === 'COMBO') amount *= enemyOpened ? (src.lvl >= 6 ? 1.15 : 1.06) : 0.97;                   // Wombo: แรงมากตอนศัตรูพุ่งเข้าใส่ • โดนหลอกให้เปิดเองจะเสียเปรียบ
+    }
+    if (VAR(M, src.side) === 'PUSH' && VAR(M, tgt.side) === 'FARM' && M.t < 1800) amount *= 1.04;                    // Deathball จบเกมก่อนของครบ
+    if (VAR(M, src.side) === 'SPLIT' && VAR(M, tgt.side) === 'PUSH' && alliesNear(M, src, 120).length <= 1) amount *= 1.12; // ตัวแยกดันชนะ 1v1 ตัวที่ถูกส่งมากัน
+    if (VAR(M, src.side) === 'COUNTER' && VAR(M, tgt.side) === 'GANK' && tgt.gankTarget) amount *= 1.08;                // สวนกลับคนที่มาแก๊ง
+  }
   if (kind === 'phys' || kind === 'tower') amount *= armorMul(tgt.armor);
   else if (kind === 'magic') amount *= 0.75;
   if (src.hero) {
@@ -2608,7 +2692,7 @@ function killUnit2(M, v, killer, vStreak) {
   M.kills[killer.side]++; killer.k++; killer.streak++;
   (M.clash || (M.clash = { R: 0, D: 0, last: 0, nw0: teamNW(M, 'R') - teamNW(M, 'D') }))[killer.side]++; M.clash.last = M.t;
   const comeback = clamp(1 + (teamNW(M, v.side) - teamNW(M, killer.side)) / 50000, 0.55, 1.7);
-  const bounty = (200 + v.lvl * 14 + Math.min(5, vStreak) * 60) * comeback * (M.cfg.plans[killer.side] === 'GANK' && M.t < 1500 ? 1.2 : 1);
+  const bounty = (200 + v.lvl * 14 + Math.min(5, vStreak) * 60) * comeback * (VAR(M, killer.side) === 'GANK' && M.t < 1500 ? 1.25 : 1);
   giveGold(M, killer, bounty); giveXp(killer, (90 + v.lvl * 16) * comeback);
   const assists = M.units.filter(a => a.side === killer.side && a !== killer && !a.dead && (dist(a, v) < 130 || (v.lastHitBy[a.id] && M.t - v.lastHitBy[a.id] < 12)));
   assists.forEach(a => { a.a++; giveGold(M, a, (Math.round(260 / Math.max(1, assists.length)) + 60) * comeback); giveXp(a, 80 * comeback); });
@@ -2707,6 +2791,7 @@ function combatTick(M, dt) {
     if (!es.length) { if (u.fight && !enemiesNear(M, u, 140).length) u.fight = false; continue; }
     if (u.fight) continue;
     let go = aggressive(M, u) || es.some(e => e.fight && dist(e, u) < 40);
+    if (go && underEnemyTower(M, u, es[0]) && !diveOK(M, u, es[0]) && !es.some(e => e.fight && dist(e, u) < 25)) go = false; // ไม่วิ่งตามเข้าป้อม
     if (!go) {
       const weak = es.find(e => e.hp / e.maxHp < 0.25 && !underEnemyTower(M, u, e));
       if (weak && u.hp / u.maxHp > 0.6 && alliesNear(M, u, 80).length + 1 >= enemiesNear(M, weak, 80).length) go = true;
@@ -2719,18 +2804,29 @@ function combatTick(M, dt) {
           const smoked = M.t < u.smokeUntil;
           const warded = M.wards.some(w => w.side === tg.side && w.kind !== 'sen' && dist(w, u) < 92);
           const vis = (tg.st.vision + tg.st.mental) / 2, gv = (u.st.vision + u.st.mechanics) / 2;
-          const esc = clamp(0.2 + (warded && !smoked ? 0.25 : 0) + (smoked ? -0.08 : 0) + (M.t < M.wardUntil[tg.side] ? 0.1 : 0) + (M.cfg.style[tg.side].variant === 'PICK' ? 0.06 : 0) - (M.cfg.style[u.side].variant === 'PICK' ? 0.08 : 0) + (vis - gv) / 70 - (M.cfg.plans[u.side] === 'GANK' ? (M.cfg.plans[tg.side] === 'FARM' ? 0.14 : 0.07) : 0) + (isNight(M) ? -0.04 : 0) + (tg.kit[1].id === 'DASH' && M.t >= tg.kit[1].readyAt ? 0.12 : 0), 0.03, 0.65);
-          if (Math.random() < esc) { tg.retreat = true; if (tg.kit[1].id === 'DASH') castSkill(M, tg, tg.kit[1], null); addLog(M, `🏃 ${tg.pname} ${warded ? 'เห็นแก๊งจากวาร์ด' : 'ไหวตัวทัน'} หนีรอด!`, '#cbd5e1', 'gank'); M.units.filter(g => g.gankTarget === tg.id).forEach(g => { g.gankTarget = null; g.smokeUntil = 0; }); continue; }
+          const gv2 = VAR(M, u.side), tv = VAR(M, tg.side), early = M.t < 480;
+          const esc = clamp(0.2 + (warded && !smoked ? 0.25 : 0) + (smoked ? -0.08 : 0) + (M.t < M.wardUntil[tg.side] ? 0.1 : 0)
+            + (FST(M, tg.side) === 'VISION' ? 0.06 : 0) - (FST(M, u.side) === 'VISION' ? 0.08 : 0) + (vis - gv) / 70
+            - (gv2 === 'GANK' ? ((tv === 'SPLIT' || tv === 'STARVE') ? 0.06 : 0.05) : 0)          // Gank ชนะทางตัวแยกดัน/ทีมที่ยืนคุมโซนห่างกัน
+            - (tv === 'STARVE' && alliesNear(M, tg, 120).length === 0 ? 0.05 : 0) + (tv === 'SPLIT' && (tg.pos === 1 || tg.pos === 3) ? (gv2 === 'GANK' || FST(M, u.side) === 'VISION' ? -0.05 : 0.1) : 0) // ตัวแยกดันระวังตัว — โดนจับได้เฉพาะทีมสายแก๊ง/ดักจับ
+            + (tv === 'COUNTER' ? 0.1 : 0)                                                         // Counter/Bait: แก๊งแล้วโดนสวน
+            + (early && tg.pos === 1 && M.cfg.style[tg.side].opening === 'SAFELANE' ? 0.12 : 0)    // ซัพ 5 ค้ำแครี่
+            - (early && (tg.pos === 3 || tg.pos === 4) && M.cfg.style[tg.side].opening === 'OFFLANE' ? 0.08 : 0) // ออฟเลนดันลึกเสี่ยงโดนซ้อน
+            + (isNight(M) ? -0.04 : 0) + (tg.kit[1].id === 'DASH' && M.t >= tg.kit[1].readyAt ? 0.12 : 0), 0.03, 0.7);
+          if (Math.random() < esc && VAR(M, tg.side) === 'COUNTER' && alliesNear(M, tg, 110).length >= 1 && Math.random() < 0.6) { // เหยื่อล่อ: ทีมซ้อนรอสวนกลับ
+            addLog(M, `🪤 ${tName(M, tg.side)} วางเหยื่อล่อ — สวนกลับคนที่มาแก๊ง!`, sideCol(tg.side), 'gank');
+            for (const x of M.units.filter(x => !x.dead && x.side === tg.side && dist(x, tg) < 120)) { x.fight = true; x.initSide = u.side; x.initAt = M.t; }
+          } else if (Math.random() < esc) { tg.retreat = true; if (tg.kit[1].id === 'DASH') castSkill(M, tg, tg.kit[1], null); addLog(M, `🏃 ${tg.pname} ${warded ? 'เห็นแก๊งจากวาร์ด' : 'ไหวตัวทัน'} หนีรอด!`, '#cbd5e1', 'gank'); M.units.filter(g => g.gankTarget === tg.id).forEach(g => { g.gankTarget = null; g.smokeUntil = 0; }); continue; }
           if (smoked && !buff(M, tg, 'BKB')) tg.stunUntil = Math.max(tg.stunUntil, M.t + 0.8);
         }
       }
       const center = { x: (u.x + es[0].x) / 2, y: (u.y + es[0].y) / 2 };
       const joiners = M.units.filter(x => !x.dead && !x.retreat && x.tpUntil <= M.t && dist(x, center) < 115);
-      for (const x of joiners) { x.fight = true; x.smokeUntil = 0; }
+      for (const x of joiners) { if (!x.fight) { x.initSide = u.side; x.initAt = M.t; } x.fight = true; x.smokeUntil = 0; } // จำว่าใครเป็นฝ่ายเปิดไฟต์
     } else if (M.t >= u.atkAt && M.t < 900) {
       // laning harass: ตีโต้ตอบตามสกิลเลน (ดึงอะกรอครีป)
       const e = es[0]; const lan = (u.st.laning - e.st.laning) / 40;
-      if (Math.random() < 0.12 + lan * 0.08 && u.hp / u.maxHp > 0.5 && dist(u, e) < (u.hero.ranged ? 40 : 18)) {
+      if (Math.random() < 0.12 + lan * 0.08 && u.hp / u.maxHp > 0.5 && dist(u, e) < (u.hero.ranged ? 40 : 18) && !towerAt(M, other(u.side), u, 2) && !towerAt(M, other(u.side), e, 0)) {
         u.atkAt = M.t + u.atkInt; damage(M, u, e, u.atk * 0.7 * clamp(1 + lan, 0.6, 1.5), 'phys'); u.aggroUntil = M.t + 2;
         if (u.kit[0].id === 'NUKE' && u.mana > u.maxMana * 0.6 && Math.random() < 0.25) castSkill(M, u, u.kit[0], e);
       }
@@ -2747,6 +2843,7 @@ function combatTick(M, dt) {
     }
     const tgt = pickTarget(M, u);
     if (!tgt) { u.fight = false; continue; }
+    if (u.towerHitAt > M.t - 1.2 && u.towerHitBy && u.towerHitBy.alive && !diveOK(M, u, tgt)) { u.fight = false; u.avoidUntil = M.t + 2.5; u.avoidFrom = u.towerHitBy; u.gankTarget = null; continue; } // โดนป้อมยิงและไม่คุ้ม → ถอยออกจากระยะป้อม
     const fightSize = enemiesNear(M, u, 90).length;
     useItems(M, u, tgt, fightSize);
     // skills (ความไวตามกลไก)
@@ -2785,7 +2882,8 @@ function farmTick(M, dt) {
     const laning = M.t < 540 && !pushing;
     const range = u.hero.ranged ? 38 : 13;
     // neutral camp
-    const camp = M.camps.find(c => c.creeps.length && dist(c, u) < 24);
+    let camp = M.camps.find(c => c.creeps.length && dist(c, u) < 24);
+    if (camp && !campSafe(M, camp, u)) { if (u.farmSpot && u.farmSpot.camp === camp) { u.farmSpot = null; u.farmUntil = 0; } if ((camp.aggro || {})[u.id] > M.t) { u.avoidUntil = 0; } camp = null; }
     if (camp && !laning) { const n = camp.creeps[0]; u.atkAt = M.t + u.atkInt; const cleave = has(u, 'Battle Fury') ? 1.5 : (u.kit[1].id === 'AOE' ? 1.25 : 1); hitAny(M, u, n, u.atk * cleave * (u.pos >= 4 ? 0.8 : 1)); if (u.kit[1].id === 'AOE' && u.mana > u.maxMana * 0.5 && M.t >= u.kit[1].readyAt && camp.creeps.length >= 2) { u.mana -= u.kit[1].mana * 0.6; u.kit[1].readyAt = M.t + skillCd(M, u, u.kit[1]); camp.creeps.slice().forEach(nn => hitAny(M, u, nn, skillDmg(M, u, u.kit[1]) * 0.8)); M.fx.push({ type: 'ring', x: camp.x, y: camp.y, t: M.t, col: '#f97316', life: 0.6, r0: 6, r1: 22 }); } continue; }
     // enemy creeps
     let tgt = null, td = 1e9;
@@ -2800,45 +2898,74 @@ function farmTick(M, dt) {
     // structures (when pushing)
     if (pushing || M.t > 540) {
       const st = M.structs.find(s => s.alive && s.side !== u.side && dist(s, u) < range + 10 && !(s.type === 'ANC' && M.structs.some(x => x.side === s.side && x.type === 'T4' && x.alive)));
+      if (st && st.type !== 'RAX' && st.type !== 'ANC' && !towerTanked(M, st, u.side) && st.hp > st.maxHp * 0.15 && !(u.hp / u.maxHp > 0.7 && M.t > 1500 && !M.units.some(e => e.side === st.side && !e.dead && dist(e, st) < 90))) { if (st.heroTgtUntil > M.t && dist(u, st) < towerR(st)) { u.avoidUntil = M.t + 2; u.avoidFrom = st; } continue; } // ไม่ตีป้อมเปล่า ๆ ตอนไม่มีครีปรับ
       if (st) { u.atkAt = M.t + u.atkInt; structureDmg(M, st, u.atk * armorMul(st.armor) * M.comp[u.side].mod.siege * siegeMod(M, u.side, st.lane) * (M.t < M.glyphUntil[st.side] ? 0 : 1) * (buff(M, u, 'ILLU') ? 1.4 : 1), u.side, u); }
     }
   }
 }
-const siegeMod = (M, s, lane) => (M.cfg.style[s].variant === 'PUSH' ? 1.12 : 1) * (M.cfg.style[s].variant === 'SPLIT' && lane !== 'mid' ? 1.3 : 1) * (M.cfg.style[s].fight === 'POKE' ? 1.08 : 1) * (M.t < 600 ? 0.7 : 1);
+const siegeMod = (M, s, lane) => {
+  const vr = VAR(M, s), st = M.cfg.style[s], early = M.t < 600; let m = 1;
+  if (vr === 'PUSH') m *= 1.15;                                   // Deathball: ดันป้อมไว +15%
+  if (vr === 'SPLIT' && lane !== 'mid') m *= 1.4;                 // Split: ป้อมนอก/เลนข้าง +30% (+ดึงเวลา)
+  if (vr === 'PUSH' && VAR(M, other(s)) === 'SPLIT' && M.t > 600 && M.units.some(e => e.side === other(s) && !e.dead && (e.pos === 1 || e.pos === 3) && M.structs.some(t => t.side === s && t.alive && t.lane !== lane && dist(t, e) < 90))) m *= 0.8; // Deathball โดนดึงเวลา: ต้องหันกลับไปกันบ้าน
+  if (st.fight === 'POKE') m *= 1.08;                             // Kite & Siege
+  if (st.fight === 'OBJ' && ((M.objUntil && M.objUntil[s] > M.t) || aliveOf(M, other(s)).length < 5)) m *= 1.12; // OBJ: ตีป้อมทันทีหลังชนะไฟต์
+  if (early) m *= (st.opening === 'OFFLANE' && lane === laneFor(other(s), 1)) ? 1.0 : 0.7; // ออฟเลนกดดัน: ป้อมเลนปลอดภัยศัตรูแตกไว
+  if (early && M.cfg.style[other(s)].opening === 'STACK' && lane === laneFor(other(s), 3)) m *= 1.3;          // เลนที่ศัตรูทิ้งไว้แตกไว
+  return m;
+};
 function nearestEnemy(M, u) { let best = null, bd = 1e9; for (const e of M.units) if (e.side !== u.side && !e.dead) { const d = dist(e, u); if (d < bd) { bd = d; best = e; } } return best && bd < 140 ? best : null; }
-// แผนชนะทาง (Triangle): FARM ตั้งรับใต้ป้อมชนะ PUSH • PUSH รวมกลุ่มชนะ GANK • GANK จับตัวเดี่ยวชนะ FARM
+// ตัวคูณดาเมจตามการจับคู่แผนหลัก (ผลเชิงพฤติกรรมอยู่ใน decideTeam/considerGank)
 function planCounter(M, src, tgt) {
-  const ps = M.cfg.plans[src.side], pt = M.cfg.plans[tgt.side];
-  if (ps === 'FARM' && pt === 'PUSH' && M.structs.some(s => s.side === src.side && s.alive && s.type !== 'RAX' && dist(s, src) < 130)) return 1.28;
-  if (ps === 'PUSH' && pt === 'FARM' && M.structs.some(s => s.side === tgt.side && s.alive && s.type !== 'RAX' && dist(s, tgt) < 130)) return 0.85;
-  if (ps === 'PUSH' && pt === 'GANK' && alliesNear(M, src, 120).length >= 3) return 1.12;
-  if (ps === 'GANK' && pt === 'FARM' && alliesNear(M, tgt, 120).length <= 1) return 1.15;
+  const vs = VAR(M, src.side), vt = VAR(M, tgt.side);
+  const nearTower = side => M.structs.some(s => s.side === side && s.alive && s.type !== 'RAX' && dist(s, side === src.side ? src : tgt) < 130);
+  if (vs === 'FARM' && vt === 'PUSH' && nearTower(src.side)) return 1.06;          // Stall ยังพอกันใต้ป้อมได้บ้าง
+  if (vs === 'GANK' && (vt === 'SPLIT' || vt === 'STARVE') && alliesNear(M, tgt, 120).length <= 1) return 1.05; // จับตัวที่อยู่เดี่ยว
+  if (vs === 'STARVE' && vt === 'COUNTER' && M.t > 1500) return 1.04;              // บีบจนอีกฝั่งต้องเปิดพลาด
+  if (vs === 'FARM' && vt === 'COUNTER' && M.t > 1500) return 1.08;                // ของครบแล้วไม่ต้องรอใครเปิด
   return 1;
 }
 function styleDmgMod(M, src, tgt) {
   const a = M.cfg.style[src.side], b = M.cfg.style[tgt.side]; let m = 1;
-  const fa = FIGHT_STYLES[a.fight], fb = FIGHT_STYLES[b.fight];
-  if (fa.beats === b.fight) m *= 1.05; else if (fb.beats === a.fight) m *= 0.96;
-  if (a.fight === 'DIVE' && tgt.pos <= 2) m *= 1.06;
-  if (a.fight === 'POKE') m *= src.hero.ranged ? 1.08 : 0.97;
-  if (b.fight === 'F2B' && tgt.pos <= 2) m *= 0.93;
+  const mu = fightMatchup(a.fight, b.fight); if (mu === 'WIN') m *= 1.05; else if (mu === 'LOSE') m *= 0.955;
+  if (a.fight === 'DIVE' && (tgt.pos <= 2 || tgt.kit[3].id === 'R_save' || tgt.kit[0].id === 'HEAL')) m *= 1.06 * (M.comp[tgt.side].mod.burst < 0.9 ? 0.96 : 1); // ตัวแบก/ตัวเซฟ • ศัตรูมีเซฟแน่นจะได้น้อยลง
+  if (a.fight === 'POKE') m *= src.hero.ranged ? 1.05 : 0.95;
+  if (b.fight === 'F2B' && tgt.pos <= 2) m *= 0.95;                // แครี่รับดาเมจลดลง
+  if (a.fight === 'VISION') { const n = alliesNear(M, tgt, 90).length; m *= n === 0 ? 1.12 : n === 1 ? 1.04 : n >= 3 ? 0.97 : 1; } // ตัวหลุดตำแหน่ง vs ทีมเกาะกลุ่ม
   if (a.tempo === 'AGGRO') m *= 1.03; else if (a.tempo === 'SAFE') m *= 0.98;
   if (b.tempo === 'AGGRO') m *= 1.03; else if (b.tempo === 'SAFE') m *= 0.98;
   return m;
 }
-const retreatAt = (M, u, fighting) => { const t = M.cfg.style[u.side].tempo; return (t === 'SAFE' ? 0.34 : t === 'AGGRO' ? 0.16 : fighting ? 0.24 : 0.3); };
+const retreatAt = (M, u, fighting) => { const t = M.cfg.style[u.side].tempo; return (t === 'SAFE' ? 0.34 : t === 'AGGRO' ? 0.16 : fighting ? 0.24 : 0.3) + (u.pos === 3 && M.t < 600 && M.cfg.style[u.side].opening === 'STACK' ? 0.14 : 0); };
 const underEnemyTower = (M, u, e) => M.structs.some(s => s.alive && s.side !== u.side && s.type !== 'RAX' && s.type !== 'ANC' && dist(s, e) < 60);
+// ----- กันฮีโร่เดินไปตายใต้ป้อม -----
+const towerR = st => st.type === 'T4' ? 52 : 58;
+const towerAt = (M, side, p, pad = 0) => M.structs.find(s => s.alive && s.side === side && s.type !== 'RAX' && s.type !== 'ANC' && dist(s, p) < towerR(s) + pad);
+// ป้อมกำลังยิงครีปเราอยู่ (มีครีปรับดาเมจแทน) และไม่ได้เล็งฮีโร่
+const towerTanked = (M, st, mySide) => !(st.heroTgtUntil > M.t) && M.creeps.filter(c => c.side === mySide && c.hp > 0 && dist(c, st) < towerR(st) - 4).length >= 2;
+function diveOK(M, u, e) {
+  const st = towerAt(M, e.side, e, 4) || towerAt(M, e.side, u, 0); if (!st) return true;
+  if (u.aegis || st.hp < st.maxHp * 0.18 || M.t < M.glyphUntil[other(st.side)]) return true;
+  const hpU = u.hp / u.maxHp, hpE = e.hp / e.maxHp, ad = aliveOf(M, u.side).length - aliveOf(M, e.side).length;
+  if (towerTanked(M, st, u.side) && hpU > 0.45) return true;
+  if (ad >= 2 && hpU > 0.4) return true;                 // ได้เปรียบคนชัดเจน
+  if (hpE < 0.22 && hpU > 0.55 && u.hp > (110 + M.t / 60 * 3.2) * 4) return true; // เก็บคิลได้ก่อนโดนป้อมยิงตาย
+  return false;
+}
+// จุดถอยออกจากระยะป้อม (ไปทางฐานตัวเอง)
+function towerEscape(M, u, st) { const rx = u.x - st.x, ry = u.y - st.y, rl = Math.hypot(rx, ry); if (rl > 6) return { x: st.x + rx / rl * (towerR(st) + 18), y: st.y + ry / rl * (towerR(st) + 18) }; const B = BASE[u.side]; const d = Math.max(1, dist(st, B)); const k = Math.min(1, (towerR(st) + 16) / d); const dx = u.x - st.x, dy = u.y - st.y, du = Math.max(1, Math.hypot(dx, dy)); const ax = st.x + (B.x - st.x) * k, ay = st.y + (B.y - st.y) * k; return { x: (ax + st.x + dx / du * (towerR(st) + 16)) / 2, y: (ay + st.y + dy / du * (towerR(st) + 16)) / 2 }; }
 function pickTarget(M, u) {
   const aliveDiff = aliveOf(M, u.side).length - aliveOf(M, other(u.side)).length;
   const ord = teamOrder(M, u.side);
   const dive = (ord && (ord.type === 'PUSH' || ord.type === 'ENGAGE') && aliveDiff >= 1) || (M.t > 30 * 60 && aliveDiff >= 1) || aliveDiff >= 3 || (u.gankTarget && M.t < 600 && aliveDiff >= 0);
-  const es = enemiesNear(M, u, 115).filter(e => (dive || dist(u, e) <= 48 || !underEnemyTower(M, u, e)) && dist(e, FOUNTAIN[e.side]) > 95 && (visibleTo(M, u.side, e) || dist(e, u) < 25));
+  const es = enemiesNear(M, u, 115).filter(e => (!underEnemyTower(M, u, e) || diveOK(M, u, e) || (dive && aliveDiff >= 3)) && dist(e, FOUNTAIN[e.side]) > 95 && (visibleTo(M, u.side, e) || dist(e, u) < 25));
   if (!es.length) return null;
   if (u.gankTarget) { const g = es.find(e => e.id === u.gankTarget); if (g) return g; }
-  const plan = M.cfg.plans[u.side], fs = M.cfg.style[u.side].fight;
+  const vr = VAR(M, u.side), fs = M.cfg.style[u.side].fight;
   let best = null, bs = 1e9;
   for (const e of es) {
-    const sc = e.hp / e.maxHp * 100 + dist(u, e) * 0.6 - (plan === 'GANK' && e.pos <= 2 ? 25 : 0) - (e.pos === 1 ? 8 : 0) - (fs === 'DIVE' && e.pos <= 2 ? 30 : 0) - (fs === 'VISION' ? (1 - e.hp / e.maxHp) * 40 + (alliesNear(M, e, 90).length === 0 ? 25 : 0) : 0) + (buff(M, e, 'BKB') && u.hero.roles.includes('N') ? 20 : 0);
+    if (fs === 'OBJ' && !u.gankTarget && dist(u, e) > 75 && aliveDiff >= 0) continue; // OBJ: ไม่ไล่ลึกเกินจำเป็น
+    const sc = e.hp / e.maxHp * 100 + dist(u, e) * 0.6 - (vr === 'GANK' && e.pos <= 2 ? 25 : 0) - (e.pos === 1 ? 8 : 0) - (fs === 'DIVE' && (e.pos <= 2 || e.kit[3].id === 'R_save') ? 30 : 0) - (fs === 'VISION' ? (1 - e.hp / e.maxHp) * 40 + (alliesNear(M, e, 90).length === 0 ? 25 : 0) : 0) - (fs === 'F2B' && u.pos >= 3 ? (dist(u, e) < 40 ? 15 : 0) : 0) + (buff(M, e, 'BKB') && u.hero.roles.includes('N') ? 20 : 0);
     if (sc < bs) { bs = sc; best = e; }
   }
   return best;
@@ -2854,7 +2981,24 @@ function economyTick(M, dt) {
     const regen = (2 + u.lvl * 0.25 + (has(u, 'Tranquil Boots') ? 12 : 0) + (has(u, 'Battle Fury') ? 5 : 0) + (has(u, 'Refresher Orb') ? 6 : 0)) * dt;
     if (!u.fight) u.hp = Math.min(u.maxHp, u.hp + regen + (buff(M, u, 'REGEN') ? u.maxHp * 0.07 * dt : 0) + (M.t - (u.lastDmgAt || 0) > 6 && M.t > 600 ? u.maxHp * 0.004 * dt : 0));
     if (M.t < 480 && u.pos === 1 && !u.fight) { const mo = M.cfg.style[u.side].opening, eo = M.cfg.style[other(u.side)].opening; let b = 0; if (mo === 'SAFELANE') b += 0.6; if (eo === 'OFFLANE' && mo !== 'SAFELANE') b -= 0.5; if (b) giveGold(M, u, b * dt); }
-    if (M.cfg.plans[u.side] === 'FARM' && u.pos <= 3 && !u.fight) giveGold(M, u, 0.7 * dt);
+    if (VAR(M, u.side) === 'FARM' && u.pos <= 3 && !u.fight) giveGold(M, u, 0.8 * dt);   // Stall: เงินฟาร์ม +5%
+    if (VAR(M, u.side) === 'SPLIT' && (u.pos === 1 || u.pos === 3) && M.t > 600 && !u.fight && !u.retreat && alliesNear(M, u, 110).length === 0) giveGold(M, u, 1.0 * dt); // ตัวแยกดันกินเวฟเลนข้างเต็ม ๆ
+    if (M.t < 480 && !u.fight) {
+      const op = M.cfg.style[u.side].opening;
+      if (op === 'STANDARD' && (u.pos === 2 || u.pos >= 4)) { u.mana = Math.min(u.maxMana, u.mana + 1.5 * dt); u.hp = Math.min(u.maxHp, u.hp + 2.5 * dt); } // คุมรูนน้ำ: มิด/ซัพเติมเลือด-มานา
+      if (op === 'MIDROAM' && (u.pos === 2 || u.pos === 4)) giveXp(u, 1.1 * dt);         // Wisdom/Lotus: เลเวลมิดกับซัพ 4 นำ
+    }
+  }
+  // สแต็กแคมป์: ตัวแบกเก็บเงินก้อนที่นาทีที่ 10 (เสี่ยงโดนขโมยถ้าศัตรูเดินเกม/บุกป่า)
+  if (M.t >= 600 && !M.stackPaid) {
+    M.stackPaid = true;
+    for (const s of ['R', 'D']) {
+      if (M.cfg.style[s].opening !== 'STACK') continue;
+      const c = M.units.find(u => u.side === s && u.pos === 1), o = other(s), os = M.cfg.style[o];
+      const stealP = (os.opening === 'INVADE' || os.opening === 'MIDROAM' ? 0.25 : 0.1) + (os.variant === 'STARVE' || os.variant === 'GANK' ? 0.15 : 0);
+      if (Math.random() < stealP) { const th = M.units.find(u => u.side === o && u.pos === 2 && !u.dead) || M.units.find(u => u.side === o && !u.dead); if (th) { giveGold(M, th, 700); giveXp(th, 300); } addLog(M, `🥷 ${tName(M, o)} สโม้กเข้าไปขโมยแคมป์ที่ ${tName(M, s)} สแต็กไว้!`, sideCol(o), 'farm'); if (c) giveGold(M, c, 500); }
+      else if (c && !c.dead) { giveGold(M, c, 1500); giveXp(c, 450); addLog(M, `📦 ${c.pname} เคลียร์แคมป์ที่สแต็กไว้ +1,500 ทอง`, sideCol(s), 'farm'); }
+    }
   }
 }
 
@@ -2892,9 +3036,12 @@ function stepMatch(M, dt) {
   for (const u of M.units) {
     if (u.dead || M.t < u.stunUntil || u.tpUntil > M.t) continue;
     if (!u.fight && !u.retreat && u.hp / u.maxHp < retreatAt(M, u, false)) { u.retreat = true; u.gankTarget = null; }
+    if (!u.fight && !u.retreat && (u.pos === 1 || u.pos === 3) && M.t > 600 && VAR(M, u.side) === 'SPLIT' && alliesNear(M, u, 110).length === 0 && M.units.filter(e => e.side !== u.side && !e.dead && dist(e, u) < 115 && visibleTo(M, u.side, e)).length >= 2 && Math.random() < 0.8) { u.retreat = true; u.splitEsc = M.t; } // ตัวแยกดันเห็นศัตรูมา 3 คน → ถอยก่อน
+    if (u.retreat && u.splitEsc && M.t - u.splitEsc > 6 && u.hp / u.maxHp > 0.5 && !M.units.some(e => e.side !== u.side && !e.dead && dist(e, u) < 140)) { u.retreat = false; u.splitEsc = 0; } // หลุดแล้ว กลับไปดันต่อ
     if (u.retreat && !u.fight && dist(u, FOUNTAIN[u.side]) > 280 && M.t >= u.tpAt && !enemiesNear(M, u, 70).length && u.hp > 0) { u.tpAt = M.t + 80; u.tpUntil = M.t + 3; u.tpDest = { x: FOUNTAIN[u.side].x, y: FOUNTAIN[u.side].y }; continue; }
     if (u.fight) continue;
-    moveTo(M, u, unitGoal(M, u), dt, u.retreat ? 1.1 : (u.gankTarget && M.cfg.plans[u.side] === 'GANK') ? 1.12 : 1);
+    if (u.towerHitAt > M.t - 1.1 && u.towerHitBy && u.towerHitBy.alive && !(u.avoidUntil > M.t)) { u.avoidUntil = M.t + 2; u.avoidFrom = u.towerHitBy; }
+    moveTo(M, u, unitGoal(M, u), dt, u.retreat ? 1.1 : (u.gankTarget && VAR(M, u.side) === 'GANK') ? 1.12 : 1);
   }
   // แยกฮีโร่ที่ยืนซ้อนกัน
   for (let i = 0; i < M.units.length; i++) { const a = M.units[i]; if (a.dead) continue; for (let j = i + 1; j < M.units.length; j++) { const b = M.units[j]; if (b.dead) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const min = a.side === b.side ? 22 : 10; if (d < min) { const k = (min - d) / 2 / Math.max(0.01, d), ox = d < 0.01 ? (j - i) * 0.7 : dx * k, oy = d < 0.01 ? 0.5 : dy * k; a.x -= ox; a.y -= oy; b.x += ox; b.y += oy; } } }
@@ -2937,29 +3084,36 @@ function openingTick(M) {
       const p = clamp(0.5 + (pw(mine) - pw(theirs)) / 120 + (M.cfg.style[o].opening === 'STANDARD' ? -0.18 : 0.06), 0.15, 0.85);
       const win = Math.random() < p; const kSide = win ? s : o;
       const killer = pick(M.units.filter(u => u.side === kSide && u.pos >= 2)); const victim = pick(M.units.filter(u => u.side === other(kSide) && u.pos >= 3));
-      addLog(M, win ? `🗡️ ${tName(M, s)} บุกป่า Lv.1 สำเร็จ!` : `🛡️ ${tName(M, o)} วางวาร์ดเห็นการบุกป่า ตีกลับ!`, sideCol(kSide), 'kill');
-      killUnit(M, victim, killer); M.units.filter(u => u.side === kSide).forEach(u => giveGold(M, u, 90));
+      addLog(M, win ? `🗡️ ${tName(M, s)} บุกป่า Lv.1 สำเร็จ! แย่งรูนทองฝั่งตรงข้าม` : `🛡️ ${tName(M, o)} วางวาร์ดเห็นการบุกป่า ตีกลับ!`, sideCol(kSide), 'kill');
+      killUnit(M, victim, killer); M.units.filter(u => u.side === kSide).forEach(u => giveGold(M, u, win ? 130 : 90));
     }
     if (op === 'STACK' && !M.openingDone[s]) { M.openingDone[s] = true; M.units.filter(u => u.side === s && (u.pos === 5 || u.pos === 1)).forEach(u => u.stacker = true); }
   }
 }
+function aiCounterFight(M, s) { const opp = FST(M, other(s)); const c = countersOf(FIGHT_STYLES, opp); return c.length ? pick(c) : null; }
+function aiCounterVariant(M, s) { const opp = VAR(M, other(s)); const c = countersOf(VARIANTS, opp).filter(v => v !== VAR(M, s)); return c.length ? pick(c) : null; }
+function aiSetVariant(M, s, v, why) { const st = M.cfg.style[s]; st.variant = v; M.cfg.plans[s] = VARIANTS[v].cat; M.planResult = { R: variantMatchup(VAR(M, 'R'), VAR(M, 'D')), D: variantMatchup(VAR(M, 'D'), VAR(M, 'R')) }; (M.aiVarCd || (M.aiVarCd = {}))[s] = M.t + (aiHard() ? 480 : 720); addLog(M, `${why} ${tName(M, s)} เปลี่ยนแผนหลักเป็น ${VARIANTS[v].icon} ${VARIANTS[v].name}`, sideCol(s), 'call'); }
 function aiAdapt(M, s) {
-  const st = M.cfg.style[s]; const lead = teamNW(M, s) - teamNW(M, other(s));
+  if (M.cfg.noVarAdapt) return; // (ใช้ในการทดสอบสมดุล)
+  const st = M.cfg.style[s]; const lead = teamNW(M, s) - teamNW(M, other(s)); const m = M.t / 60;
+  const varReady = !M.cfg.noVarAdapt && M.t >= ((M.aiVarCd || {})[s] || 0) && m >= 10;
   if (aiEasy() && M.cfg.userSide) { st.tempo = lead < -7000 ? 'SAFE' : 'BAL'; return; } // EASY: ไม่แก้เกมสวนทาง
-  if (aiHard() && M.cfg.userSide) { // HARD: อ่านเกมไว ปรับจังหวะ/ไฟต์สวนทางบ่อย
+  if (aiHard() && M.cfg.userSide) { // HARD: อ่านเกมไว ปรับจังหวะ/ไฟต์/แผนหลักสวนทาง
     st.tempo = lead < -4000 ? 'SAFE' : lead > 3500 ? 'AGGRO' : (M.t > 1500 && lead > -1500 ? 'AGGRO' : 'BAL');
-    const opp = M.cfg.style[other(s)].fight; const counter = Object.values(FIGHT_STYLES).find(f => f.beats === opp);
-    if (counter && counter.id !== st.fight && M.t >= (M.aiFightCd?.[s] || 0) && Math.random() < 0.75) { (M.aiFightCd || (M.aiFightCd = {}))[s] = M.t + 80; st.fight = counter.id; addLog(M, `🧠 ${tName(M, s)} (AI HARD) อ่านทางแล้วเปลี่ยนเป็น ${counter.name}`, sideCol(s)); }
+    const counter = aiCounterFight(M, s);
+    if (counter && counter !== st.fight && fightMatchup(st.fight, FST(M, other(s))) !== 'WIN' && M.t >= (M.aiFightCd?.[s] || 0) && Math.random() < 0.75) { (M.aiFightCd || (M.aiFightCd = {}))[s] = M.t + 80; st.fight = counter; addLog(M, `🧠 ${tName(M, s)} (AI HARD) อ่านทางแล้วเปลี่ยนเป็น ${FIGHT_STYLES[counter].name}`, sideCol(s)); }
+    if (varReady && M.planResult[s] === 'LOSE' && lead < 4000 && Math.random() < 0.4) { const v = aiCounterVariant(M, s); if (v) aiSetVariant(M, s, v, '🧠 (AI HARD)'); }
+    else if (varReady && st.variant !== 'FARM' && lead < -9000 && m < 28 && Math.random() < 0.4) aiSetVariant(M, s, 'FARM', '🧠 (AI HARD) ตามหลัง —');
     return;
   }
   st.tempo = lead < -7000 ? 'SAFE' : lead > 7000 ? 'AGGRO' : 'BAL';
-  const opp = M.cfg.style[other(s)].fight;
-  // AI ปรับสไตล์ไฟต์สวนทาง เฉพาะตอนไม่ได้นำ และไม่บ่อยเกินไป (เดิมสวนทุกนาที → ได้เปรียบเกินจริง)
-  if (lead < 2500 && M.t >= (M.aiFightCd?.[s] || 0) && Math.random() < 0.22) { (M.aiFightCd || (M.aiFightCd = {}))[s] = M.t + 240; const counter = Object.values(FIGHT_STYLES).find(f => f.beats === opp); if (counter && counter.id !== st.fight) { st.fight = counter.id; addLog(M, `🔄 ${tName(M, s)} ปรับสไตล์ไฟต์เป็น ${counter.name}`, sideCol(s)); } }
+  // AI ปรับสไตล์ไฟต์สวนทาง เฉพาะตอนไม่ได้นำ และไม่บ่อยเกินไป
+  if (lead < 2500 && M.t >= (M.aiFightCd?.[s] || 0) && Math.random() < 0.22) { (M.aiFightCd || (M.aiFightCd = {}))[s] = M.t + 240; const counter = aiCounterFight(M, s); if (counter && counter !== st.fight) { st.fight = counter; addLog(M, `🔄 ${tName(M, s)} ปรับสไตล์ไฟต์เป็น ${FIGHT_STYLES[counter].name}`, sideCol(s)); } }
+  if (varReady && M.planResult[s] === 'LOSE' && lead < 0 && m >= 15 && Math.random() < 0.18) { const v = aiCounterVariant(M, s); if (v) aiSetVariant(M, s, v, '🔄'); }
 }
 function roshEdge(M, side) {
   const o = other(side), P = roshPit(M);
-  const sc = s => { const us = aliveOf(M, s); const near = us.filter(u => dist(u, P) < 60).length; const mech = us.reduce((a, u) => a + u.st.mechanics + u.st.vision, 0) / Math.max(1, us.length); const wards = M.wards.filter(w => w.side === s && dist(w, P) < 110).length; return near * 8 + mech * 0.25 + us.length * 3 + teamNW(M, s) / 2500 + (M.cfg.style[s].variant === 'PICK' ? 4 : 0) + wards * 4; };
+  const sc = s => { const us = aliveOf(M, s); const near = us.filter(u => dist(u, P) < 60).length; const mech = us.reduce((a, u) => a + u.st.mechanics + u.st.vision, 0) / Math.max(1, us.length); const wards = M.wards.filter(w => w.side === s && dist(w, P) < 110).length; return near * 8 + mech * 0.25 + us.length * 3 + teamNW(M, s) / 2500 + (VAR(M, s) === 'STARVE' ? 5 : 0) + wards * 4; };
   return clamp(0.5 + (sc(side) - sc(o)) / 60, 0.05, 0.95);
 }
 function runToEnd(M) { let n = 0; while (!M.ended && n < 30000) { stepMatch(M, 0.25); n++; } }
@@ -2981,9 +3135,9 @@ function userSetStyle(M, key, val) {
   const side = M.cfg.userSide; if (!side) return 'no';
   const st = M.cfg.style[side];
   if (key === 'tempo') M.userTempoSet = true;
-  if (key === 'variant') { if (st.variant === val) return 'ok'; if (M.t < M.variantCdUntil) return `เปลี่ยนแผนหลักได้อีกใน ${Math.ceil(M.variantCdUntil - M.t)} วิ (เวลาเกม)`; st.variant = val; M.cfg.plans[side] = VARIANTS[val].cat; M.planResult = { R: planMatchup(M.cfg.plans.R, M.cfg.plans.D), D: planMatchup(M.cfg.plans.D, M.cfg.plans.R) }; M.variantCdUntil = M.t + 180; M.userOrder = null; addLog(M, `📋 เปลี่ยนแผนหลักเป็น ${VARIANTS[val].name}`, '#ffd76a', 'call'); return 'ok'; }
+  if (key === 'variant') { if (st.variant === val) return 'ok'; if (M.t < M.variantCdUntil) return `เปลี่ยนแผนหลักได้อีกใน ${Math.ceil(M.variantCdUntil - M.t)} วิ (เวลาเกม)`; if (!VARIANTS[val]) return 'no'; st.variant = val; M.cfg.plans[side] = VARIANTS[val].cat; M.planResult = { R: variantMatchup(VAR(M, 'R'), VAR(M, 'D')), D: variantMatchup(VAR(M, 'D'), VAR(M, 'R')) }; M.variantCdUntil = M.t + 180; M.userOrder = null; addLog(M, `📋 เปลี่ยนแผนหลักเป็น ${VARIANTS[val].icon} ${VARIANTS[val].name}${M.planResult[side] === 'WIN' ? ' — ชนะทางแผนคู่แข่ง!' : M.planResult[side] === 'LOSE' ? ' — ระวัง แพ้ทางแผนคู่แข่ง' : ''}`, '#ffd76a', 'call'); return 'ok'; }
   if (key === 'tempo') { st.tempo = val; addLog(M, `⏱️ จังหวะเกม: ${TEMPOS[val].name}`, '#ffd76a', 'call'); return 'ok'; }
-  if (key === 'fight') { st.fight = val; addLog(M, `⚔️ สไตล์ไฟต์: ${FIGHT_STYLES[val].name}`, '#ffd76a', 'call'); return 'ok'; }
+  if (key === 'fight') { if (!FIGHT_STYLES[val]) return 'no'; st.fight = val; const mu = fightMatchup(val, FST(M, other(side))); addLog(M, `⚔️ สไตล์ไฟต์: ${FIGHT_STYLES[val].name}${mu === 'WIN' ? ' — ชนะทางไฟต์คู่แข่ง' : mu === 'LOSE' ? ' — แพ้ทางไฟต์คู่แข่ง' : ''}`, '#ffd76a', 'call'); return 'ok'; }
   return 'no';
 }
 function userShotcall(M, id) {
@@ -3546,6 +3700,7 @@ let ONMENU = false;
 const storyHas = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 function goMenu() { if (S) save(); if (S && S.mode) { S = null; load(); } closeModal(); VIEW = 'home'; renderStart(); }
 const WHATSNEW = [
+  ['27.3', ['ระบบแผนใหม่ 6/6/6: แผนหลัก 6 แบบ (Deathball, Split 1-3-1, Smoke Gank, Map Starve, Stall & Scale, Counter & Trade) • แผนเปิดเกม 6 แบบ • สไตล์ไฟต์ 6 แบบ — แต่ละแบบเล่นต่างกันจริงในเกม และมีวงจรแพ้ทาง', 'AI ระดับ HARD เปลี่ยนแผนหลักสวนทางกลางเกมได้', 'ฮีโร่ไม่เดินเข้าไปตายใต้ป้อม/ไม่ตายครีปป่าแล้ว', 'แก้กดแบน/เลือกฮีโร่ไม่ได้', 'เซฟ Ultimate แยกตามบัญชี + ซิงก์คลาวด์ข้ามเครื่อง', 'การ์ดบนมือถือปรับขนาดทุกจอ']],
   ['27.2', ['หน้าเมนูหลักใหม่ เลือกโหมดทีหลัง', 'โหมดออนไลน์ Ultimate Team: เปิดแพ็กการ์ดตามปี TI 2011–2026 + การ์ดไทย + การ์ดปัจจุบัน', 'AI ระดับ HARD (โหมดออนไลน์ • เปิดในตั้งค่าได้)', 'แมตช์สด 1x ช้าลงครึ่งหนึ่ง อ่านเกม/แก้เกมทัน • เพิ่ม 16x']],
   ['27.1', ['ตำนาน Dota + ผู้เล่นไทยในโหมดเนื้อเรื่อง (แก่เกินเป็นโค้ช)', 'โหมด Shuffle Draft แยกเซฟ', 'หอเกียรติยศ ทีมงาน แถลงข่าว ข่าวดราม่า พากย์ไทย']],
 ];
@@ -3768,7 +3923,8 @@ function vHeroes() {
   <div class="scroll"><table class="stack"><thead><tr><th>รูป</th><th>ฮีโร่</th><th>ตำแหน่ง</th><th>ช่วงแรง</th><th>สไตล์แผน</th><th>อัลติ</th><th>เมต้า</th><th class="r">Pro P/B</th><th class="r">Divine WR</th></tr></thead><tbody>
   ${list.map(h => `<tr><td style="width:210px"><div class="row" style="gap:4px;flex-wrap:nowrap">${imgZone('hero:' + h.name, heroChip(h.name, 40), { compact: true, clear: !!heroImg(h.name) })}${heroImg(h.name) ? `<button class="small" data-act="heroadj" data-hero="${esc(h.name)}" title="ปรับซูม/ตำแหน่ง">✂️</button>` : ''}</div></td><td><b class="attr${h.attr}">●</b> <b>${esc(h.name)}</b> <span class="dim">${h.ranged ? 'ระยะไกล' : 'ระยะประชิด'}</span></td><td>${h.pos.join('/')}</td><td>${curveTh[h.curve]}</td><td>${PLANS[h.style].name}</td><td>${ultTh[h.ult]}</td><td><span class="pill tier${h.meta}">${h.meta}</span></td><td class="r num">${h.proPick}/${h.proBan}</td><td class="r num ${h.wr >= 52 ? 'good' : h.wr < 48 ? 'bad' : ''}">${h.wr.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>
   <div class="panel" style="margin-top:14px"><h2>คอมโบซินเนอร์จี</h2><div class="grid g3">${COMBOS.map(c => `<div><b class="gold">${esc(c.name)}</b><div style="font-size:13.5px">${c.a.map(esc).join('/')} + ${c.b.map(esc).join('/')}</div><div class="muted" style="font-size:13px">${esc(c.desc)}</div></div>`).join('')}</div></div>
-  <div class="panel" style="margin-top:14px"><h2>สามเหลี่ยมแผนการเล่น</h2><div class="grid g3">${Object.values(PLANS).map(p => `<div><b class="gold">${p.name}</b> <span class="muted">(${p.th})</span><div style="font-size:13.5px">ชนะทาง <b>${PLANS[p.beats].name}</b></div><div class="muted" style="font-size:13px">${p.desc}</div></div>`).join('')}</div></div>`;
+  <div class="panel" style="margin-top:14px"><h2>แผนหลัก (Macro Plan) — ใครชนะทางใคร</h2><div class="grid g3">${Object.values(VARIANTS).map(v => `<div><b class="gold">${v.icon} ${v.name}</b> <span class="muted">(${v.sub})</span><div style="font-size:13px">${v.desc}</div><div class="good" style="font-size:12.5px">✔ ${v.pros}</div><div class="bad" style="font-size:12.5px">✘ ${v.cons}</div><div class="muted" style="font-size:12.5px">⚖️ ${mText(VARIANTS, v.id)} • หมวดฮีโร่: ${PLANS[v.cat].th}</div></div>`).join('')}</div>
+  <h3 style="margin-top:14px">สไตล์ไฟต์</h3><div class="grid g3">${Object.values(FIGHT_STYLES).map(f => `<div><b>${f.icon} ${f.name}</b><div class="muted" style="font-size:12.5px">${f.sub} • ${mText(FIGHT_STYLES, f.id)}</div></div>`).join('')}</div></div>`;
 }
 
 // ---------- CLUB ----------
@@ -4166,9 +4322,14 @@ function aiStyle(side) {
   const heroes = Object.values(DR.picks[side]); const c = S.coaches[S.teams[DR.teams[side]].coachId];
   const sc = Object.keys(PLANS).map(k => ({ k, v: heroes.filter(h => HERO[h].style === k).length * 2 + (c && c.style === k ? 2 : 0) + rand(0, 2.5) })).sort((a, b) => b.v - a.v);
   const cat = Math.random() < 0.2 ? pick(Object.keys(PLANS)) : sc[0].k;
-  const variant = cat === 'PUSH' ? (Math.random() < 0.35 ? 'SPLIT' : 'PUSH') : cat === 'GANK' ? (Math.random() < 0.35 ? 'PICK' : 'GANK') : 'FARM';
-  const opening = cat === 'GANK' ? pick(['MIDROAM', 'OFFLANE', 'INVADE', 'STANDARD']) : cat === 'FARM' ? pick(['SAFELANE', 'STACK', 'STANDARD']) : pick(['STANDARD', 'OFFLANE', 'SAFELANE', 'INVADE']);
-  const fight = pick(['F2B', 'DIVE', 'POKE', 'VISION']);
+  const late = heroes.filter(h => HERO[h].curve === 'L').length, early = heroes.filter(h => HERO[h].curve === 'E').length;
+  const variant = cat === 'PUSH' ? (Math.random() < 0.35 ? 'SPLIT' : 'PUSH') : cat === 'GANK' ? (Math.random() < (early >= 2 ? 0.25 : 0.4) ? 'STARVE' : 'GANK') : (Math.random() < (late >= 2 ? 0.3 : 0.5) ? 'COUNTER' : 'FARM');
+  const OP = { PUSH: ['STANDARD', 'OFFLANE', 'INVADE', 'MIDROAM'], SPLIT: ['STANDARD', 'SAFELANE', 'OFFLANE'], GANK: ['MIDROAM', 'OFFLANE', 'INVADE', 'STANDARD'], STARVE: ['STANDARD', 'MIDROAM', 'INVADE'], FARM: ['SAFELANE', 'STACK', 'STANDARD'], COUNTER: ['STANDARD', 'SAFELANE', 'STACK'] };
+  const opening = pick(OP[variant]);
+  // สไตล์ไฟต์ตามคอมพ์: ระยะไกลเยอะ → Kite • คุมหมู่เยอะ → Wombo • ตัวพุ่งเยอะ → Dive
+  const H = heroes.map(h => HERO[h]); const ranged = H.filter(h => h.ranged).length, stun = H.filter(h => h.tags && h.tags.stun).length;
+  const fw = { F2B: 2, DIVE: 2, POKE: ranged >= 4 ? 4 : 1, VISION: variant === 'GANK' || variant === 'STARVE' ? 3 : 1, COMBO: stun >= 3 || variant === 'COUNTER' ? 4 : 1, OBJ: variant === 'PUSH' || variant === 'SPLIT' ? 3 : 1 };
+  let r = Math.random() * Object.values(fw).reduce((a, b) => a + b, 0), fight = 'F2B'; for (const [k, w] of Object.entries(fw)) { r -= w; if (r <= 0) { fight = k; break; } }
   return { variant, opening, tempo: 'BAL', fight };
 }
 function toStrategy() {
@@ -4177,19 +4338,21 @@ function toStrategy() {
   const myH = Object.values(DR.picks[DR.us]), opH = Object.values(DR.picks[other(DR.us)]);
   const c = S.coaches[ut().coachId];
   const recCat = Object.keys(PLANS).map(k => ({ k, v: myH.filter(h => HERO[h].style === k).length + (c && c.style === k ? 1.5 : 0) })).sort((a, b) => b.v - a.v)[0].k;
-  const rec = recCat;
+  const lateN = myH.filter(h => HERO[h].curve === 'L').length;
+  const rec = recCat === 'PUSH' ? 'PUSH' : recCat === 'GANK' ? 'GANK' : (lateN >= 2 ? 'FARM' : 'COUNTER');
+  if (DR.style) { DR.style.variant = fixVariant(DR.style.variant); DR.style.fight = fixFight(DR.style.fight); }
   DR.style = DR.style || { variant: rec, opening: 'STANDARD', tempo: 'BAL', fight: 'F2B' };
   const st = DR.style;
-  const vcard = v => { const V = VARIANTS[v]; const an = compAnalysis(myH, opH, V.cat); const syn = c && c.style === V.cat; return `<button class="plan ${st.variant === v ? 'on' : ''}" data-act="dvar" data-v="${v}"><div class="row between"><b class="gold" style="font-size:16px">${V.icon} ${V.name}</b>${st.variant === v ? '<span class="tag y">✓ เลือกแล้ว</span>' : ''}</div><span class="muted" style="font-size:12.5px">${V.sub}</span><div class="row" style="gap:6px">${v === rec ? '<span class="tag b">แผนแนะนำโค้ช</span>' : ''}${syn ? '<span class="tag y">Coach Synergy +2.5%</span>' : ''}<span class="tag">หมวด ${PLANS[V.cat].name}</span></div><span style="font-size:13.5px">${V.desc}</span><ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px" class="muted">${V.fx.map(f => `<li>${f}</li>`).join('')}<li>ฮีโร่เข้าแผน ${myH.filter(h => HERO[h].style === V.cat).length}/5</li>${an.notes.slice(0, 3).map(n => `<li>${esc(n)}</li>`).join('')}</ul></button>`; };
-  const ocard = o => { const O = OPENINGS[o]; return `<button class="plan ${st.opening === o ? 'on' : ''}" data-act="dopen" data-v="${o}"><div class="row between"><b style="font-size:15px">${O.icon} ${O.name}</b><span class="tag ${O.risk.includes('เสี่ยง') ? 'r' : O.risk === 'ปลอดภัย' ? 'g' : 'y'}">${O.risk}</span></div><span class="muted" style="font-size:12px">${O.sub}</span><span style="font-size:13px">${O.desc}</span><span class="gold" style="font-size:12.5px">• ${O.fx}</span></button>`; };
+  const vcard = v => { const V = VARIANTS[v]; const an = compAnalysis(myH, opH, V.cat); const syn = c && c.style === V.cat; return `<button class="plan ${st.variant === v ? 'on' : ''}" data-act="dvar" data-v="${v}"><div class="row between"><b class="gold" style="font-size:16px">${V.icon} ${V.name}</b>${st.variant === v ? '<span class="tag y">✓ เลือกแล้ว</span>' : ''}</div><span class="muted" style="font-size:12.5px">${V.sub}</span><div class="row" style="gap:6px;flex-wrap:wrap">${v === rec ? '<span class="tag b">แผนแนะนำโค้ช</span>' : ''}${syn ? '<span class="tag y">Coach Synergy +2.5%</span>' : ''}<span class="tag">หมวด ${PLANS[V.cat].th}</span></div><span style="font-size:13px"><b>แนวคิด:</b> ${V.desc}</span><span class="good" style="font-size:12.5px">✔ ${V.pros}</span><span class="bad" style="font-size:12.5px">✘ ${V.cons}</span><span class="muted" style="font-size:12px">⚖️ ${mText(VARIANTS, v)} • ฮีโร่เข้าแผน ${myH.filter(h => HERO[h].style === V.cat).length}/5${an.notes.length ? ' • ' + an.notes.slice(0, 2).map(esc).join(' • ') : ''}</span></button>`; };
+  const ocard = o => { const O = OPENINGS[o]; return `<button class="plan ${st.opening === o ? 'on' : ''}" data-act="dopen" data-v="${o}"><div class="row between"><b style="font-size:15px">${O.icon} ${O.name}</b><span class="tag ${O.risk.includes('เสี่ยง') ? 'r' : O.risk === 'ปลอดภัย' ? 'g' : 'y'}">${O.risk}</span></div><span class="muted" style="font-size:12px">${O.sub}</span><span style="font-size:13px"><b>แนวคิด:</b> ${O.desc}</span><span class="good" style="font-size:12.5px">✔ ${O.pros}</span><span class="bad" style="font-size:12.5px">✘ ${O.cons}</span></button>`; };
   showMatchScreen(`<div class="mwrap">
   <div class="panel coachbox"><div class="row" style="gap:14px"><span class="avatar" style="width:56px;height:56px;font-size:18px">${esc(initials(c ? c.name : 'HC'))}</span><div><div class="gold" style="font-size:12.5px">🎧 ข้อเสนอแนะจากเฮดโค้ชหลังเห็นดราฟต์คู่แข่ง</div><b style="font-size:17px">[${esc(ut().id)}] เฮดโค้ช ${esc(c ? c.name : '-')} (แท็กติก ${c ? c.tactic : '-'}) → แนะนำแผน: <span class="gold">${VARIANTS[rec].icon} ${VARIANTS[rec].name}</span></b><div class="muted" style="font-size:13px">ฮีโร่ของเราเข้ากับหมวด ${PLANS[recCat].name} มากที่สุด${c && c.style === recCat ? ' และตรงกับปรัชญาการคุมทีมของโค้ช' : ''} • คอมพ์คู่แข่ง: ${compAnalysis(opH, myH, null).notes.slice(0, 2).map(esc).join(' • ') || 'ไม่มีจุดเด่นชัด'}</div></div></div></div>
   ${typeof analystReport === 'function' ? analystReport(DR.ai) : ''}
-  <h2 style="margin:16px 0 8px">แผนหลัก (Macro Plan)</h2><p class="muted" style="margin:0 0 8px">สามเหลี่ยม: Push/Split ชนะ Gank/Pickoff • Gank/Pickoff ชนะ Farm • Farm ชนะ Push/Split</p>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${Object.keys(VARIANTS).map(vcard).join('')}</div>
-  <h2 style="margin:20px 0 8px">แผนเปิดเกม (Early-Game Playbook • 00:00–08:00)</h2>
+  <h2 style="margin:16px 0 8px">1. แผนหลัก (MACRO PLAN)</h2><p class="muted" style="margin:0 0 8px">วงจรแพ้ทาง: Split ชนะ Deathball • Deathball ชนะ Stall • Stall/Map Starve ชนะ Counter • Counter ชนะ Smoke Gank • Smoke Gank ชนะ Split และ Map Starve — เปลี่ยนแผนกลางเกมได้ทุก 3 นาที</p>
+  <div class="grid g3">${Object.keys(VARIANTS).map(vcard).join('')}</div>
+  <h2 style="margin:20px 0 8px">2. แผนเปิดเกม (EARLY-GAME PLAYBOOK • 00:00–08:00)</h2>
   <div class="grid g3">${Object.keys(OPENINGS).map(ocard).join('')}</div>
-  <h2 style="margin:20px 0 8px">สไตล์ไฟต์เริ่มต้น</h2><div class="row">${Object.values(FIGHT_STYLES).map(f => `<button class="plan ${st.fight === f.id ? 'on' : ''}" data-act="dfight" data-v="${f.id}" style="flex:1;min-width:180px"><b>${f.icon} ${f.name}</b><span class="muted" style="font-size:12.5px">${f.desc}${f.beats ? ` • ชนะทาง ${FIGHT_STYLES[f.beats].name}` : ''}</span></button>`).join('')}</div>
+  <h2 style="margin:20px 0 8px">3. สไตล์ไฟต์เริ่มต้น (STARTING FIGHT STYLE)</h2><div class="grid g3">${Object.values(FIGHT_STYLES).map(f => `<button class="plan ${st.fight === f.id ? 'on' : ''}" data-act="dfight" data-v="${f.id}"><b>${f.icon} ${f.name}</b><span class="muted" style="font-size:12px">${f.sub}</span><span style="font-size:13px"><b>แนวคิด:</b> ${f.desc}</span><span class="good" style="font-size:12.5px">✔ ${f.pros}</span><span class="bad" style="font-size:12.5px">✘ ${f.cons}</span><span class="muted" style="font-size:12px">⚖️ ${mText(FIGHT_STYLES, f.id)}</span></button>`).join('')}</div>
   <div class="row between" style="margin-top:18px;padding:14px;border-top:1px solid var(--line)"><span class="muted">👁️ คู่แข่งจะไม่เห็นแผนเปิดเกมของคุณจนกว่าเกมเริ่ม — ระวังการบุกป่า Lv.1</span><div class="row"><button class="ghost" data-act="mquicknow">⚡ จำลองผลทันที</button><button class="primary" data-act="mload">✅ ตกลงใช้แผนนี้ & เข้าสู่หน้าโหลดเกม</button></div></div></div>`);
 }
 function loadingScreen() {
@@ -4214,7 +4377,7 @@ let RAF = null;
 function stopLive() { cancelAnimationFrame(RAF); RAF = null; clearInterval(window._lt); if (typeof ttsStop === 'function') ttsStop(); }
 function startLive(fast) {
   clearInterval(window._lt);
-  if (aiHard() && DR.ai && DR.style) { const c = Object.values(FIGHT_STYLES).find(f => f.beats === DR.style.fight); if (c && Math.random() < 0.6) DR.ai.fight = c.id; }
+  if (aiHard() && DR.ai && DR.style) { const c = countersOf(FIGHT_STYLES, fixFight(DR.style.fight)); if (c.length && Math.random() < 0.6) DR.ai.fight = pick(c); }
   const style = { [DR.us]: DR.style, [other(DR.us)]: DR.ai };
   const cfg = { R: DR.teams.R, D: DR.teams.D, picks: DR.picks, style: JSON.parse(JSON.stringify(style)), userSide: DR.us };
   const M = createMatch(cfg); try { M.iconMode = localStorage.getItem('d2em_icon') || 'hero'; } catch (e) { } LIVE = { M, speed: (typeof SET !== 'undefined' && SET.liveSpeed) || 1, paused: false, last: performance.now(), acc: 0, hudAt: 0 };
@@ -4234,8 +4397,8 @@ function startLive(fast) {
      <div class="nwbar" style="height:6px"><i id="redge" style="width:50%"></i></div>
      <div style="font-size:13px;margin:8px 0" id="lplan"></div>
      <div class="crow"><span class="clbl">จังหวะเกม</span>${Object.values(TEMPOS).map(t => `<button class="small" data-act="lstyle" data-k="tempo" data-v="${t.id}">${t.icon} ${t.name}</button>`).join('')}</div>
-     <div class="crow"><span class="clbl">แผนหลัก</span>${Object.values(VARIANTS).map(v => `<button class="small" data-act="lstyle" data-k="variant" data-v="${v.id}">${v.icon} ${v.name}</button>`).join('')}</div>
-     <div class="crow"><span class="clbl">สไตล์ไฟต์</span>${Object.values(FIGHT_STYLES).map(f => `<button class="small" data-act="lstyle" data-k="fight" data-v="${f.id}">${f.icon} ${f.name}</button>`).join('')}</div>
+     <div class="crow"><span class="clbl">แผนหลัก <span id="lvcd" class="muted"></span></span>${Object.values(VARIANTS).map(v => `<button class="small" data-act="lstyle" data-k="variant" data-v="${v.id}" title="${esc(v.name + ' — ' + v.sub + '\n✔ ' + v.pros + '\n✘ ' + v.cons)}">${v.icon} ${v.short}</button>`).join('')}</div>
+     <div class="crow"><span class="clbl">สไตล์ไฟต์</span>${Object.values(FIGHT_STYLES).map(f => `<button class="small" data-act="lstyle" data-k="fight" data-v="${f.id}" title="${esc(f.name + ' — ' + f.sub + '\n✔ ' + f.pros + '\n✘ ' + f.cons)}">${f.icon} ${f.short}</button>`).join('')}</div>
      <div class="crow"><span class="clbl">ช็อตคอล <span id="lcd" class="muted"></span></span>${SHOTCALLS.map(c => `<button class="small" data-act="lcall" data-v="${c.id}" title="${esc(c.desc)}">${c.th}</button>`).join('')}<button class="small" data-act="lcall" data-v="COACH" id="lcoach">📣 Coach Call</button></div>
      <div class="row between" style="margin-top:8px"><div class="row">${[1, 2, 4, 8, 16].map(s => `<button class="small ${s === LIVE.speed ? 'primary' : ''}" data-act="lspeed" data-v="${s}">${s}x</button>`).join('')}<button class="small" data-act="lpause">⏸</button><button class="small" data-act="lskip">⏭ ข้ามไปจบ</button><button class="small ghost" data-act="lfeedtoggle">📜 ประวัติช็อตคอล</button><button class="small ghost" data-act="lmapbig" title="ขยาย/ย่อแมพ">⛶ ขยายแมพ</button><button class="small ghost" data-act="liconmode" title="สลับไอคอนบนแมพ: รูปฮีโร่ / รูปนักแข่ง">🖼️ ไอคอน: <span id="liconlbl">${(localStorage.getItem('d2em_icon') || 'hero') === 'player' ? 'นักแข่ง' : 'ฮีโร่'}</span></button></div><button class="small danger" data-act="lgg">🏳️ ยอมแพ้</button></div>
      <div class="feed hidden" id="lfeed" style="margin-top:8px"></div>
@@ -4273,6 +4436,7 @@ function updateHud(M) {
   const us = M.cfg.userSide, st = M.cfg.style[us];
   set('lplan', `📋 แผนหลัก: <b class="gold">${VARIANTS[st.variant].icon} ${VARIANTS[st.variant].name}</b> [${us === 'R' ? 'RADIANT' : 'DIRE'}] • จังหวะ ${TEMPOS[st.tempo].name} • ไฟต์ ${FIGHT_STYLES[st.fight].name}${M.planResult[us] === 'WIN' ? ' • <span class="good">ได้เปรียบทางแผน</span>' : M.planResult[us] === 'LOSE' ? ' • <span class="bad">เสียเปรียบทางแผน</span>' : ''}${M.coachBuffSide === us && M.t < M.coachBuffUntil ? ' • 📣 Coach Call ทำงาน' : ''}`);
   document.querySelectorAll('[data-act=lstyle]').forEach(b => b.classList.toggle('primary', st[b.dataset.k] === b.dataset.v));
+  { const vc = Math.max(0, Math.ceil(M.variantCdUntil - M.t)); set('lvcd', vc ? `(เปลี่ยนได้ใน ${vc})` : ''); }
   const cd = Math.max(0, Math.ceil(M.shotcallReadyAt - M.t)); set('lcd', cd ? `(คูลดาวน์ ${cd})` : '(พร้อม)');
   const cb = document.getElementById('lcoach'); if (cb) cb.disabled = M.coachCallUsed;
   for (const s of ['R', 'D']) set('lu' + s, `<div class="lsidehead ${s}">${badge(S.teams[M.cfg[s]], 26)} <b>${esc(S.teams[M.cfg[s]].name)}</b></div>` + M.units.filter(u => u.side === s).map(u => `<div class="lpcard ${s} ${u.dead ? 'dead' : ''}"><div class="row between"><span>${S.players[u.pid] ? avatar(S.players[u.pid], 22) : ''} <span class="dim">Lv${u.lvl}</span> <b>${esc(u.pname)}</b> <span class="muted">• ${esc(u.heroName)}</span>${u.aegis ? ' 🛡️' : ''}</span>${u.dead ? `<b class="bad">💀${Math.ceil(u.respawnAt - M.t)}</b>` : ''}</div>
@@ -4965,12 +5129,14 @@ function staffFire(role) {
 // รายงานนักวิเคราะห์ในหน้าเลือกแผน: ทายแผนคู่แข่ง
 function analystReport(aiStyleObj) {
   const s = staffOf('analyst'); if (!s || !aiStyleObj) return '';
-  const real = VARIANTS[aiStyleObj.variant].cat;
-  if (!DR._anGuess) { const acc = clamp(0.35 + s.skill / 150, 0.4, 0.96); DR._anGuess = Math.random() < acc ? real : pick(Object.keys(PLANS).filter(k => k !== real)); DR._anConf = Math.round(acc * 100 - 5 + rand(0, 10)); }
-  const counter = { FARM: 'PUSH', PUSH: 'GANK', GANK: 'FARM' }; const beats = Object.keys(counter).find(k => counter[k] === DR._anGuess) || 'PUSH';
+  const real = fixVariant(aiStyleObj.variant);
+  if (!DR._anGuess || !VARIANTS[DR._anGuess]) { const acc = clamp(0.35 + s.skill / 150, 0.4, 0.96); DR._anGuess = Math.random() < acc ? real : pick(Object.keys(VARIANTS).filter(k => k !== real)); DR._anConf = Math.round(acc * 100 - 5 + rand(0, 10)); }
+  const g = VARIANTS[DR._anGuess], ctr = countersOf(VARIANTS, DR._anGuess);
+  const fightRead = s.skill >= 72 ? FIGHT_STYLES[fixFight(aiStyleObj.fight)] : null;
   const inv = s.skill >= 78 && aiStyleObj.opening === 'INVADE';
   return `<div class="panel anbox"><div class="row" style="gap:12px"><span class="avatar" style="width:46px;height:46px">📊</span><div><div class="gold" style="font-size:12.5px">รายงานนักวิเคราะห์ • ${esc(s.name)} (อ่านเกม ${s.skill})</div>
-    <div>คาดว่าคู่แข่งจะเล่น <b>${PLANS[DR._anGuess].name}</b> <span class="muted">(มั่นใจ ~${clamp(DR._anConf, 30, 98)}%)</span> → แผนที่ชนะทางคือ <b class="good">${PLANS[beats].name}</b></div>
+    <div>คาดว่าคู่แข่งจะเล่น <b>${g.icon} ${g.name}</b> <span class="muted">(มั่นใจ ~${clamp(DR._anConf, 30, 98)}%)</span> → แผนที่ชนะทางคือ <b class="good">${ctr.map(k => VARIANTS[k].icon + ' ' + VARIANTS[k].name).join(' หรือ ')}</b></div>
+    ${fightRead ? `<div class="muted" style="font-size:13px">สไตล์ไฟต์ที่น่าจะใช้: <b>${fightRead.icon} ${fightRead.name}</b> → สวนด้วย ${countersOf(FIGHT_STYLES, fightRead.id).map(k => FIGHT_STYLES[k].short).join(' / ')}</div>` : ''}
     ${inv ? '<div class="bad">⚠️ เห็นสัญญาณคู่แข่งจะ <b>บุกป่า Lv.1</b> — เลือกแผนเปิดเกมที่ตั้งรับ</div>' : ''}</div></div></div>`;
 }
 function staffWeekly() {
@@ -6093,7 +6259,7 @@ function vDraftHub() {
     const set = dSetFor(0); const ps = set.map(id => S.players[id]).sort((a, b) => !!D.takenBy[a.id] - !!D.takenBy[b.id] || ovr(b) - ovr(a));
     const stars = Object.keys(D.star).filter(id => D.star[id] && !D.takenBy[id]).map(id => S.players[id]);
     return `<div class="viewhead"><div><h1>ดราฟต์รอบ ${D.round + 1}/${D.cfg.squad}</h1><p>เลือก 1 คนจากกองตรงหน้า — ทุกทีมเลือกพร้อมกัน แล้วกองจะหมุนไปให้ทีมถัดไป • ติดดาว ★ คนที่หมายตาไว้ (แต่คนอื่นอาจเลือกตัดหน้า)</p></div><button data-act="dautopick">🎲 เลือกให้อัตโนมัติ</button></div>
-    <div class="dlayout"><div><div class="dset">${ps.map(p => dCard(p, { act: D.takenBy[p.id] ? '' : 'dpick' })).join('')}</div>
+    <div class="dlayout"><div><div class="dset">${ps.map(p => dCard(p, { act: D.takenBy[p.id] ? '' : 'sdpick' })).join('')}</div>
       ${stars.length ? `<h3 style="margin-top:14px">★ ติดดาวไว้ (อยู่กองอื่น)</h3><div class="dset small">${stars.filter(p => !set.includes(p.id)).map(p => dCard(p)).join('')}</div>` : ''}
       ${D.log.length ? `<details style="margin-top:12px"><summary class="muted">ประวัติการเลือก</summary>${D.log.slice().reverse().map(l => `<p class="dim" style="font-size:12.5px">${esc(l)}</p>`).join('')}</details>` : ''}</div>
       <div>${dSquadPanel(me, 'ทีมของคุณ')}<p class="muted" style="font-size:12.5px">💡 ได้เพื่อนร่วมทีมเก่ามาด้วยกัน (ป้ายเดียวกัน เช่น TI2018 OG) = เคมีทีมสูงขึ้น</p></div></div>`;
@@ -6121,7 +6287,7 @@ function vDraftTeams() { return `<div class="viewhead"><div><h1>ทุกที�
 
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
-  if (!/^(d(set|start|exit|pick|star|autopick|play|new)|dr(drop|confirm|pick|apply)|dmode)$/.test(a)) return;
+  if (!/^(d(set|start|exit|star|autopick|play|new)|sdpick|dr(drop|confirm|pick|apply)|dmode)$/.test(a)) return;
   e.stopPropagation();
   if (a === 'dmode') return enterDraftMode();
   if (a === 'dexit') return goMenu();
@@ -6129,7 +6295,7 @@ document.addEventListener('click', e => {
   if (a === 'dstart') { const nm = document.getElementById('dname'); if (nm) DSET.name = nm.value; if (DSET.format === 'groups' && DSET.n < 6) DSET.n = 8; if (S && !isDraft()) save(); const r = draftBuild(); if (r.err) return toast(r.err); S = r.W; hydrateImages(); VIEW = 'dhub'; save(); return renderShell(); }
   if (a === 'dnew') { if (!confirm('เริ่มดราฟต์ใหม่? ทัวร์ปัจจุบันจะหายไป')) return; modeDropLocal(modeKeyOf(DRAFT_KEY)); if (typeof webModeDelete === 'function') webModeDelete(DRAFT_KEY); return draftSetup(); }
   if (!isDraft()) return;
-  if (a === 'dpick') return draftPick(el.dataset.id);
+  if (a === 'sdpick') return draftPick(el.dataset.id);
   if (a === 'dautopick') { const p = dAutoPick(S.teams.DRU, dSetFor(0)); if (p) draftPick(p.id); return; }
   if (a === 'dstar') { S.draft.star[el.dataset.id] = !S.draft.star[el.dataset.id]; save(); return renderView(); }
   if (a === 'dplay') return draftPlayUser();
