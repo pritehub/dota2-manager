@@ -319,6 +319,8 @@ td.r,th.r{text-align:right}
 #webbadge{position:fixed;left:12px;bottom:12px;z-index:60}#webbadge button{box-shadow:0 4px 14px rgba(0,0,0,.45)}
 
 .gate{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;min-height:calc(100vh - 40px);align-items:stretch}.gateart{border-radius:14px;display:grid;align-items:end;padding:26px;min-height:260px}.gatecard{display:flex;flex-direction:column;gap:10px;justify-content:center;padding:26px}.gatecard label{display:flex;flex-direction:column;gap:4px;font-size:13.5px}.gatecard input{width:100%;padding:10px;font-size:15px}.gatecard .wide{width:100%;padding:11px}.gatetabs{display:flex;gap:6px;margin-bottom:4px}.gatetabs button{flex:1}.gatetabs button.on{background:var(--gold,#c9a45c);color:#111}.gatebar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.gatebar i{display:block;height:100%;width:40%;background:#c9a45c;animation:gatebar 1.1s ease-in-out infinite}@keyframes gatebar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}@media(max-width:760px){.gate{grid-template-columns:1fr}.gateart{min-height:160px}}
+
+.rbar{position:relative}.rbar u{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(231,205,138,.55) 0 4px,rgba(231,205,138,.18) 4px 8px);border-radius:0 3px 3px 0}.fogbox{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 12px;border:1px dashed rgba(201,164,92,.55);border-radius:10px;background:rgba(201,164,92,.07)}
 </style>
 </head>
 <body>
@@ -2951,7 +2953,7 @@ const ovrCol = o => o >= 90 ? '#ffe08a' : o >= 84 ? '#e7cd8a' : o >= 76 ? '#cfe3
 const teamName = id => S.teams[id] ? S.teams[id].name : (id || 'ฟรีเอเจนต์');
 const formStr = p => p.form.length ? p.form.map(f => `<span style="color:${f >= 7.5 ? 'var(--good)' : f < 6 ? 'var(--bad)' : 'var(--muted)'}">${f.toFixed(1)}</span>`).join(' ') : '<span class="dim">-</span>';
 function playerRow(p, extra = '') {
-  return `<div class="pcard" data-act="player" data-id="${p.id}">${avatar(p)}<div><b>${esc(p.name)}</b> <span class="dim">${esc(p.country)}</span><div class="muted" style="font-size:13px">${POS_TH[p.pos]} • ${p.age} ปี • <span class="stars">${stars(potStars(p))}</span></div>${extra}</div><div class="ovr" style="color:${ovrCol(ovr(p))}">${ovr(p)}<small>OVR</small></div></div>`;
+  return `<div class="pcard" data-act="player" data-id="${p.id}">${avatar(p)}<div><b>${esc(p.name)}</b> <span class="dim">${esc(p.country)}</span><div class="muted" style="font-size:13px">${POS_TH[p.pos]} • ${p.age} ปี • <span class="stars">${potShow(p)}</span></div>${extra}</div><div class="ovr" style="color:${ovrCol(ovrEst(p))}">${ovrShow(p)}<small>OVR</small></div></div>`;
 }
 
 // ---------- shell ----------
@@ -3050,22 +3052,28 @@ function vSquad() {
 function playerModal(id) {
   const p = S.players[id]; if (!p) return;
   const mine = p.teamId === S.userTeam;
-  const heroes = Object.entries(p.heroes).sort((a, b) => b[1] - a[1]).slice(0, 14);
-  const o = ovr(p);
+  const known = isScouted(p), w = knowW(p);
+  const heroes = Object.entries(p.heroes).sort((a, b) => b[1] - a[1]).slice(0, known ? 14 : 8);
+  const o = ovrEst(p);
+  const rng = (v, key, ww) => { const [lo, hi] = fz(p, v, key, ww); return { lo, hi, txt: lo === hi ? `${lo}` : `${lo}–${hi}` }; };
+  const rbar = (r, col) => r.lo === r.hi ? bar(r.lo, 100, col) : `<div class="bar rbar"><i style="width:${r.lo}%;${col ? 'background:' + col : ''}"></i><u style="left:${r.lo}%;width:${r.hi - r.lo}%"></u></div>`;
+  const fog = !known ? `<div class="fogbox"><div><b>🔭 ข้อมูลประเมินคร่าว ๆ</b><div class="muted" style="font-size:13px">ค่าที่เห็นเป็น<b>ช่วงประมาณ</b>จากการดูแมตช์ — ค่าจริง ศักยภาพจริง บุคลิก และค่าฉีกสัญญา ต้องส่งแมวมอง${p.teamId && S.teams[p.teamId].region === ut().region ? ' (ทีมร่วมภูมิภาค ข้อมูลชัดกว่าเล็กน้อย)' : ''}</div></div>${scouting(p) ? '<span class="tag y">กำลังสอดแนม • รายงานสัปดาห์หน้า</span>' : `<button class="primary small" data-act="txscout" data-id="${p.id}">ส่งแมวมอง ${fmtMoney(scoutCost(p))}</button>`}</div>` : '';
   openModal(`<div class="row" style="gap:14px;align-items:flex-start">
     ${avatar(p, 84)}
     <div style="flex:1"><h2>${esc(p.name)} <span class="dim" style="font-size:14px">${esc(p.country)}</span></h2>
-      <div class="muted">${POS_TH[p.pos]} • อายุ ${p.age} • ${p.teamId ? badge(S.teams[p.teamId], 20) + ' ' + esc(teamName(p.teamId)) : '<span class="tag g">ฟรีเอเจนต์</span>'} ${p.isRegen ? '<span class="tag b">ดาวรุ่น</span>' : ''}</div>
-      <div class="row" style="margin-top:8px;gap:18px"><div class="ovr" style="color:${ovrCol(o)}">${o}<small>OVR</small></div><div><div class="stars" style="font-size:16px">${stars(potStars(p))}</div><span class="muted" style="font-size:12px">ศักยภาพ${mine ? ' (PA ' + p.pa + ')' : ' (ประเมินโดยแมวมอง)'}</span></div>
-      <div class="kpi"><b class="num" style="font-size:16px">${fmtMoney(playerValue(p))}</b><span>มูลค่าตลาด</span></div><div class="kpi"><b class="num" style="font-size:16px">${fmtMoney(p.wage)}</b><span>ค่าจ้าง/เดือน</span></div><div class="kpi"><b style="font-size:16px">${p.teamId ? p.contractEnd : '-'}</b><span>สัญญาถึง</span></div></div>
+      <div class="muted">${POS_TH[p.pos]} • อายุ ${p.age} • ${p.teamId ? badge(S.teams[p.teamId], 20) + ' ' + esc(teamName(p.teamId)) : '<span class="tag g">ฟรีเอเจนต์</span>'} ${p.isRegen ? '<span class="tag b">ดาวรุ่น</span>' : ''} ${known && !mine && p.teamId ? '<span class="tag g">🔭 สอดแนมแล้ว</span>' : ''}</div>
+      <div class="row" style="margin-top:8px;gap:18px"><div class="ovr" style="color:${ovrCol(o)}">${ovrShow(p)}<small>OVR${known ? '' : ' (ประมาณ)'}</small></div><div><div class="stars" style="font-size:16px">${potShow(p)}</div><span class="muted" style="font-size:12px">ศักยภาพ${mine ? ' (PA ' + p.pa + ')' : known ? ' (จากรายงานแมวมอง)' : ' (เดาจากภายนอก)'}</span></div>
+      <div class="kpi"><b class="num" style="font-size:16px">${valueShow(p)}</b><span>มูลค่าตลาด${known ? '' : ' (ประเมิน)'}</span></div><div class="kpi"><b class="num" style="font-size:16px">${fmtMoney(p.wage)}</b><span>ค่าจ้าง/เดือน</span></div><div class="kpi"><b style="font-size:16px">${p.teamId ? p.contractEnd : '-'}</b><span>สัญญาถึง</span></div></div>
     </div></div>
+    ${fog}
     <div style="margin-top:12px">${imgZone('player:' + p.id, avatar(p, 56), { label: 'รูปนักแข่ง', clear: !!p.photo })}</div>
     <div class="grid g2" style="margin-top:14px">
-      <div><h3>ค่าสถานะ</h3>${ATTRS.map(a => `<div class="attr"><span>${ATTR_TH[a]}</span>${bar(p.attrs[a], 100, ovrCol(p.attrs[a]))}<b class="num" style="text-align:right">${Math.round(p.attrs[a])}</b></div>`).join('')}
-        <div class="muted" style="font-size:13px;margin-top:8px">OVR ตามตำแหน่ง: ${[1, 2, 3, 4, 5].map(i => `${POS_LABEL[i]} <b>${ovrAt(p, i)}</b>`).join(' • ')}</div>
-        <div class="muted" style="font-size:13px;margin-top:6px">ขวัญกำลังใจ ${Math.round(p.morale)} • ความฟิต ${Math.round(p.fitness)} • ความเป็นมืออาชีพ ${p.prof}/20 • ฟอร์ม ${formStr(p)}</div>
+      <div><h3>ค่าสถานะ</h3>${ATTRS.map(a => { const r = rng(p.attrs[a], 'a' + a, w); return `<div class="attr"><span>${ATTR_TH[a]}</span>${rbar(r, ovrCol((r.lo + r.hi) / 2))}<b class="num" style="text-align:right;${known ? '' : 'font-size:12.5px'}">${r.txt}</b></div>`; }).join('')}
+        <div class="muted" style="font-size:13px;margin-top:8px">${known ? `OVR ตามตำแหน่ง: ${[1, 2, 3, 4, 5].map(i => `${POS_LABEL[i]} <b>${ovrAt(p, i)}</b>`).join(' • ')}` : 'OVR ตามตำแหน่งอื่น: <span class="dim">? (ต้องสอดแนม)</span>'}</div>
+        <div class="muted" style="font-size:13px;margin-top:6px">${known ? `ขวัญกำลังใจ ${Math.round(p.morale)} • ความฟิต ${Math.round(p.fitness)} • ความเป็นมืออาชีพ ${p.prof}/20${!mine && typeof personaTh === 'function' ? ' • บุคลิก: ' + personaTh(p) : ''}` : 'ขวัญกำลังใจ / ความฟิต / ความเป็นมืออาชีพ / บุคลิก: <span class="dim">? (ต้องสอดแนม)</span>'} • ฟอร์ม ${formStr(p)}</div>
         <div class="muted" style="font-size:13px;margin-top:6px">สถิติ: ${p.stats.games} เกม • ชนะ ${p.stats.wins} • K/D/A ${p.stats.k}/${p.stats.d}/${p.stats.a}${p.stats.eg ? ` • เรตติ้งเฉลี่ย ${(p.stats.rsum / p.stats.eg).toFixed(2)} (${p.stats.eg} เกมเต็ม) • LH ${Math.round(p.stats.lh / p.stats.eg)}/เกม • ดาเมจ ${(p.stats.dmg / p.stats.eg / 1000).toFixed(1)}k/เกม` : ''}${p.stats.mvp ? ` • 🏅 MVP ${p.stats.mvp} ครั้ง` : ''}</div></div>
-      <div><h3>ฮีโร่พูล</h3><table><tbody>${heroes.map(([h, v]) => { const m = mastery(p, h, p.pos); return `<tr><td>${heroChip(h, 22)} <span class="pill tier${m.tier}">${m.tier}</span> ${esc(h)} ${HERO[h] ? `<span class="pill tier${HERO[h].meta}" title="เมต้าแพตช์ ${PATCH}">M-${HERO[h].meta}</span>` : ''}</td><td style="width:90px">${bar(v)}</td><td class="r num">${Math.round(v)}</td></tr>`; }).join('')}</tbody></table>
+      <div><h3>ฮีโร่พูล${known ? '' : ' <span class="muted" style="font-size:12.5px">(ฮีโร่ที่เห็นเล่นบ่อย)</span>'}</h3><table><tbody>${heroes.map(([h, v]) => { const m = mastery(p, h, p.pos); const r = rng(v, 'h' + h, w); return `<tr><td>${heroChip(h, 22)} ${known ? `<span class="pill tier${m.tier}">${m.tier}</span> ` : ''}${esc(h)} ${HERO[h] ? `<span class="pill tier${HERO[h].meta}" title="เมต้าแพตช์ ${PATCH}">M-${HERO[h].meta}</span>` : ''}</td><td style="width:90px">${rbar(r)}</td><td class="r num" style="${known ? '' : 'font-size:12.5px'}">${r.txt}</td></tr>`; }).join('')}</tbody></table>
+      ${known ? '' : '<div class="muted" style="font-size:12.5px">ฮีโร่พูลเต็มและระดับความชำนาญ (S/A/B) ต้องสอดแนม</div>'}
       ${mine ? `<label class="muted" style="font-size:13px">ฝึกฮีโร่เฉพาะ: <select data-act="focushero" data-id="${p.id}"><option value="">— ไม่ระบุ —</option>${Object.keys(p.heroes).sort().map(h => `<option ${p.focusHero === h ? 'selected' : ''}>${esc(h)}</option>`).join('')}</select></label>` : ''}</div>
     </div>
     <div class="row" style="margin-top:16px">${mine ? `<button data-act="renew" data-id="${p.id}" data-y="1">ต่อสัญญา 1 ปี</button><button data-act="renew" data-id="${p.id}" data-y="2">ต่อสัญญา 2 ปี</button><button class="danger" data-act="release" data-id="${p.id}">ปล่อยตัว</button>` : `<button class="primary" data-act="bidopen" data-id="${p.id}">${typeof negOf === 'function' && negOf(p.id) ? '📂 ดูดีลที่เจรจาอยู่' : p.teamId ? '🤝 เริ่มเจรจาซื้อ' : '🤝 เสนอสัญญา'}</button>`}</div>`);
@@ -3100,8 +3108,8 @@ function vTransfers() {
   if (TF.pos) list = list.filter(p => p.pos === +TF.pos);
   if (TF.fa) list = list.filter(p => !p.teamId);
   if (TF.q) list = list.filter(p => p.name.toLowerCase().includes(TF.q.toLowerCase()) || teamName(p.teamId).toLowerCase().includes(TF.q.toLowerCase()));
-  if (TF.min) list = list.filter(p => ovr(p) >= TF.min);
-  const key = { ovr: p => -ovr(p), age: p => p.age, value: p => -playerValue(p), pot: p => -p.pa * 0 - potStars(p) * 100 - ovr(p) }[TF.sort];
+  if (TF.min) list = list.filter(p => ovrEst(p) >= TF.min);
+  const key = { ovr: p => -ovrEst(p), age: p => p.age, value: p => -valueRange(p)[0], pot: p => -potEst(p) * 100 - ovrEst(p) }[TF.sort];
   list.sort((a, b) => key(a) - key(b));
   return `<div class="viewhead"><div><h1>ตลาดซื้อขาย</h1><p>ขั้นตอนแบบ FM: สอดแนม → เจรจาสโมสร (รอคำตอบรายสัปดาห์ / สวนราคา) → สัญญาส่วนตัวกับเอเจนต์ → ปิดดีล (ตลาด/วีซ่า) • งบ ${fmtMoney(ut().balance)}</p></div></div>${negPanel()}
   <div class="panel"><div class="row" style="margin-bottom:10px">
@@ -3111,7 +3119,7 @@ function vTransfers() {
     <select data-act="tf" data-k="sort">${[['ovr', 'เรียง OVR'], ['pot', 'เรียงศักยภาพ'], ['age', 'เรียงอายุน้อย'], ['value', 'เรียงมูลค่า']].map(([k, n]) => `<option value="${k}" ${TF.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <label class="row" style="gap:6px"><input type="checkbox" data-act="tf" data-k="fa" ${TF.fa ? 'checked' : ''}> ฟรีเอเจนต์</label></div>
   <div class="scroll"><table class="stack"><thead><tr><th>นักแข่ง</th><th>ทีม</th><th>ตำแหน่ง</th><th class="r">อายุ</th><th class="r">OVR</th><th>ศักยภาพ</th><th class="r">มูลค่า</th><th class="r">ค่าจ้าง</th></tr></thead><tbody>
-  ${list.slice(0, 120).map(p => `<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.name)}</b> <span class="dim">${esc(p.country)}</span></td><td>${p.teamId ? badge(S.teams[p.teamId], 18) + ' ' + esc(S.teams[p.teamId].id) : '<span class="tag g">FA</span>'}</td><td>${POS_LABEL[p.pos]}</td><td class="r">${p.age}</td><td class="r num"><b style="color:${ovrCol(ovr(p))}">${ovr(p)}</b></td><td class="stars">${stars(potStars(p))}</td><td class="r num">${p.teamId ? fmtMoney(playerValue(p)) : '-'}</td><td class="r num">${fmtMoney(wageFor(p))}</td></tr>`).join('')}</tbody></table></div>
+  ${list.slice(0, 120).map(p => `<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.name)}</b> <span class="dim">${esc(p.country)}</span></td><td>${p.teamId ? badge(S.teams[p.teamId], 18) + ' ' + esc(S.teams[p.teamId].id) : '<span class="tag g">FA</span>'}</td><td>${POS_LABEL[p.pos]}</td><td class="r">${p.age}</td><td class="r num"><b style="color:${ovrCol(ovrEst(p))}">${ovrShow(p)}</b>${isScouted(p) && p.teamId ? ' <span title="สอดแนมแล้ว">🔭</span>' : ''}</td><td class="stars">${potShow(p)}</td><td class="r num">${p.teamId ? valueShow(p) : '-'}</td><td class="r num">${fmtMoney(wageFor(p))}</td></tr>`).join('')}</tbody></table></div>
   <p class="dim" style="font-size:12.5px">แสดง ${Math.min(120, list.length)} จาก ${list.length} คน</p></div>`;
 }
 
@@ -3755,6 +3763,21 @@ function releaseClause(p) {
   return p.clause;
 }
 const isScouted = p => !p.teamId || p.teamId === S.userTeam || (S.scout && S.scout[p.id] && S.scout[p.id] <= absWeek());
+// ----- ข้อมูลไม่ชัดเจนก่อนสอดแนม (แบบ FM: เห็นเป็นช่วง ไม่เห็นค่าจริง) -----
+const scouting = p => !!(S.scout && S.scout[p.id] && S.scout[p.id] > absWeek());
+function knowW(p) { if (isScouted(p)) return 0; const t = S.teams[p.teamId], u = ut(); return t && u && t.region === u.region ? 9 : 13; }
+function fz(p, v, key, w) {
+  v = Math.round(v); if (!w) return [v, v];
+  const r = (hashStr(p.id + '|' + key) % 1000) / 1000; let lo = Math.round(v - r * w), hi = lo + w;
+  if (hi > 99) { lo -= hi - 99; hi = 99; } if (lo < 1) { hi += 1 - lo; lo = 1; } return [lo, hi];
+}
+const ovrRange = p => fz(p, ovr(p), 'ovr', Math.round(knowW(p) * 0.5));
+const ovrEst = p => { const [a, b] = ovrRange(p); return Math.round((a + b) / 2); };
+const ovrShow = p => { const [a, b] = ovrRange(p); return a === b ? `${a}` : `<span title="ประมาณ ${a}–${b} (ยังไม่ได้สอดแนม)">${a}-${b}</span>`; };
+function potEst(p) { const ps = potStars(p); if (isScouted(p)) return ps; const h = hashStr(p.id + 'pot') % 4; return clamp(ps + (h === 0 ? -1 : h === 3 ? 1 : 0), 1, 5); }
+const potShow = p => isScouted(p) ? stars(potStars(p)) : `${stars(potEst(p))}<span class="dim" title="ประมาณการ — ส่งแมวมองเพื่อดูจริง">?</span>`;
+function valueRange(p) { const v = playerValue(p); if (isScouted(p)) return [v, v]; const r = 0.15 + (hashStr(p.id + 'val') % 100) / 1000; return [Math.round(v * (1 - r - 0.08) / 5000) * 5000, Math.round(v * (1 + r + 0.12) / 5000) * 5000]; }
+const valueShow = p => { const [a, b] = valueRange(p); return a === b ? fmtMoney(a) : `${fmtMoney(a)}–${fmtMoney(b)}`; };
 const scoutCost = p => p.teamId ? 12000 + Math.round(ovr(p) * 120) : 4000;
 function negOf(pid) { return (S.negs || []).find(n => n.pid === pid && !['done', 'dead'].includes(n.stage)); }
 const starterOf = (t, p) => Object.values(t.lineup).includes(p.id);
@@ -3936,7 +3959,7 @@ function negModal(pid, msgText) {
   let body = '';
   const banned = club && S.relBan && S.relBan[club.id] > absWeek();
   if (st === 'scout') {
-    body = `<p>ข้อมูลของ ${esc(p.name)} ยังไม่ชัดเจน — มูลค่าประเมิน <b>${fmtMoney(Math.round(v * 0.8 / 5000) * 5000)} – ${fmtMoney(Math.round(v * 1.3 / 5000) * 5000)}</b> • ศักยภาพ ${'★'.repeat(potStars(p))}? (ประมาณ)</p>
+    body = `<p>ข้อมูลของ ${esc(p.name)} ยังไม่ชัดเจน — มูลค่าประเมิน <b>${valueShow(p)}</b> • OVR ประมาณ <b>${ovrShow(p)}</b> • ศักยภาพ ${potShow(p)}${scouting(p) ? ' • 🔭 <b>กำลังสอดแนม — รายงานมาสัปดาห์หน้า</b>' : ''}</p>
       <p class="muted" style="font-size:13px">ส่งแมวมองเพื่อรู้ค่าพลังจริง บุคลิก ค่าฉีกสัญญา (ถ้ามี) — หรือจะเสี่ยงยื่นเลยก็ได้</p>
       <div class="row"><button class="primary" data-act="txscout" data-id="${p.id}">🔭 ส่งแมวมอง (${fmtMoney(scoutCost(p))}, 1 สัปดาห์)</button><button data-act="txskip" data-id="${p.id}">ข้ามไปยื่นข้อเสนอ ▶</button></div>`;
   } else if ((st === 'club' || st === 'clubwait') && !fa) {
@@ -3980,7 +4003,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, id = el.dataset.id; const v = s => document.getElementById(s) ? document.getElementById(s).value : '';
   let msg = '';
   if (a === 'txopen') return negModal(id);
-  if (a === 'txscout') msg = scoutPlayer(id);
+  if (a === 'txscout') { msg = scoutPlayer(id); if (el.closest('.fogbox')) { save(); renderShell(); playerModal(id); toast(msg); return; } }
   if (a === 'txskip') { const p = S.players[id]; if (!p.teamId) { S.negs = S.negs || []; S.negs.push({ id: uid('ng'), pid: id, from: null, stage: 'terms', tries: 0, log: [], created: absWeek() }); } else { S.negs = S.negs || []; S.negs.push({ id: uid('ng'), pid: id, from: p.teamId, stage: 'club', tries: 0, log: [], created: absWeek() }); } }
   if (a === 'txclub') msg = submitClubOffer(id, +v('txfee') || 0, +v('txinst') || 0, +v('txsell') || 0);
   if (a === 'txterms') msg = submitTerms(id, { wage: +v('txwage') || 0, years: +v('txyears') || 2, role: v('txrole') || 'starter', bonus: +v('txbonus') || 0, agent: +v('txagent') || 0, clause: +v('txclause') || 0 });
