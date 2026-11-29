@@ -1246,10 +1246,10 @@ const LEGENDS = [
   ['ARS-ART', 'RU', 4, 1988, 88, 2015, ['Rubick', 'Disruptor', 'Lion'], 'TI2011 Na\'Vi'],
   ['Puppey', 'EE', 5, 1990, 93, 2025, ['Chen', 'Enchantress', 'Io'], 'TI2011 Na\'Vi', 1],
   // TI 2012 iG
-  ['Zhou', 'CN', 1, 1990, 92, 2016, ['Naga Siren', 'Anti-Mage', 'Phantom Lancer'], 'TI2012 iG'],
+  ['Zhou', 'CN', 1, 1990, 92, 2016, ['Naga Siren', 'Anti-Mage', 'Phantom Lancer'], 'TI2012 iG', 1],
   ['Ferrari_430', 'CN', 2, 1990, 92, 2017, ['Invoker', 'Lina', 'Storm Spirit'], 'TI2012 iG'],
   ['YYF', 'CN', 3, 1989, 91, 2014, ['Enigma', 'Dark Seer', 'Batrider'], 'TI2012 iG'],
-  ['ChuaN', 'CN', 4, 1987, 92, 2017, ['Rubick', 'Lion', 'Earth Spirit'], 'TI2012 iG', 1],
+  ['ChuaN', 'MY', 4, 1987, 92, 2017, ['Rubick', 'Lion', 'Earth Spirit'], 'TI2012 iG'],
   ['Faith', 'CN', 5, 1990, 91, 2018, ['Earthshaker', 'Crystal Maiden', 'Shadow Shaman'], 'TI2012 iG'],
   // TI 2013 Alliance
   ['Loda', 'SE', 1, 1988, 92, 2018, ['Anti-Mage', 'Troll Warlord', 'Templar Assassin'], 'TI2013 Alliance', 1],
@@ -1264,7 +1264,7 @@ const LEGENDS = [
   ['Banana', 'CN', 4, 1992, 89, 2017, ['Bounty Hunter', 'Earthshaker', 'Spirit Breaker'], 'TI2014 Newbee'],
   ['SanSheng', 'CN', 5, 1993, 89, 2017, ['Rubick', 'Shadow Shaman', 'Lion'], 'TI2014 Newbee'],
   // TI 2015 EG
-  ['Fear', 'US', 1, 1988, 92, 2019, ['Anti-Mage', 'Lone Druid', 'Faceless Void'], 'TI2015 EG', 1],
+  ['Fear', 'US', 1, 1988, 92, 2019, ['Anti-Mage', 'Lone Druid', 'Faceless Void'], 'TI2015 EG'],
   ['SumaiL', 'PK', 2, 1999, 95, 2024, ['Storm Spirit', 'Earth Spirit', 'Kunkka'], 'TI2015 EG'],
   ['UNiVeRsE', 'US', 3, 1990, 93, 2020, ['Faceless Void', 'Enigma', 'Dark Seer'], 'TI2015 EG'],
   ['Aui_2000', 'CA', 4, 1993, 90, 2018, ['Mirana', 'Ancient Apparition', 'Earth Spirit'], 'TI2015 EG'],
@@ -1273,8 +1273,8 @@ const LEGENDS = [
   ['shadow', 'CN', 1, 1994, 92, 2018, ['Lifestealer', 'Juggernaut', 'Troll Warlord'], 'TI2016 Wings'],
   ['bLink', 'CN', 2, 1996, 91, 2021, ['Invoker', 'Storm Spirit', 'Templar Assassin'], 'TI2016 Wings'],
   ['Faith_bian', 'CN', 3, 1995, 92, 2024, ['Beastmaster', 'Sand King', 'Timbersaw'], 'TI2016 Wings'],
-  ['y`', 'CN', 4, 1992, 92, 2021, ['Rubick', 'Earth Spirit', 'Mirana'], 'TI2016 Wings'],
-  ['iceice', 'CN', 5, 1993, 91, 2019, ['Io', 'Shadow Shaman', 'Oracle'], 'TI2016 Wings'],
+  ['y`', 'CN', 4, 1992, 92, 2025, ['Rubick', 'Earth Spirit', 'Mirana'], 'TI2016 Wings', 1],
+  ['iceice', 'CN', 5, 1995, 91, 2019, ['Io', 'Shadow Shaman', 'Oracle'], 'TI2016 Wings'],
   // TI 2017 Liquid
   ['MATUMBAMAN', 'FI', 1, 1995, 92, 2022, ['Lone Druid', 'Troll Warlord', 'Lifestealer'], 'TI2017 Liquid'],
   ['Miracle-', 'JO', 2, 1997, 97, 2023, ['Invoker', 'Shadow Fiend', 'Anti-Mage'], 'TI2017 Liquid'],
@@ -1299,29 +1299,28 @@ const LEGENDS = [
   ['Merlini', 'RO', 2, 1987, 90, 2014, ['Rubick', "Nature's Prophet", 'Invoker'], ''],
   ['iceiceice', 'SG', 3, 1990, 92, 2022, ['Visage', 'Night Stalker', 'Batrider'], 'DK'],
   ['9pasha', 'RU', 4, 1992, 91, 2021, ['Earthshaker', 'Pudge', 'Clockwerk'], 'VP'],
-  ['Fly', 'IL', 4, 1992, 92, 2023, ['Rubick', 'Earthshaker', 'Io'], 'EG', 1],
+  ['Fly', 'IL', 5, 1992, 92, 2023, ['Rubick', 'Earthshaker', 'Io'], 'EG', 1],
   ['fy', 'CN', 4, 1990, 94, 2021, ['Rubick', 'Earth Spirit', 'Elder Titan'], 'LGD'],
-  ['Solo', 'RU', 5, 1990, 91, 2022, ['Pugna', 'Rubick', 'Io'], 'VP', 1],
+  ['Solo', 'RU', 4, 1990, 91, 2022, ['Pugna', 'Rubick', 'Io'], 'VP', 1],
   ['Lil', 'BY', 5, 1996, 90, 2021, ['Disruptor', 'Shadow Shaman', 'Lion'], 'VP'],
 ];
 // ผู้เล่นไทย (ฝีมือระดับในประเทศ–ภูมิภาค) • [ชื่อ, ตำแหน่ง, ปีเกิด, OVR, ฮีโร่, กลุ่ม]
 const THAI_PLAYERS = [
-  ['Masaros', 3, 1997, 76, ['Mars', 'Tidehunter', 'Beastmaster'], 'Thailand'],
+  ['Masaros', 3, 1998, 76, ['Mars', 'Tidehunter', 'Beastmaster'], 'Thailand'],
   ['Fearless', 2, 1998, 75, ['Storm Spirit', 'Puck', 'Queen of Pain'], 'Thailand'],
   ['LionaX', 5, 1997, 74, ['Lion', 'Crystal Maiden', 'Shadow Shaman'], 'Thailand'],
-  ['KNP', 1, 2000, 73, ['Juggernaut', 'Faceless Void', 'Morphling'], 'Thailand'],
-  ['Boombui', 4, 1999, 72, ['Earthshaker', 'Tusk', 'Rubick'], 'Thailand'],
-  ['Tigger', 3, 1994, 72, ['Axe', 'Underlord', 'Centaur Warrunner'], 'Thailand'],
-  ['Boombell', 4, 1998, 73, ['Mirana', 'Earth Spirit', 'Snapfire'], 'Thailand'],
+  ['KNP', 3, 1995, 73, ['Centaur Warrunner', 'Timbersaw', 'Dark Seer'], 'Thailand'],
+  ['Boombui', 5, 1992, 74, ['Rubick', 'Shadow Shaman', 'Treant Protector'], 'Thailand', 1],
+  ['Tigger', 3, 1995, 72, ['Axe', 'Underlord', 'Centaur Warrunner'], 'Thailand'],
   ['jenggy', 1, 2001, 72, ['Phantom Assassin', 'Terrorblade', 'Medusa'], 'Thailand'],
-  ['Aomqu', 2, 2002, 74, ['Invoker', 'Void Spirit', 'Ember Spirit'], 'Thailand'],
-  ['Nine Nz', 5, 2001, 72, ['Oracle', 'Dazzle', 'Witch Doctor'], 'Thailand'],
-  ['TnT', 1, 1997, 70, ['Spectre', 'Luna', 'Gyrocopter'], 'Thailand'],
+  ['Aomqu', 2, 1999, 74, ['Invoker', 'Void Spirit', 'Ember Spirit'], 'Thailand'],
+  ['Nine Nz', 5, 2001, 72, ['Lich', 'Dazzle', 'Witch Doctor'], 'Thailand'],
+  ['TnT', 4, 1994, 70, ['Earth Spirit', 'Tusk', 'Snapfire'], 'Thailand'],
   ['Neverdie_T', 4, 1999, 68, ['Hoodwink', 'Pudge', 'Bounty Hunter'], 'Thailand'],
-  ['WhatThe', 1, 1996, 69, ['Slark', 'Anti-Mage', 'Lifestealer'], 'SETH'],
+  ['WhatThe', 2, 1995, 69, ['Storm Spirit', 'Templar Assassin', 'Lina'], 'SETH'],
   ['Potnoy', 2, 1997, 68, ['Lina', 'Outworld Destroyer', 'Templar Assassin'], 'SETH'],
-  ['SoLotic', 4, 1996, 69, ['Rubick', 'Nyx Assassin', 'Earthshaker'], 'SETH'],
-  ['MyPro', 3, 1993, 72, ['Dark Seer', 'Brewmaster', 'Enigma'], 'Thailand', 1],
+  ['SoLotic', 4, 1997, 69, ['Rubick', 'Nyx Assassin', 'Earthshaker'], 'SETH'],
+  ['MyPro', 2, 1992, 72, ['Invoker', 'Puck', 'Queen of Pain'], 'Thailand'],
   ['NoctisAK47', 1, 1997, 66, ['Faceless Void', 'Sven', 'Troll Warlord'], 'Thailand'],
 ];
 const LEGEND_SET = new Set([...LEGENDS.map(l => l[0]), ...THAI_PLAYERS.map(t => t[0])]);
@@ -1348,8 +1347,35 @@ function legendMakePlayer(L, target, extra = {}) {
   return p;
 }
 // ใส่ตำนาน/ผู้เล่นไทยเข้าโลกเนื้อเรื่อง (ใช้ทั้งเกมใหม่และเซฟเก่า) — อายุ 32+ เป็นโค้ช
+const LEGENDS_VER = 2;
+// อัปเดตเซฟที่ได้ข้อมูลตำนานรุ่นแรก (ตำแหน่ง/ปีเกิดผิด, Boombell = Boombui คนเดียวกัน)
+function legendsMigrate() {
+  const rows = legendRows(), byName = Object.fromEntries(rows.map(L => [L.name, L]));
+  const isLeg = x => x && (x.legend || x.thai);
+  let fixed = 0;
+  for (const p of Object.values(S.players)) {
+    if (!isLeg(p)) continue;
+    const L = byName[p.name];
+    if (!L) { if (!p.teamId) { delete S.players[p.id]; fixed++; } continue; }
+    if (p.pos === L.pos && p.country === L.cc && p.age === yearNow() - L.born) continue;
+    if (!p.teamId) { delete S.players[p.id]; fixed++; continue; } // ฟรีเอเจนต์ → สร้างใหม่ด้านล่าง
+    const keep = { id: p.id, teamId: p.teamId, contractEnd: p.contractEnd, wage: p.wage, morale: p.morale, fitness: p.fitness, form: p.form, stats: p.stats, seasonLog: p.seasonLog, photo: p.photo, joined: p.joined };
+    const np = legendMakePlayer(L, ovr(p)); Object.assign(np, keep); S.players[p.id] = np; fixed++;
+  }
+  for (const c of Object.values(S.coaches)) {
+    if (!c.legend) continue;
+    const L = byName[c.name];
+    if (!L) { if (!c.teamId) delete S.coaches[c.id]; continue; }
+    if (c.country !== L.cc) c.country = L.cc;
+    const wantCoach = yearNow() - L.born >= COACH_AGE || (L.thai && L.cap);
+    if (!wantCoach && !c.teamId) { delete S.coaches[c.id]; fixed++; }
+  }
+  S.legendsVer = 0; // ให้ legendsInject ใส่คนที่ขาดกลับเข้ามาด้วยข้อมูลใหม่
+  return fixed;
+}
 function legendsInject() {
-  if (!S || S.legendsVer >= 1 || S.mode === 'draft') return;
+  if (!S || S.mode === 'draft' || S.legendsVer >= LEGENDS_VER) return;
+  if (S.legendsVer === 1) { const n = legendsMigrate(); legendsInject(); if (n) news(`🛠️ อัปเดตข้อมูลตำนาน/ผู้เล่นไทย: แก้ตำแหน่งและอายุให้ตรงกับข้อมูลจริง ${n} รายการ`); return; }
   const names = new Set([...Object.values(S.players).map(p => p.name), ...Object.values(S.coaches).map(c => c.name)]);
   let np = 0, nc = 0;
   for (const L of legendRows()) {
@@ -1367,7 +1393,7 @@ function legendsInject() {
       const p = legendMakePlayer(L, cur); p.wage = wageFor(p); S.players[p.id] = p; np++;
     }
   }
-  S.legendsVer = 1;
+  S.legendsVer = LEGENDS_VER;
   if (np + nc) { news(`🏛️ ตำนาน Dota กลับมา! นักแข่ง ${np} คนพร้อมเซ็นสัญญา (ฟรีเอเจนต์) และ ${nc} คนผันตัวเป็นโค้ช`); hydrateImages && hydrateImages(); }
 }
 
@@ -3265,7 +3291,7 @@ function renderShell() {
   applyEditMode();
   if (!S) return renderStart();
   if (S.mode === 'draft') return renderDraftShell();
-  if (!S.legendsVer && typeof legendsInject === 'function') { legendsInject(); save(); }
+  if ((S.legendsVer || 0) < LEGENDS_VER && typeof legendsInject === 'function') { legendsInject(); save(); }
   const t = ut();
   const unread = S.inbox.filter(m => !m.read).length;
   $('#app').innerHTML = `
@@ -5466,7 +5492,7 @@ function draftBuild() {
   const finalPool = chosen.slice(0, need).sort(() => Math.random() - 0.5);
   // โลกใหม่
   UID = 1;
-  const W = { mode: 'draft', version: 1, legendsVer: 1, season: 2027, week: 1, userTeam: 'DRU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now() };
+  const W = { mode: 'draft', version: 1, legendsVer: 2, season: 2027, week: 1, userTeam: 'DRU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now() };
   const keep = S; S = W;
   const ids = finalPool.map(c => {
     let p;
