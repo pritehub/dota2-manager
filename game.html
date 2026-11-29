@@ -4516,6 +4516,20 @@ document.addEventListener('change', async e => {
   if (a === 'setval') { const v = el.value; SET[el.dataset.k] = isNaN(+v) ? v : +v; setSave(); return; }
   if (a === 'setls') { try { localStorage.setItem(el.dataset.k, el.checked ? '1' : ''); } catch (er) { } return; }
   if (a === 'setlsv') { try { localStorage.setItem(el.dataset.k, el.value); } catch (er) { } return; }
+  if (a === 'sfxbulk' && el.files.length) {
+    const alias = { firstblood: 'fb', doublekill: 'double', triplekill: 'triple', ultrakill: 'ultra', killingspree: 'spree', killing: 'spree', megakill: 'megakill', mega: 'megakill', wicked: 'wickedsick', monster: 'monsterkill', holyshit: 'beyond', holy: 'beyond', beyondgodlike: 'beyond', ownage: 'tf', combo: 'ult', teamwipe: 'wipe', roshan: 'rosh', roshanslain: 'rosh', aegisreclaimed: 'aegis', buyback: 'bb', towerdestroyed: 'tower', barracks: 'rax' };
+    let ok = [], skip = [];
+    for (const f of el.files) {
+      const base = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/^sfx[_-]?/, '').replace(/^\d+[\s._-]*/, '').replace(/[^a-z]/g, '');
+      const id = SFX_SLOTS.find(d => d.id === base) ? base : alias[base] || (SFX_SLOTS.find(d => d.name.toLowerCase().replace(/[^a-z]/g, '') === base) || {}).id;
+      if (!id) { skip.push(f.name); continue; }
+      const k = sfxKey(id); await musDbPut(k, { blob: f, name: f.name });
+      if (musAdmin() && f.size <= 50 * 1048576) { try { await musCloudUpload(k, f, f.name); } catch (er) { console.error(er); } }
+      delete MUS.src[k]; delete MUS.has[k]; ok.push(id);
+    }
+    toast(`🔊 ใส่เสียงแล้ว ${ok.length} ไฟล์${skip.length ? ` • ข้าม ${skip.length} (ชื่อไม่ตรงช่อง: ${esc(skip.slice(0, 3).join(', '))})` : ''}`);
+    renderView(); return;
+  }
   if (a === 'musup' && el.files[0]) {
     const f = el.files[0]; if (f.size > 80 * 1048576) { toast('ไฟล์ใหญ่เกิน 80MB'); return; }
     try { await musDbPut(el.dataset.id, { blob: f, name: f.name }); let cl = '';
@@ -4549,7 +4563,7 @@ function sfxPanel() {
   const nHas = SFX_SLOTS.filter(d => MUS.src[sfxKey(d.id)]).length, nLocalOnly = SFX_SLOTS.filter(d => { const h = MUS.has[sfxKey(d.id)] || {}; return h.local && !h.cloud && !h.repo; }).length;
   return `<div class="panel" style="grid-column:1/-1"><h2>🔊 เสียงเอฟเฟกต์ / เสียงผู้พากย์</h2>
     <div class="musbox"><div><div class="musbig">🔊 ใส่เสียงเองแล้ว <b>${nHas}/${SFX_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">ช่องที่ไม่ใส่ จะใช้เสียงที่เกมสร้างให้อัตโนมัติ</div></div><div style="text-align:right;max-width:520px">${musAdmin() && nLocalOnly ? `<button class="primary" data-act="muspushall">☁️ ส่ง ${nLocalOnly} เสียงนี้ให้ทุกคนได้ยิน</button>` : musAdmin() ? '<span class="muted">⭐ เสียงที่ใส่ตอนนี้จะส่งให้ทุกคนได้ยินอัตโนมัติ</span>' : '<span class="muted">ใส่บนเว็บด้วยบัญชีแอดมิน (⭐) เพื่อให้ทุกคนได้ยิน</span>'}</div></div>
-    <p class="muted" style="font-size:13px;margin:6px 0">เหมาะกับเสียงสั้น ๆ 1–4 วินาที เช่น เสียงผู้พากย์ตะโกน "First Blood!" • ไฟล์ mp3 / mp4 / m4a / ogg / wav • ปรับระดับเสียงที่ “ระดับเสียงเอฟเฟกต์” ในส่วนการแข่ง</p>
+    <div class="row" style="margin:4px 0 6px"><label class="btnlike">📂 ใส่หลายไฟล์พร้อมกัน<input type="file" multiple accept="audio/*,video/mp4,.mp4,.m4a,.wav,.ogg,.mp3" data-act="sfxbulk" hidden></label><span class="dim" style="font-size:12.5px">ตั้งชื่อไฟล์ตามช่อง เช่น <code>fb.mp3</code> <code>double.mp3</code> <code>godlike.mp3</code> (หรือ first_blood, double_kill, holy_shit …)</span></div><p class="muted" style="font-size:13px;margin:6px 0">เหมาะกับเสียงสั้น ๆ 1–4 วินาที เช่น เสียงผู้พากย์ตะโกน "First Blood!" • ไฟล์ mp3 / mp4 / m4a / ogg / wav • ปรับระดับเสียงที่ “ระดับเสียงเอฟเฟกต์” ในส่วนการแข่ง</p>
     <div class="scroll"><table class="stack sfxtbl"><thead><tr><th>ช่องเสียง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
