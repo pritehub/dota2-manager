@@ -2996,7 +2996,7 @@ function renderStart() {
     <div class="row">${hasSave ? '<button class="primary" data-act="loadgame">เล่นต่อจากเซฟ</button>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
     ${(() => { const n = Object.keys(LIB.teams).length + Object.keys(LIB.players).length + Object.keys(LIB.heroes).length; return n ? `<p class="muted" style="margin:0">🖼️ คลังรูปของคุณ: โลโก้ ${Object.keys(LIB.teams).length} • รูปนักแข่ง ${Object.keys(LIB.players).length} • รูปฮีโร่ ${Object.keys(LIB.heroes).length} — ใช้กับทุกเซฟอัตโนมัติ เริ่มเกมใหม่ก็ไม่หาย</p>` : ''; })()}
     <div class="panel"><h2>เลือกทีมที่จะคุม</h2><p class="muted">ทีมอันดับต้นมีนักแข่งเก่งแต่ความคาดหวังสูง ทีมท้ายตารางมีงบน้อยแต่โอกาสปั้นดาวรุ่น</p>
-    <div class="teampick">${list.map(t => `<button class="tp" data-act="pickteam" data-tag="${t.tag}">${badge({ id: t.tag, name: t.name, color: `hsl(${hashStr(t.tag) % 360} 65% 55%)` }, 42)}<div><b>${esc(t.name)}</b><div class="meta">${t.region} • Elo ${t.elo} • ระดับ ~${Math.round(t.base)}</div><div class="meta">${t.roster.filter(x => x[0]).map(x => esc(x[0])).join(', ')}</div><div class="meta">${t.base >= 85 ? '<span class="tag r">ยาก: ต้องคว้าแชมป์</span>' : t.base >= 75 ? '<span class="tag y">กลาง</span>' : '<span class="tag g">ปั้นทีม</span>'}</div></div></button>`).join('')}</div></div></div>`;
+    <div class="teampick">${list.map(t => `<button class="tp" data-act="pickteam" data-tag="${t.tag}">${badge({ id: t.tag, name: t.name, logo: LIB.teams[t.tag] || null, color: `hsl(${hashStr(t.tag) % 360} 65% 55%)` }, 42)}<div><b>${esc(t.name)}</b><div class="meta">${t.region} • Elo ${t.elo} • ระดับ ~${Math.round(t.base)}</div><div class="meta">${t.roster.filter(x => x[0]).map(x => esc(x[0])).join(', ')}</div><div class="meta">${t.base >= 85 ? '<span class="tag r">ยาก: ต้องคว้าแชมป์</span>' : t.base >= 75 ? '<span class="tag y">กลาง</span>' : '<span class="tag g">ปั้นทีม</span>'}</div></div></button>`).join('')}</div></div></div>`;
 }
 
 // ---------- HOME ----------
@@ -4172,6 +4172,7 @@ function webBadge() {
 async function webBoot() {
   if (window.claude && window.claude.use) return; // อยู่ใน Claude → ใช้ระบบคลาวด์ของ Claude
   if (typeof supabase === 'undefined' || !supabase.createClient) return;
+  await webLoadStatic();
   WEB.sb = supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   WEB.sb.auth.onAuthStateChange((ev, s) => {
     if (ev === 'PASSWORD_RECOVERY') { WEB.user = s ? s.user : null; return webGate('newpass'); }
@@ -4183,6 +4184,20 @@ async function webBoot() {
     const { data } = await WEB.sb.auth.getSession(); WEB.user = data.session ? data.session.user : null;
     if (WEB.user) { if (!WEB.busy) await webAfterLogin(); } else webGate('login');
   } catch (e) { console.error(e); webGate('login', '⚠️ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองรีเฟรชอีกครั้ง'); }
+}
+// รูปถาวรที่อยู่ในเว็บเลย (images.json ใน repo) — ทุกคนเห็นทันที ไม่ต้องล็อกอิน ไม่ต้องอัปเอง
+async function webLoadStatic() {
+  for (const f of ['images.json', 'dota2-manager-images.json']) {
+    try {
+      webGateLoading('กำลังโหลดรูปนักแข่ง ฮีโร่ ไอเทม…');
+      const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) continue;
+      const o = await r.json(); if (!o || !o.d2emLib) continue;
+      let n = 0;
+      for (const k of ['teams', 'players', 'heroes', 'heroAdj', 'items']) { LIB[k] = LIB[k] || {}; for (const [kk, vv] of Object.entries(o[k] || {})) if (vv && !LIB[k][kk]) { LIB[k][kk] = vv; n++; } }
+      WEB.staticN = n; libSaveLocal(); return true;
+    } catch (e) { console.warn('static images', f, e); }
+  }
+  return false;
 }
 const OWNER_KEY = 'd2em_owner_v1';
 async function webAfterLogin() {
@@ -4266,7 +4281,7 @@ async function webPullLibrary() {
     WEB.libSent[libKey(r.kind, r.key)] = r.url.length + ':' + r.url.slice(-24);
     if (r.kind === 'adj') { try { LIB.heroAdj[r.key] = LIB.heroAdj[r.key] || JSON.parse(r.url); } catch (e) { } continue; }
     const bag = { t: LIB.teams, p: LIB.players, h: LIB.heroes, i: (LIB.items = LIB.items || {}) }[r.kind]; if (!bag) continue;
-    if (!bag[r.key]) { bag[r.key] = r.url; n++; } else if (!WEB.admin) bag[r.key] = bag[r.key] || r.url;
+    if (!bag[r.key]) { bag[r.key] = r.url; n++; } else if (!WEB.admin && bag[r.key] !== r.url) bag[r.key] = r.url; // คลังกลางใหม่กว่า → ใช้ของคลังกลาง
   }
   libSaveLocal(); if (S) hydrateImages();
   if (n) toast(`🖼️ โหลดรูปจากคลังกลาง ${n} รูป`);
@@ -4317,7 +4332,7 @@ document.addEventListener('click', async e => {
   }
   if (a === 'webreset') { const email = v('wemail').trim(); if (!email) return webGate('reset', 'กรอกอีเมลก่อน'); const { error } = await WEB.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); return webGate(error ? 'reset' : 'login', error ? '❌ ' + esc(webErr(error.message)) : '📧 ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว'); }
   if (a === 'webnewpass') { const password = v('wpass'); if (password.length < 6) return webGate('newpass', 'อย่างน้อย 6 ตัว'); const { error } = await WEB.sb.auth.updateUser({ password }); if (error) return webGate('newpass', '❌ ' + esc(webErr(error.message))); toast('เปลี่ยนรหัสผ่านแล้ว'); history.replaceState(null, '', location.pathname); return webAfterLogin(); }
-  if (a === 'webmenu') openModal(`<h2>👤 ${esc(WEB.user.email)}</h2><p class="muted">${WEB.admin ? '⭐ แอดมิน — รูปที่คุณใส่จะขึ้นคลังกลางให้ทุกคนเห็นอัตโนมัติ' : 'สมาชิก — รูปจากคลังกลางโหลดให้อัตโนมัติ'} • ${esc(WEB.status === 'saved' ? 'เซฟคลาวด์ล่าสุด ' + new Date(WEB.at).toLocaleTimeString('th-TH') : WEB.status)}</p><div class="row" style="flex-wrap:wrap"><button class="primary" data-act="webboard">🏆 อันดับเพื่อน</button><button data-act="websavenow">☁️ บันทึกตอนนี้</button>${WEB.admin ? '<button data-act="webpushlib">🖼️ อัปคลังรูปกลางตอนนี้</button>' : ''}<button class="ghost" data-act="weblogout">ออกจากระบบ</button></div>`);
+  if (a === 'webmenu') openModal(`<h2>👤 ${esc(WEB.user.email)}</h2><p class="muted">${WEB.admin ? '⭐ แอดมิน — รูปที่คุณใส่จะขึ้นคลังกลางให้ทุกคนเห็นอัตโนมัติ' : 'สมาชิก — รูปจากคลังกลางโหลดให้อัตโนมัติ'} • ${esc(WEB.status === 'saved' ? 'เซฟคลาวด์ล่าสุด ' + new Date(WEB.at).toLocaleTimeString('th-TH') : WEB.status)}</p><div class="row" style="flex-wrap:wrap"><button class="primary" data-act="webboard">🏆 อันดับเพื่อน</button><button data-act="websavenow">☁️ บันทึกตอนนี้</button>${WEB.admin ? '<button data-act="webpushlib">🖼️ อัปคลังรูปกลางตอนนี้</button><button data-act="libexport">📦 ส่งออก images.json (เอาไปใส่ GitHub ให้รูปถาวร)</button>' : ''}<button class="ghost" data-act="weblogout">ออกจากระบบ</button></div>`);
   if (a === 'webboard') webLeaderboard();
   if (a === 'websavenow') { if (S) save(); await webSaveNow(); toast('บันทึกแล้ว'); }
   if (a === 'webpushlib') webPushLibrary();
