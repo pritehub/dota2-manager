@@ -4029,6 +4029,7 @@ document.addEventListener('click', e => {
 const CLOUD = { db: null, uid: null, col: null, ready: false, status: 'local', timer: null, busy: false, again: false, libSent: {}, adjSent: null, at: 0, hasBackup: false };
 const CHUNK = 180000;
 function cloudStatusHtml() {
+  if (typeof webOn === 'function' && webOn() && WEB.user) { const t = WEB.at ? new Date(WEB.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : ''; return { saving: '☁️ กำลังบันทึก…', saved: `☁️ บันทึกคลาวด์แล้ว ${t}`, error: '⚠️ บันทึกคลาวด์ไม่สำเร็จ', loading: '☁️ กำลังโหลด…' }[WEB.status] || '☁️ คลาวด์'; }
   const t = CLOUD.at ? new Date(CLOUD.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
   return { local: '💾 เซฟในเครื่องนี้', saving: '☁️ กำลังบันทึก…', saved: `☁️ บันทึกแล้ว ${t}`, error: '⚠️ บันทึกคลาวด์ไม่สำเร็จ', loading: '☁️ กำลังโหลด…' }[CLOUD.status] || '';
 }
@@ -4308,7 +4309,7 @@ const webOn = () => !!WEB.sb;
 function webSetStatus(s) {
   WEB.status = s; const el = document.getElementById('cloudst');
   const t = WEB.at ? new Date(WEB.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) : '';
-  if (el) el.textContent = { saving: '☁️ กำลังบันทึก…', saved: `☁️ บันทึกแล้ว ${t}`, error: '⚠️ บันทึกคลาวด์ไม่สำเร็จ', loading: '☁️ กำลังโหลด…', off: '💾 เซฟในเครื่อง (ยังไม่ล็อกอิน)' }[s] || '';
+  if (el) el.textContent = typeof cloudStatusHtml === 'function' ? cloudStatusHtml() : '';
   webBadge();
 }
 function webBadge() {
