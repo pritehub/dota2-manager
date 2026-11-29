@@ -227,7 +227,7 @@ td.r,th.r{text-align:right}
  .top .stats{margin-left:0;gap:12px}
  .top{position:static}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body.rm *{transition:none!important;animation:none!important} /* ปิดแอนิเมชันเฉพาะเมื่อเลือกในตั้งค่าเกม (ไม่อิง Windows) */
 @keyframes walk{from{transform:scale(.6) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
 .reveal{animation:walk .6s ease-out}
 [data-bulkdrop].izdrag{outline:2px dashed var(--good);outline-offset:4px;background:rgba(107,209,138,.06)}
@@ -544,8 +544,16 @@ td.r{text-align:right}td.c{text-align:center}
 @keyframes pkpulse{50%{transform:scale(1.04)}}
 .packov.opened .packbox{display:none}
 .packcards{display:none;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-end}.packov.opened .packcards{display:flex}
-.pcflip{perspective:900px;opacity:0;transform:translateY(30px);transition:opacity .35s,transform .35s}.pcflip.shown{opacity:1;transform:none}
-.pcin{position:relative;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .6s}.pcflip.flipped .pcin{transform:none}
+.pcflip{perspective:900px;opacity:0;transform:translateY(-60px) scale(.6);transition:opacity .3s,transform .45s cubic-bezier(.2,1.6,.4,1);position:relative}.pcflip.shown{opacity:1;transform:none}
+.pcflip.best{z-index:2}.pcflip.best::before{content:"";position:absolute;inset:-70px;z-index:-1;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10%,var(--ray) 12%,transparent 14% 35%,var(--ray) 37%,transparent 39% 60%,var(--ray) 62%,transparent 64% 85%,var(--ray) 87%,transparent 89%);opacity:0;transition:opacity .5s;animation:pkspin 6s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+.pcflip.best.flipped::before{opacity:.9}
+@keyframes pkspin{to{transform:rotate(360deg)}}
+.packov{--ray:rgba(255,255,255,.35)}.packov.rar-champ{--ray:rgba(255,200,80,.75)}.packov.rar-thai{--ray:rgba(120,140,255,.7)}.packov.rar-high{--ray:rgba(255,230,160,.55)}
+.packbox.charge{animation:pkshake .1s linear infinite;box-shadow:0 0 140px 30px var(--ray)}
+@keyframes pkshake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,2px) rotate(-2deg) scale(1.03)}50%{transform:translate(4px,-3px) rotate(2deg) scale(1.06)}75%{transform:translate(-3px,-2px) rotate(-1deg) scale(1.04)}100%{transform:translate(0,0) rotate(0) scale(1.05)}}
+.pkflash{position:fixed;inset:0;z-index:301;pointer-events:none;background:radial-gradient(circle,#fff 0,var(--ray) 35%,transparent 70%);animation:pkflash .7s ease-out forwards}
+@keyframes pkflash{from{opacity:1}to{opacity:0}}
+.pcin{position:relative;transform-style:preserve-3d;transform:rotateY(180deg);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}.pcflip.flipped .pcin{transform:none}
 .pcback{position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(45deg,#2a1d0b 0 8px,#3b2a10 8px 16px);border:2px solid #c9a45c;backface-visibility:hidden;transform:rotateY(180deg)}
 .pcfront{backface-visibility:hidden;display:grid;justify-items:center;gap:6px}.pcfront.sold .ucard{filter:grayscale(1) brightness(.5)}
 .pcflip:not(.flipped) .pcfront{visibility:hidden}.pcflip:not(.flipped) .pcback{transform:none;position:relative;display:block;width:150px;aspect-ratio:.7}
@@ -1425,7 +1433,7 @@ const THAI_PLAYERS = [
   ['Potnoy', 2, 1997, 68, ['Lina', 'Outworld Destroyer', 'Templar Assassin'], 'SETH'],
   ['SoLotic', 4, 1997, 69, ['Rubick', 'Nyx Assassin', 'Earthshaker'], 'SETH'],
   ['MyPro', 2, 1992, 72, ['Invoker', 'Puck', 'Queen of Pain'], 'Thailand'],
-  ['NoctisAK47', 1, 1997, 66, ['Faceless Void', 'Sven', 'Troll Warlord'], 'Thailand'],
+  ['NoctisAK47', 2, 1997, 66, ['Ember Spirit', 'Storm Spirit', 'Queen of Pain'], 'Thailand'],
 ];
 const LEGEND_SET = new Set([...LEGENDS.map(l => l[0]), ...THAI_PLAYERS.map(t => t[0])]);
 const COACH_AGE = 32;
@@ -1451,7 +1459,7 @@ function legendMakePlayer(L, target, extra = {}) {
   return p;
 }
 // ใส่ตำนาน/ผู้เล่นไทยเข้าโลกเนื้อเรื่อง (ใช้ทั้งเกมใหม่และเซฟเก่า) — อายุ 32+ เป็นโค้ช
-const LEGENDS_VER = 3;
+const LEGENDS_VER = 4;
 // อัปเดตเซฟที่ได้ข้อมูลตำนานรุ่นแรก (ตำแหน่ง/ปีเกิดผิด, Boombell = Boombui คนเดียวกัน)
 function legendsMigrate() {
   const rows = legendRows(), byName = Object.fromEntries(rows.map(L => [L.name, L]));
@@ -5653,7 +5661,7 @@ function draftBuild() {
   const finalPool = chosen.slice(0, need).sort(() => Math.random() - 0.5);
   // โลกใหม่
   UID = 1;
-  const W = { mode: 'draft', version: 1, legendsVer: 2, season: 2027, week: 1, userTeam: 'DRU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now() };
+  const W = { mode: 'draft', version: 1, legendsVer: 4, season: 2027, week: 1, userTeam: 'DRU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now() };
   const keep = S; S = W;
   const ids = finalPool.map(c => {
     let p;
@@ -6004,8 +6012,8 @@ const utClub = () => Object.values(S.players).filter(p => p.card && p.teamId ===
 // ---- สร้าง/โหลดโหมด ----
 function onlineNew() {
   UID = 1;
-  S = { mode: 'online', version: 1, legendsVer: 3, season: 2027, week: 1, userTeam: 'ONU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now(),
-    ut: { catVer: 2, coins: 10000, div: 10, pts: 0, w: 0, l: 0, best: 10, log: [], opened: 0, starter: false } };
+  S = { mode: 'online', version: 1, legendsVer: 4, season: 2027, week: 1, userTeam: 'ONU', teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], history: [], queue: null, pendingMatch: null, savedAt: Date.now(),
+    ut: { catVer: 3, coins: 10000, div: 10, pts: 0, w: 0, l: 0, best: 10, log: [], opened: 0, starter: false } };
   const nm = (typeof webName === 'function' && typeof WEB !== 'undefined' && WEB.user) ? webName() : 'ผู้จัดการ';
   S.teams.ONU = { id: 'ONU', name: `${nm} FC`, manager: nm, region: 'ONLINE', elo: 1200, rep: 50, lineup: {}, subs: [], coachId: null, chem: 50, focus: 'balanced', intensity: 'normal', plan: 'PUSH', points: 0, logo: null, color: 'hsl(170 60% 50%)', results: [], trophies: [], balance: 0, seasonPrize: 0 };
 }
@@ -6014,9 +6022,9 @@ function enterOnlineMode(view) {
   let ok = false; try { const raw = localStorage.getItem(ONLINE_KEY); if (raw) { S = JSON.parse(raw); ok = true; } } catch (e) { }
   if (!ok) onlineNew();
   UID = Object.keys(S.players).length + 20000;
-  if ((S.ut.catVer || 1) < 2) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
+  if ((S.ut.catVer || 1) < 3) { // ค่าพลังการ์ดชุดใหม่ (ไล่ระดับตามปัจจุบัน) → อัปเดตการ์ดที่มีอยู่
     for (const p of utClub()) { const c = utCard(p); if (!c) continue; const keep = { id: p.id }; delete S.players[p.id]; const np = utMakePlayer(c); delete S.players[np.id]; np.id = keep.id; S.players[keep.id] = np; }
-    S.ut.catVer = 2; utRefresh();
+    S.ut.catVer = 3; utRefresh();
   }
   hydrateImages();
   VIEW = view || 'ohub'; save(); renderShell();
@@ -6175,13 +6183,27 @@ function packReveal(pk, got) {
   ov._best = best; ov._big = big;
 }
 function packOpen(ov, instant) {
-  if (!ov || ov.classList.contains('opened')) { if (instant && ov) ov.querySelectorAll('.pcflip').forEach(x => x.classList.add('shown', 'flipped')); return; }
-  ov.classList.add('opened'); const best = ov._best;
-  if (typeof sfx === 'function') try { sfx(best.kind === 'champ' ? 'godlike' : best.kind === 'thai' ? 'rampage' : best.ovr >= 86 ? 'triple' : 'fb'); } catch (e) { }
+  if (!ov) return;
   const cards = [...ov.querySelectorAll('.pcflip')];
-  // เปิดจากใบเล็กไปใบใหญ่ (ใบดีสุดเปิดท้าย ลุ้นกว่า)
-  const order = cards.slice().reverse(); const gap = instant ? 0 : 380, first = instant ? 0 : (ov._big ? 900 : 300);
-  order.forEach((el, k) => { setTimeout(() => el.classList.add('shown'), first + k * gap); setTimeout(() => el.classList.add('flipped'), first + k * gap + (instant ? 0 : 260)); });
+  if (instant) { (ov._timers || []).forEach(clearTimeout); ov.classList.add('opened'); cards.forEach(x => x.classList.add('shown', 'flipped')); return; }
+  if (ov.classList.contains('opened') || ov.classList.contains('charging')) return;
+  const best = ov._best, big = ov._big; ov._timers = [];
+  ov.classList.add('charging', best.kind === 'champ' ? 'rar-champ' : best.kind === 'thai' ? 'rar-thai' : best.ovr >= 88 ? 'rar-high' : 'rar-n');
+  ov.querySelector('.packbox').classList.add('charge');
+  const T = (fn, ms) => ov._timers.push(setTimeout(fn, ms));
+  const charge = big ? 1500 : 750;
+  T(() => {
+    const fl = document.createElement('div'); fl.className = 'pkflash'; ov.appendChild(fl); setTimeout(() => fl.remove(), 800);
+    ov.classList.add('opened');
+    if (typeof sfx === 'function') try { sfx(best.kind === 'champ' ? 'godlike' : best.kind === 'thai' ? 'rampage' : best.ovr >= 86 ? 'triple' : 'fb'); } catch (e) { }
+    // เปิดจากใบอ่อนไปใบเก่ง (ใบดีสุดเปิดท้าย + แสงพุ่ง)
+    const order = cards.slice().reverse(); let at = 250;
+    order.forEach((el, k) => {
+      const last = k === order.length - 1; if (last && big) { at += 700; el.classList.add('best'); }
+      T(() => el.classList.add('shown'), at); T(() => el.classList.add('flipped'), at + (last && big ? 650 : 300));
+      at += last ? 0 : 420;
+    });
+  }, charge);
 }
 function oslotPick(slot) {
   const t = S.teams.ONU; const cur = t.lineup[slot]; const inXI = new Set(Object.values(t.lineup));
