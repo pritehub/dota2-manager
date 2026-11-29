@@ -581,6 +581,8 @@ td.r{text-align:right}td.c{text-align:center}
 .ucard.uc-ti.uc-fourth{box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.45)}.ucard.uc-ti.uc-fourth .ucrib{background:rgba(0,0,0,.5);color:#fff}
 .ucard.uc-ti.uc-locked{background:radial-gradient(120% 85% at 50% 8%,color-mix(in srgb,var(--yc) 22%,#111),#070808 70%);color:#6c7a7e;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--yc) 35%,#222)}
 .ucard.uc-ti.uc-locked .ucrib{background:rgba(255,255,255,.05);color:#7d8b8f}
+
+.ophz{border-radius:12px;padding:4px;outline:none;cursor:pointer}.ophz.ophon{box-shadow:0 0 0 2px var(--gold2);background:rgba(224,160,74,.08)}.ophz.ophon::after{content:'Ctrl+V วางรูป';display:block;text-align:center;font-size:11px;color:var(--gold2);margin-top:3px}.ophz.izok{box-shadow:0 0 0 3px var(--good)}
 </style>
 </head>
 <body>
@@ -5921,6 +5923,8 @@ document.addEventListener('click', e => {
 // ตอนนี้แข่งกับ AI ระดับ HARD (อนาคตต่อออนไลน์จริง) • เซฟแยก ONLINE_KEY
 // =====================================================================
 const ONLINE_KEY = 'd2em_online_v1';
+const utFree = () => typeof canEdit === 'function' && canEdit(); // แอดมิน = เหรียญไม่จำกัด
+const coinTxt = () => utFree() ? '∞' : S.ut.coins.toLocaleString();
 const isOnline = () => !!(S && S.mode === 'online');
 const onlineHas = () => { try { return !!localStorage.getItem(ONLINE_KEY); } catch (e) { return false; } };
 
@@ -6179,7 +6183,7 @@ function renderOnlineShell() {
   const U = S.ut, t = S.teams.ONU;
   $('#app').innerHTML = `<header class="top"><div class="brand">ULTIMATE TEAM<small>โหมดออนไลน์ • ตอนนี้แข่งกับ AI ระดับ HARD</small></div>
     <div class="club">${badge(t, 38)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12.5px">ดิวิชั่น ${U.div} • ${U.pts}/9 แต้ม • ชนะ ${U.w} แพ้ ${U.l}</div></div></div>
-    <div class="stats"><div class="stat"><b class="num gold">${COIN} ${U.coins.toLocaleString()}</b><span>เหรียญ</span></div><div class="stat"><b class="num">${utClub().length}</b><span>การ์ด</span></div>
+    <div class="stats"><div class="stat"><b class="num gold">${COIN} ${coinTxt()}</b><span>${utFree() ? 'เหรียญ (แอดมิน)' : 'เหรียญ'}</span></div><div class="stat"><b class="num">${utClub().length}</b><span>การ์ด</span></div>
     <button class="ghost small" data-act="gomenu">🏠 เมนูหลัก</button><button class="primary" data-act="oplay">⚔️ แข่งเลย</button></div></header>
   <nav class="side">${ONAV.map(([id, ico, lbl]) => `<button class="${VIEW === id ? 'on' : ''}" data-act="nav" data-view="${id}"><span class="ico">${ico}</span><span class="lbl">${lbl}</span></button>`).join('')}</nav><main id="view"></main>`;
   renderView();
@@ -6221,17 +6225,17 @@ function vOnlineClub() {
 let OSHOP_YEAR = 2018;
 function vOnlineShop() {
   const U = S.ut;
-  return `<div class="viewhead"><div><h1>ร้านค้าแพ็ก</h1><p>ใช้เหรียญจากการแข่งเปิดแพ็ก • การ์ด TI แต่ละปีเป็นคนละใบกัน (นักแข่งคนเดียวมีได้หลายปี) • การ์ดไทยแยกแพ็ก</p></div><div class="stat"><b class="num gold" style="font-size:22px">${COIN} ${U.coins.toLocaleString()}</b></div></div>
+  return `<div class="viewhead"><div><h1>ร้านค้าแพ็ก</h1><p>ใช้เหรียญจากการแข่งเปิดแพ็ก • การ์ด TI แต่ละปีเป็นคนละใบกัน (นักแข่งคนเดียวมีได้หลายปี) • การ์ดไทยแยกแพ็ก</p></div><div class="stat"><b class="num gold" style="font-size:22px">${COIN} ${coinTxt()}</b>${utFree() ? '<span>แอดมิน • ไม่จำกัด</span>' : ''}</div></div>
   <div class="opacks">${PACKS.filter(pk => !(pk.once && U.starter)).map(pk => `<div class="opack pk-${pk.art}"><div class="opackart"><span>${pk.art === 'thai' ? '<i class="thf big"></i>' : pk.art === 'ti' || pk.art === 'mega' ? '🏆' : pk.art === 'gold' ? '⭐' : pk.art === 'starter' ? '🎁' : '🃏'}</span><b>${pk.name}</b></div>
     <div class="opackinfo"><div class="muted" style="font-size:13px">${pk.desc} • ${pk.n} ใบ</div><div class="dim" style="font-size:12px">🎲 ${pk.odds}</div>
     ${pk.pickYear ? `<select data-act="oyear">${TI_SETS.map(([y, ts]) => `<option value="${y}" ${y === OSHOP_YEAR ? 'selected' : ''}>TI${TI_NUM(y)} • ${y} • แชมป์ ${esc(ts[0][1])} (${ts.length} ทีม)</option>`).join('')}</select>` : ''}
-    <button class="primary" data-act="obuy" data-id="${pk.id}" ${U.coins < pk.price ? 'disabled' : ''}>${pk.price ? `${COIN} ${pk.price.toLocaleString()}` : 'รับฟรี'}</button></div></div>`).join('')}</div>
+    <button class="primary" data-act="obuy" data-id="${pk.id}" ${U.coins < pk.price && !utFree() ? 'disabled' : ''}>${pk.price ? `${COIN} ${pk.price.toLocaleString()}` : 'รับฟรี'}</button></div></div>`).join('')}</div>
   <div class="panel" style="margin-top:14px"><h3>ประเภทการ์ด</h3><div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-start">${['bronze', 'silver', 'gold', 'thai', 'fourth', 'third', 'final', 'champ'].map(k => { const c = utCatalog().find(x => x.kind === k && (k !== 'thai' || x.name === 'Masaros') && (k !== 'champ' || x.name === 'Yatoro')) || utCatalog().find(x => x.kind === k); const pv = makePlayer({ name: c.name, country: c.cc, pos: c.pos, target: c.ovr, age: 24, seedKey: c.key }); pv.photo = libPhoto(c.name); return `<div style="text-align:center">${ucardHtml(c, pv, { size: 'sm' })}<div class="muted" style="font-size:12px;margin-top:4px">${KIND_INFO[k].name}</div></div>`; }).join('')}</div></div>`;
 }
 function onlineBuy(id) {
   const pk = PACKS.find(x => x.id === id), U = S.ut; if (!pk) return;
-  if (pk.once && U.starter) return; if (U.coins < pk.price) return toast('เหรียญไม่พอ — ไปแข่งเพิ่มก่อน');
-  U.coins -= pk.price; if (pk.once) U.starter = true; U.opened++;
+  if (pk.once && U.starter) return; if (U.coins < pk.price && !utFree()) return toast('เหรียญไม่พอ — ไปแข่งเพิ่มก่อน');
+  if (!utFree()) U.coins -= pk.price; if (pk.once) U.starter = true; U.opened++;
   const cards = packRoll(pk, OSHOP_YEAR); const got = cards.map(c => ({ c, p: utMakePlayer(c) }));
   if (Object.values(S.teams.ONU.lineup).filter(Boolean).length < 5) utAutoLineup();
   save(); packReveal(pk, got);
@@ -6276,8 +6280,8 @@ function osetView(set) {
   const title = set === 'TH' ? 'การ์ดไทยแลนด์' : `The International ${set.slice(2)} (TI${TI_NUM(+set.slice(2))})`;
   const groups = set === 'TH' ? [['', cards]] : [1, 2, 3, 4].map(pl => [pl, cards.filter(c => c.place === pl)]).filter(g => g[1].length);
   const PL = { 1: '🏆 แชมป์', 2: '🥈 รองแชมป์', 3: '🥉 อันดับ 3', 4: 'อันดับ 4' };
-  openModal(`<h2>${esc(title)} <span class="muted" style="font-size:15px">สะสมแล้ว ${have}/${cards.length}</span></h2>${canEdit() ? '<p class="muted" style="font-size:13px">⭐ แอดมิน: กด 📷 ใต้การ์ดเพื่อใส่รูปนักแข่ง — รูปเดียวใช้กับทุกการ์ดของคนนั้น ทุกปี และทุกโหมด (ขึ้นคลังกลางให้ทุกคนเห็น)</p>' : ''}<div class="obar"><i style="width:${have / cards.length * 100}%"></i></div>
-    ${groups.map(([pl, list]) => `${pl ? `<h3 style="margin:14px 0 8px">${PL[pl]} • ${esc(list[0].team)}</h3>` : ''}<div class="ogrid">${list.map(c => { const ps = own[c.key]; return `<div class="ocw">${ps ? ucardHtml(c, ps[0], { size: 'sm' }) + (ps.length > 1 ? `<span class="tag">x${ps.length}</span>` : '') : ucardLocked(c)}${canEdit() ? `<label class="btnlike small ophoto" title="ใส่รูปนักแข่ง (ใช้กับทุกการ์ดของคนนี้ + โหมดอื่น)">📷 ${esc(c.name)}${libPhoto(c.name) ? ' ✓' : ''}<input type="file" accept="image/*" data-act="ophoto" data-name="${esc(c.name)}" data-set="${esc(set)}" hidden></label>` : ''}</div>`; }).join('')}</div>`).join('')}`);
+  openModal(`<h2>${esc(title)} <span class="muted" style="font-size:15px">สะสมแล้ว ${have}/${cards.length}</span></h2>${canEdit() ? '<p class="muted" style="font-size:13px">⭐ แอดมิน: คลิกการ์ดแล้วกด <b>Ctrl+V</b> วางรูปได้เลย • ลากไฟล์รูปมาวางบนการ์ด • หรือกด 📷 เลือกไฟล์ — — รูปเดียวใช้กับทุกการ์ดของคนนั้น ทุกปี และทุกโหมด (ขึ้นคลังกลางให้ทุกคนเห็น)</p>' : ''}<div class="obar"><i style="width:${have / cards.length * 100}%"></i></div>
+    ${groups.map(([pl, list]) => `${pl ? `<h3 style="margin:14px 0 8px">${PL[pl]} • ${esc(list[0].team)}</h3>` : ''}<div class="ogrid">${list.map(c => { const ps = own[c.key]; return `<div class="ocw ${canEdit() ? 'ophz' : ''} ${OPH_ACTIVE === c.name ? 'ophon' : ''}" ${canEdit() ? `tabindex="0" data-ophname="${esc(c.name)}" data-set="${esc(set)}" title="คลิกเลือก แล้วกด Ctrl+V วางรูป หรือลากไฟล์รูปมาวาง"` : ''}>${ps ? ucardHtml(c, ps[0], { size: 'sm' }) + (ps.length > 1 ? `<span class="tag">x${ps.length}</span>` : '') : ucardLocked(c)}${canEdit() ? `<label class="btnlike small ophoto" title="ใส่รูปนักแข่ง (ใช้กับทุกการ์ดของคนนี้ + โหมดอื่น)">📷 ${esc(c.name)}${libPhoto(c.name) ? ' ✓' : ''}<input type="file" accept="image/*" data-act="ophoto" data-name="${esc(c.name)}" data-set="${esc(set)}" hidden></label>` : ''}</div>`; }).join('')}</div>`).join('')}`);
 }
 function ucardLocked(c) {
   return `<div class="ucard uc-sm uc-locked ${c.year ? 'uc-ti' : ''}" ${c.year ? `style="--yc:${YEAR_COL[c.year] || '#777'}"` : ''}><div class="ucrib">${c.place ? (c.place === 1 ? 'CHAMPION' : c.place === 2 ? 'FINALIST' : 'TOP ' + c.place) : 'THAILAND'}</div><div class="uctop"><div class="ucovr num">??</div><div class="ucpos">${POS_SHORT[c.pos]}</div></div><div class="ucface">${canEdit() && libPhoto(c.name) ? `<span class="avatar" style="width:46px;height:46px;filter:brightness(0) opacity(.85)"><img src="${libPhoto(c.name)}" alt=""></span>` : '<span class="ucsil"></span>'}</div><div class="ucname">???</div><div class="uclabel">ยังไม่มีการ์ดใบนี้</div></div>`;
@@ -6313,16 +6317,33 @@ document.addEventListener('click', e => {
   if (a === 'oauto') { utAutoLineup(); save(); toast('จัดทีมที่ดีที่สุดให้แล้ว'); return renderShell(); }
   if (a === 'ocf') { OCF[el.dataset.k] = el.dataset.v; return renderView(); }
 }, true);
+let OPH_ACTIVE = null;
+async function utSetPhoto(name, file, set) {
+  if (!canEdit() || !file) return;
+  try {
+    const url = await fileToDataURL(file, 120, 'image/jpeg');
+    LIB.players[name] = url; LIB_LC = null; libSaveLocal(); if (S) hydrateImages();
+    if (typeof webOn === 'function' && webOn() && WEB.admin && typeof webPushLibrary === 'function') webPushLibrary();
+    toast(`ใส่รูป ${name} แล้ว`); if (S && S.mode === 'online') save(); OPH_ACTIVE = name; osetView(set);
+    setTimeout(() => { const z = document.querySelector(`.ophz[data-ophname="${CSS.escape(name)}"]`); if (z) { z.focus({ preventScroll: true }); z.classList.add('izok'); setTimeout(() => z.classList.remove('izok'), 900); } }, 30);
+  } catch (err) { toast('อ่านไฟล์รูปไม่ได้'); }
+}
+document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('.ophz'); if (!z || e.target.closest('label')) return; OPH_ACTIVE = z.dataset.ophname; document.querySelectorAll('.ophz.ophon').forEach(x => x.classList.remove('ophon')); z.classList.add('ophon'); z.focus({ preventScroll: true }); });
+document.addEventListener('focusin', e => { const z = e.target.closest && e.target.closest('.ophz'); if (!z) return; OPH_ACTIVE = z.dataset.ophname; document.querySelectorAll('.ophz.ophon').forEach(x => x.classList.remove('ophon')); z.classList.add('ophon'); });
+document.addEventListener('paste', async e => {
+  if (!canEdit() || !OPH_ACTIVE) return; const z = document.querySelector(`.ophz[data-ophname="${CSS.escape(OPH_ACTIVE)}"]`); if (!z) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  let f = typeof imageFromClipboardEvent === 'function' ? imageFromClipboardEvent(e) : null;
+  if (!f) { const txt = (e.clipboardData && e.clipboardData.getData('text')) || ''; if (txt.startsWith('data:image/')) { try { f = await dataUrlToFile(txt); } catch (err) { } } }
+  if (!f) return toast('คลิปบอร์ดไม่มีรูป — คัดลอกตัวรูปภาพ (คลิกขวา → คัดลอกรูปภาพ) แล้ววางอีกครั้ง');
+  utSetPhoto(OPH_ACTIVE, f, z.dataset.set);
+}, true);
+document.addEventListener('dragover', e => { const z = e.target.closest && e.target.closest('.ophz'); if (z && canEdit()) { e.preventDefault(); z.classList.add('ophon'); } });
+document.addEventListener('drop', e => { const z = e.target.closest && e.target.closest('.ophz'); if (!z || !canEdit()) return; e.preventDefault(); const f = [...(e.dataTransfer.files || [])].find(x => x.type.startsWith('image/')); if (f) utSetPhoto(z.dataset.ophname, f, z.dataset.set); else toast('ลากไฟล์รูปมาวางนะ'); });
 document.addEventListener('change', async e => {
   const el = e.target.closest && e.target.closest('[data-act=oyear],[data-act=ophoto]'); if (!el) return;
   if (el.dataset.act === 'oyear') { OSHOP_YEAR = +el.value; return; }
-  if (!canEdit() || !el.files[0]) return;
-  try {
-    const url = await fileToDataURL(el.files[0], 120, 'image/jpeg'); const name = el.dataset.name;
-    LIB.players[name] = url; LIB_LC = null; libSaveLocal(); if (S) hydrateImages();
-    if (typeof webOn === 'function' && webOn() && WEB.admin && typeof webPushLibrary === 'function') webPushLibrary();
-    toast(`ใส่รูป ${name} แล้ว`); if (S && S.mode === 'online') save(); osetView(el.dataset.set);
-  } catch (err) { toast('อ่านไฟล์รูปไม่ได้'); }
+  if (el.files[0]) utSetPhoto(el.dataset.name, el.files[0], el.dataset.set);
 });
 
 {
