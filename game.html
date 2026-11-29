@@ -639,6 +639,13 @@ td.r{text-align:right}td.c{text-align:center}
 .pvpcards .ucard.pvcan{cursor:pointer;outline:2px solid transparent}
 .pvpcards .ucard.pvcan:hover{outline-color:var(--gold,#e8c36a)}
 .pvplive .crow{display:none}
+
+/* ซ่อนคำอธิบายยาว ๆ — เหลือข้อความหลัก (คำอธิบายแผนการเล่นยังแสดง) */
+.viewhead p:not(.keep){display:none}
+.hint{display:none!important}
+.mrow3 .mtile>small,.mrow2 .mtile>small{display:none}
+.pvbtns>button small{display:none}
+.setrow>span>small{display:none}
 </style>
 </head>
 <body>
@@ -3534,7 +3541,7 @@ async function processHeroImage(src) {
 }
 function heroAdjModal(n) {
   const a = heroAdj(n); const u = heroImg(n); if (!u) return;
-  openModal(`<h2>ปรับรูป ${esc(n)}</h2><p class="muted" style="font-size:13.5px">ลากในภาพเพื่อเลื่อนตำแหน่ง • ซูมด้วยแถบเลื่อนหรือสกอลล์เมาส์ • ดูตัวอย่างทั้งช่องดราฟต์ ไอคอน และตัวบนแมพ</p>
+  openModal(`<h2>ปรับรูป ${esc(n)}</h2><p class="hint muted" style="font-size:13.5px">ลากในภาพเพื่อเลื่อนตำแหน่ง • ซูมด้วยแถบเลื่อนหรือสกอลล์เมาส์ • ดูตัวอย่างทั้งช่องดราฟต์ ไอคอน และตัวบนแมพ</p>
   <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap">
    <div class="adjbig" id="adjbig" data-hero="${esc(n)}">${heroArt(n)}<div class="adjgrid"></div></div>
    <div style="display:grid;gap:10px;min-width:220px;flex:1">
@@ -3570,7 +3577,7 @@ function imgZone(target, preview, opts = {}) {
   if (opts.compact) return `<div class="imgzone compact" tabindex="0" contenteditable="true" spellcheck="false" data-target="${esc(target)}" title="คลิกแล้วกด Ctrl+V เพื่อวางรูป หรือลากไฟล์มาวาง"><div class="izprev" contenteditable="false">${preview}</div><div class="row" contenteditable="false" style="gap:4px"><button class="small" data-act="izpaste" data-target="${esc(target)}" title="วางรูป">📋</button><label class="btnlike small" title="เลือกไฟล์">📁<input type="file" accept="image/*" data-act="izfile" data-target="${esc(target)}" hidden></label>${opts.clear ? `<button class="small ghost" data-act="izclear" data-target="${esc(target)}" title="ลบ">✕</button>` : ''}</div></div>`;
   return `<div class="imgzone" tabindex="0" contenteditable="true" spellcheck="false" data-target="${esc(target)}" aria-label="ช่องใส่รูป: คลิกแล้วกด Ctrl+V เพื่อวาง หรือลากไฟล์มาวาง">
     <div class="izprev" contenteditable="false">${preview}</div>
-    <div class="izbody" contenteditable="false"><div class="izhint">${opts.label ? `<b>${opts.label}</b><br>` : ''}คลิกช่องนี้แล้วกด <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>⌘</kbd>+<kbd>V</kbd> • หรือลากไฟล์มาวาง</div>
+    <div class="izbody" contenteditable="false"><div class="izhint">${opts.label ? `<b>${opts.label}</b><br>` : ''}<span class="hint">คลิกแล้ววางรูป</span></div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="small" data-act="izpaste" data-target="${esc(target)}">📋 วางรูป</button><label class="btnlike small">📁 เลือกไฟล์<input type="file" accept="image/*" data-act="izfile" data-target="${esc(target)}" hidden></label>${opts.clear ? `<button class="small ghost" data-act="izclear" data-target="${esc(target)}">ลบ</button>` : ''}</div></div></div>`;
 }
 let IZ_ACTIVE = null;
@@ -3748,7 +3755,7 @@ function renderShell() {
   const unread = S.inbox.filter(m => !m.read).length;
   $('#app').innerHTML = `
   <header class="top">
-    <div class="brand">DOTA 2 ESPORTS MANAGER<small>แพตช์ ${PATCH} • ข้อมูลทีมจริง พ.ย. 2026</small></div>
+    <div class="brand">DOTA 2 ESPORTS MANAGER<small class="hint">แพตช์ ${PATCH} • ข้อมูลทีมจริง พ.ย. 2026</small></div>
     <div class="club">${badge(t, 38)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12.5px">ซีซั่น ${S.season} • สัปดาห์ ${S.week}/${SEASON_WEEKS} • ${dateStr(S.season, S.week)}</div></div></div>
     <div class="stats">
       <div class="stat"><b class="num">${fmtMoney(t.balance)}</b><span>งบประมาณ</span></div>
@@ -3797,7 +3804,7 @@ function renderStart() {
       <div class="mprof" ${web ? 'data-act="webmenu"' : ''}><span class="mava">${esc(nm.slice(0, 1).toUpperCase())}</span><b>${esc(nm)}</b></div></header>
     <div class="mcol">
       <button class="mtile mbig" data-act="${st ? 'loadgame' : 'mnew'}"><span class="mtt">${st ? 'โหลดอาชีพล่าสุด' : 'ยังไม่มีอาชีพผู้จัดการ'}</span>
-        ${st ? `<div class="mcareer">${badge(t, 64)}<b>${esc(t.name)}</b></div><div class="mmeta"><div><small>วันที่แข่งขัน</small>${dateStr(st.season, st.week)}</div><div><small>บันทึกครั้งล่าสุด</small>${fmtD(st.savedAt)}</div><div><small>ซีซั่น</small>${st.season} • สัปดาห์ ${st.week}</div></div>` : '<div class="mmeta"><div>กดเพื่อเริ่มคุมทีม Dota 2 อาชีพทีมแรกของคุณ</div></div>'}</button>
+        ${st ? `<div class="mcareer">${badge(t, 64)}<b>${esc(t.name)}</b></div><div class="mmeta"><div><small>วันที่แข่งขัน</small>${dateStr(st.season, st.week)}</div><div><small>บันทึกครั้งล่าสุด</small>${fmtD(st.savedAt)}</div><div><small>ซีซั่น</small>${st.season} • สัปดาห์ ${st.week}</div></div>` : '<div class="mmeta"><div></div></div>'}</button>
       <div class="mrow3">
         <button class="mtile" data-act="mnew"><span class="mtt">เริ่มเกมใหม่</span><small>เริ่มอาชีพผู้จัดการทีม (โหมดเนื้อเรื่อง) เลือกทีมจริง ${ROSTERS.length} ทีม</small></button>
         <button class="mtile" data-act="menuload"><span class="mtt">โหลดเกม</span><small>เล่นต่อ / นำเข้าเซฟ / กู้คืนเซฟสำรอง</small></button>
@@ -3817,10 +3824,10 @@ function renderTeamPick() {
   const list = ROSTERS.map(r => ({ tag: r[2], name: r[1], region: r[3], elo: r[4], prize: r[5], wr: r[6], base: teamBaseOvr(r[4], r[5], r[6]), roster: r[9] }));
   $('#app').innerHTML = `<div class="hero-start" style="grid-column:1/-1">
     <div class="art" aria-hidden="true" style="background:linear-gradient(180deg,rgba(15,12,9,.15),rgba(15,12,9,.75)),url(${MAP_IMAGE_SRC}) center 42%/cover;display:grid;place-items:end start;padding:22px"><div class="display" style="font-size:clamp(24px,4vw,40px);color:#efe6d2;text-shadow:0 2px 12px #000">The Road to the Aegis</div></div>
-    <div class="row between"><div><h1>Dota 2 Esports Manager</h1><p class="muted" style="max-width:62ch">คุมทีม Dota 2 อาชีพแบบ Football Manager: ซื้อขายนักแข่ง ฝึกพัฒนาตามอายุและพรสวรรค์ วางแผนดราฟต์ ช็อตคอลกลางเกม ไล่ล่าแชมป์ The International • ทีม/นักแข่งจริง ${ROSTERS.length} ทีม (GosuGamers + OpenDota + ข่าวย้ายทีม 29 พ.ย. 2026) • ฮีโร่และเมต้าแพตช์ ${PATCH}</p></div>
+    <div class="row between"><div><h1>Dota 2 Esports Manager</h1><p class="hint muted" style="max-width:62ch">คุมทีม Dota 2 อาชีพแบบ Football Manager: ซื้อขายนักแข่ง ฝึกพัฒนาตามอายุและพรสวรรค์ วางแผนดราฟต์ ช็อตคอลกลางเกม ไล่ล่าแชมป์ The International • ทีม/นักแข่งจริง ${ROSTERS.length} ทีม (GosuGamers + OpenDota + ข่าวย้ายทีม 29 พ.ย. 2026) • ฮีโร่และเมต้าแพตช์ ${PATCH}</p></div>
     <div class="row"><button class="ghost" data-act="gomenu">← เมนูหลัก</button>${hasSave ? '<span class="warn" style="font-size:13px;align-self:center">⚠️ มีอาชีพเดิมอยู่ — เริ่มใหม่ระบบจะสำรองเซฟเดิมไว้ให้</span>' : ''}${(typeof CLOUD !== 'undefined' && CLOUD.hasBackup) || (typeof hasLocalBackup === 'function' && hasLocalBackup()) ? '<button data-act="restorebackup">↩️ กู้คืนเซฟก่อนเริ่มใหม่</button>' : ''}<button data-act="dmode" class="${hasSave ? '' : 'primary'}">🔀 Shuffle Draft${draftHas() ? ' (เล่นต่อ)' : ''}</button><button data-act="importopen">นำเข้าเซฟ</button><label class="btnlike adminonly">🖼️ นำเข้าคลังรูป<input type="file" accept=".json,application/json" data-act="libimport" hidden></label></div></div>
-    ${(() => { const n = Object.keys(LIB.teams).length + Object.keys(LIB.players).length + Object.keys(LIB.heroes).length; return n ? `<p class="muted" style="margin:0">🖼️ คลังรูปของคุณ: โลโก้ ${Object.keys(LIB.teams).length} • รูปนักแข่ง ${Object.keys(LIB.players).length} • รูปฮีโร่ ${Object.keys(LIB.heroes).length} — ใช้กับทุกเซฟอัตโนมัติ เริ่มเกมใหม่ก็ไม่หาย</p>` : ''; })()}
-    <div class="panel"><h2>เลือกทีมที่จะคุม</h2><p class="muted">ทีมอันดับต้นมีนักแข่งเก่งแต่ความคาดหวังสูง ทีมท้ายตารางมีงบน้อยแต่โอกาสปั้นดาวรุ่น</p>
+    ${(() => { const n = Object.keys(LIB.teams).length + Object.keys(LIB.players).length + Object.keys(LIB.heroes).length; return n ? `<p class="hint muted" style="margin:0">🖼️ คลังรูปของคุณ: โลโก้ ${Object.keys(LIB.teams).length} • รูปนักแข่ง ${Object.keys(LIB.players).length} • รูปฮีโร่ ${Object.keys(LIB.heroes).length} — ใช้กับทุกเซฟอัตโนมัติ เริ่มเกมใหม่ก็ไม่หาย</p>` : ''; })()}
+    <div class="panel"><h2>เลือกทีมที่จะคุม</h2><p class="hint muted">ทีมอันดับต้นมีนักแข่งเก่งแต่ความคาดหวังสูง ทีมท้ายตารางมีงบน้อยแต่โอกาสปั้นดาวรุ่น</p>
     <div class="teampick">${list.map(t => `<button class="tp" data-act="pickteam" data-tag="${t.tag}">${badge({ id: t.tag, name: t.name, logo: LIB.teams[t.tag] || null, color: `hsl(${hashStr(t.tag) % 360} 65% 55%)` }, 42)}<div><b>${esc(t.name)}</b><div class="meta">${t.region} • Elo ${t.elo} • ระดับ ~${Math.round(t.base)}</div><div class="meta">${t.roster.filter(x => x[0]).map(x => esc(x[0])).join(', ')}</div><div class="meta">${t.base >= 85 ? '<span class="tag r">ยาก: ต้องคว้าแชมป์</span>' : t.base >= 75 ? '<span class="tag y">กลาง</span>' : '<span class="tag g">ปั้นทีม</span>'}</div></div></button>`).join('')}</div></div></div>`;
 }
 
@@ -3835,7 +3842,7 @@ function vHome() {
   const last = t.results.slice(0, 6);
   const wage = wageBill(t), spon = sponsorIncome(t);
   const rosterNote = (S.rosterVer || 1) < 2 ? `<div class="panel" style="margin-bottom:12px;border-color:#c9a45c"><div class="row between"><div><b class="gold">🆕 อัปเดตรายชื่อทีม ${ROSTERS.length} ทีม (ข้อมูล 29 พ.ย. 2026)</b><div class="muted" style="font-size:13px">เพิ่ม MOUZ, Do Konca, Team Tidebound, HULIGANI, Inner Circle x Insanity, Conventus Stellarum ฯลฯ • ตัดทีมที่ยุบไปแล้ว (BetBoom พักทีม, Nigma Galaxy) • เซฟนี้ยังใช้รายชื่อเก่า — เริ่มซีซั่นใหม่เพื่อใช้รายชื่อล่าสุด (เซฟเดิมสำรองไว้ให้ รูปไม่หาย)</div></div><button class="primary" data-act="newgame">เริ่มใหม่ด้วยรายชื่อล่าสุด</button></div></div>` : '';
-  return rosterNote + `<div class="viewhead"><div><h1>${esc(t.name)}</h1><p>เป้าหมายบอร์ด: <b class="gold">${esc(t.boardGoal || '')}</b></p></div><div class="row"><span class="tag">เคมีทีม ${Math.round(t.chem)}%</span><span class="tag">Elo ${t.elo}</span><span class="tag">ชื่อเสียง ${t.rep}/100</span></div></div>
+  return rosterNote + `<div class="viewhead"><div><h1>${esc(t.name)}</h1><p class="keep">เป้าหมายบอร์ด: <b class="gold">${esc(t.boardGoal || '')}</b></p></div><div class="row"><span class="tag">เคมีทีม ${Math.round(t.chem)}%</span><span class="tag">Elo ${t.elo}</span><span class="tag">ชื่อเสียง ${t.rep}/100</span></div></div>
   <div class="grid g2">
     <div class="panel"><h2>รายการถัดไป</h2>${ne ? `<div class="row between"><div><b class="gold" style="font-size:18px">${esc(ne.def.name)}</b><div class="muted">เริ่มสัปดาห์ ${ne.def.week} (${dateStr(S.season, ne.def.week)}) • เงินรางวัล ${fmtMoney(ne.def.prize)}</div>
       <div style="margin-top:6px">${ne.inst ? (ne.inst.teams.includes(t.id) ? '<span class="tag g">ได้สิทธิ์แข่ง</span>' : ne.inst.stage === 'qual' ? '<span class="tag y">ต้องผ่านรอบคัดเลือก</span>' : '<span class="tag r">ไม่ได้ร่วมแข่ง</span>') : (rankOf(t.id) <= ne.def.invites ? '<span class="tag g">น่าจะได้รับเชิญ (Top ' + ne.def.invites + ')</span>' : '<span class="tag y">ต้องเล่นรอบคัดเลือก (สัปดาห์ ' + (ne.def.week - 1) + ')</span>')}</div></div>
@@ -3867,7 +3874,7 @@ function vSquad() {
   </div></div>
   <div class="panel" style="margin-top:14px"><h2>ตัวสำรอง</h2><div class="grid g2">${t.subs.map(id => S.players[id]).filter(Boolean).map(p => playerRow(p, `<div style="font-size:12.5px" class="muted">สัญญาถึง ${p.contractEnd} • ${fmtMoney(p.wage)}/เดือน</div>`)).join('') || '<p class="muted">ไม่มีตัวสำรอง</p>'}</div></div>
   <div class="panel adminonly" data-bulkdrop="player" style="margin-top:14px"><div class="row between"><h2>รูปนักแข่ง</h2><label class="btnlike">📂 นำเข้าหลายรูป (ตั้งชื่อไฟล์ = ชื่อนักแข่ง)<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="player" hidden></label></div>
-    <p class="muted" style="font-size:13px;margin-top:4px">คลิกช่องแล้วกด Ctrl+V (Mac: ⌘+V) เพื่อวางรูป • ลากไฟล์มาวาง • หรือกด 📁 — ไม่ใส่ก็ใช้รูปการ์ตูนอัตโนมัติ • นักแข่งทีมอื่นใส่ได้ที่โปรไฟล์ของเขา</p>
+    <p class="hint muted" style="font-size:13px;margin-top:4px">คลิกช่องแล้วกด Ctrl+V (Mac: ⌘+V) เพื่อวางรูป • ลากไฟล์มาวาง • หรือกด 📁 — ไม่ใส่ก็ใช้รูปการ์ตูนอัตโนมัติ • นักแข่งทีมอื่นใส่ได้ที่โปรไฟล์ของเขา</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px">${all.map(p => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(p.name)} • ${POS_LABEL[p.pos]}</div>${imgZone('player:' + p.id, avatar(p, 52), { clear: !!p.photo })}</div>`).join('')}</div></div>
   <div class="panel" style="margin-top:14px"><h2>สัญญาทั้งหมด</h2><div class="scroll"><table><thead><tr><th>นักแข่ง</th><th>ตำแหน่ง</th><th class="r">อายุ</th><th class="r">OVR</th><th>ศักยภาพ</th><th class="r">ค่าจ้าง/เดือน</th><th class="r">มูลค่า</th><th class="r">สัญญาถึง</th></tr></thead><tbody>
   ${all.map(p => `<tr class="click" data-act="player" data-id="${p.id}"><td><b>${esc(p.name)}</b></td><td>${POS_LABEL[p.pos]}</td><td class="r">${p.age}</td><td class="r num"><b style="color:${ovrCol(ovr(p))}">${ovr(p)}</b></td><td class="stars">${stars(potStars(p))}</td><td class="r num">${fmtMoney(p.wage)}</td><td class="r num">${fmtMoney(playerValue(p))}</td><td class="r ${p.contractEnd <= S.season ? 'warn' : ''}">${p.contractEnd}</td></tr>`).join('')}</tbody></table></div></div>`;
@@ -3919,7 +3926,7 @@ function vTraining() {
   const t = ut(); const c = S.coaches[t.coachId];
   const fac = Object.values(S.coaches).filter(x => !x.teamId).sort((a, b) => (b.tactic + b.training) - (a.tactic + a.training));
   return `<div class="viewhead"><div><h1>ฝึกซ้อม</h1><p>ผลการฝึกคิดทุกสัปดาห์ • นักแข่งอายุน้อยโตเร็ว (สูงสุดถึงศักยภาพ) • อายุ 29+ เริ่มถดถอย • ความเป็นมืออาชีพและโค้ชช่วยให้พัฒนาไวขึ้น</p></div></div>
-  <div class="grid g2"><div class="panel"><h2>โฟกัสการฝึก</h2><div class="grid g2" style="gap:8px">${Object.entries(FOCUS_TH).map(([k, [n, d]]) => `<button class="plan ${t.focus === k ? 'on' : ''}" data-act="focus" data-v="${k}"><b>${n}</b><span class="muted" style="font-size:13px">${d}</span></button>`).join('')}</div>
+  <div class="grid g2"><div class="panel"><h2>โฟกัสการฝึก</h2><div class="grid g2" style="gap:8px">${Object.entries(FOCUS_TH).map(([k, [n, d]]) => `<button class="plan ${t.focus === k ? 'on' : ''}" data-act="focus" data-v="${k}"><b>${n}</b><span class="hint muted" style="font-size:13px">${d}</span></button>`).join('')}</div>
     <h3 style="margin-top:14px">ความหนัก</h3><div class="row">${[['light', 'เบา', 'ฟื้นความฟิต +14 • พัฒนา x0.7'], ['normal', 'ปกติ', 'ความฟิต +8 • พัฒนา x1.0'], ['hard', 'หนัก', 'ความฟิต +2 • พัฒนา x1.3']].map(([k, n, d]) => `<button class="plan ${t.intensity === k ? 'on' : ''}" data-act="intensity" data-v="${k}" style="flex:1"><b>${n}</b><span class="muted" style="font-size:12.5px">${d}</span></button>`).join('')}</div></div>
   <div class="panel"><h2>เฮดโค้ช</h2>${c ? `<div class="row between"><div><b style="font-size:18px">${esc(c.name)}</b><div class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ <b>${PLANS[c.style].name}</b> • ${fmtMoney(c.wage)}/เดือน</div></div></div><p class="muted" style="font-size:13.5px">ถ้าเลือกแผนตรงกับสไตล์โค้ช: พลังทีม +2.5% • ช็อตคอลคูลดาวน์ -25% • Coach Call แรงขึ้น</p>` : '<p class="muted">ไม่มีโค้ช</p>'}
     <h3>โค้ชว่างงาน</h3><table><tbody>${fac.map(x => `<tr><td><b>${esc(x.name)}</b><div class="muted" style="font-size:12.5px">แท็กติก ${x.tactic} • ฝึก ${x.training} • ${PLANS[x.style].name}</div></td><td class="r num">${fmtMoney(x.wage)}/ด.</td><td class="r"><button class="small" data-act="hire" data-id="${x.id}">จ้าง</button></td></tr>`).join('') || '<tr><td class="muted">ไม่มี</td></tr>'}</tbody></table></div>
@@ -3966,7 +3973,7 @@ function vEvent(id) {
   const groups = ev.groups.length ? ev.groups.map((g, gi) => `<div class="panel"><h3>กลุ่ม ${'ABCD'[gi]}</h3><table><thead><tr><th>ทีม</th><th class="r">ชนะ</th><th class="r">แพ้</th><th class="r">±เกม</th></tr></thead><tbody>${groupStandings(ev, gi).map((r, i) => `<tr class="${r.id === S.userTeam ? 'me' : ''}"><td>${i < 2 ? '🟢' : '⚪'} ${badge(S.teams[r.id], 18)} ${esc(teamName(r.id))}</td><td class="r">${r.w}</td><td class="r">${r.l}</td><td class="r">${r.gd > 0 ? '+' : ''}${r.gd}</td></tr>`).join('')}</tbody></table></div>`).join('') : `<div class="panel"><h3>ทีมที่ได้รับเชิญ</h3>${ev.teams.map(t => badge(S.teams[t], 20) + ' ' + esc(teamName(t))).join('<br>')}</div>`;
   const R = r => ev.matches.filter(m => m.round === r);
   const qf = R('QF'), sf = R('SF'), f = R('F');
-  return `<div class="viewhead"><div><h1>${esc(ev.name)}</h1><p>ซีซั่น ${ev.season} • เงินรางวัล ${fmtMoney(ev.def.prize)} • ${ev.done ? 'จบแล้ว' : 'สเตจ: ' + ev.stage}</p></div><button class="ghost" data-act="nav" data-view="events">← กลับ</button></div>
+  return `<div class="viewhead"><div><h1>${esc(ev.name)}</h1><p class="keep">ซีซั่น ${ev.season} • เงินรางวัล ${fmtMoney(ev.def.prize)} • ${ev.done ? 'จบแล้ว' : 'สเตจ: ' + ev.stage}</p></div><button class="ghost" data-act="nav" data-view="events">← กลับ</button></div>
   <div class="grid g2">${groups}</div>
   ${ev.stage === 'playoffs' || ev.done ? `<div class="panel" style="margin-top:14px"><h2>Playoffs</h2><div class="bracket"><div>${[0, 1, 2, 3].map(i => seriesLine(qf[i])).join('')}</div><div>${[0, 1].map(i => seriesLine(sf[i])).join('')}</div><div>${seriesLine(f[0])}</div></div></div>` : ''}
   ${R('Q1').length ? `<div class="panel" style="margin-top:14px"><h3>รอบคัดเลือกของคุณ</h3>${[...R('Q1'), ...R('Q2')].map(seriesLine).join('')}</div>` : ''}`;
@@ -3997,7 +4004,7 @@ function vHeroes() {
   list.sort((a, b) => { const x = k(a), y = k(b); return typeof x === 'string' ? x.localeCompare(y) : x - y; });
   const curveTh = { E: 'ต้นเกม', M: 'กลางเกม', L: 'เลทเกม' }; const ultTh = { burst: 'เบิร์สต์', aoe: 'AoE', stun: 'คุมสถานะ', save: 'เซฟ', buff: 'บัฟตัวเอง' };
   return `<div class="viewhead"><div><h1>ฮีโร่ & เมต้า แพตช์ ${PATCH}</h1><p>${HEROES.length} ฮีโร่ • Pro pick/ban และ Win rate ระดับ Divine จาก OpenDota • เมต้า S/A ได้บัฟพลังเล็กน้อยในเกม</p></div></div>
-  <div class="panel adminonly" data-bulkdrop="hero" style="margin-bottom:14px"><div class="row between"><div><h3>รูปฮีโร่ <span class="muted" style="font-size:13px">ใส่แล้ว ${Object.keys(S.heroImages || {}).length}/${HEROES.length}</span></h3><p class="muted" style="font-size:13px;margin:4px 0 0">ใส่รูปในช่องของแต่ละฮีโร่ในตาราง (คลิกแล้ว Ctrl+V / ลากไฟล์ / 📁) หรือนำเข้าหลายรูปพร้อมกัน — <b>ลากไฟล์ทั้งโฟลเดอร์มาวางในกรอบนี้ได้เลย</b> — ชื่อไฟล์แบบไหนก็จับคู่ได้ เช่น <code>Anti-Mage.png</code>, <code>anti-mage.webp</code>, <code>npc_dota_hero_antimage.png</code>, <code>furion_full.png</code> • รูปจะขึ้นในหน้าดราฟต์ หน้าโหลด และบนแมพ</p></div><div class="row"><button data-act="heroautoall">✨ จัดสัดส่วนอัตโนมัติทุกรูป</button><label class="btnlike">📂 นำเข้ารูปฮีโร่หลายรูป<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="hero" hidden></label></div></div></div>
+  <div class="panel adminonly" data-bulkdrop="hero" style="margin-bottom:14px"><div class="row between"><div><h3>รูปฮีโร่ <span class="muted" style="font-size:13px">ใส่แล้ว ${Object.keys(S.heroImages || {}).length}/${HEROES.length}</span></h3><p class="hint muted" style="font-size:13px;margin:4px 0 0">ใส่รูปในช่องของแต่ละฮีโร่ในตาราง (คลิกแล้ว Ctrl+V / ลากไฟล์ / 📁) หรือนำเข้าหลายรูปพร้อมกัน — <b>ลากไฟล์ทั้งโฟลเดอร์มาวางในกรอบนี้ได้เลย</b> — ชื่อไฟล์แบบไหนก็จับคู่ได้ เช่น <code>Anti-Mage.png</code>, <code>anti-mage.webp</code>, <code>npc_dota_hero_antimage.png</code>, <code>furion_full.png</code> • รูปจะขึ้นในหน้าดราฟต์ หน้าโหลด และบนแมพ</p></div><div class="row"><button data-act="heroautoall">✨ จัดสัดส่วนอัตโนมัติทุกรูป</button><label class="btnlike">📂 นำเข้ารูปฮีโร่หลายรูป<input type="file" accept="image/*" multiple data-act="bulkimg" data-kind="hero" hidden></label></div></div></div>
   <div class="panel"><div class="row" style="margin-bottom:10px"><input type="search" placeholder="ค้นหาฮีโร่" value="${esc(HF.q)}" data-act="hf" data-k="q" style="flex:1"><select data-act="hf" data-k="pos"><option value="">ทุกตำแหน่ง</option>${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${+HF.pos === i ? 'selected' : ''}>${POS_TH[i]}</option>`).join('')}</select><select data-act="hf" data-k="sort"><option value="presence">เรียงความนิยมโปร</option><option value="wr" ${HF.sort === 'wr' ? 'selected' : ''}>เรียง Win rate</option><option value="name" ${HF.sort === 'name' ? 'selected' : ''}>เรียงชื่อ</option></select></div>
   <div class="scroll"><table class="stack"><thead><tr><th>รูป</th><th>ฮีโร่</th><th>ตำแหน่ง</th><th>ช่วงแรง</th><th>สไตล์แผน</th><th>อัลติ</th><th>เมต้า</th><th class="r">Pro P/B</th><th class="r">Divine WR</th></tr></thead><tbody>
   ${list.map(h => `<tr><td style="width:210px"><div class="row" style="gap:4px;flex-wrap:nowrap">${imgZone('hero:' + h.name, heroChip(h.name, 40), { compact: true, clear: !!heroImg(h.name) })}${heroImg(h.name) ? `<button class="small" data-act="heroadj" data-hero="${esc(h.name)}" title="ปรับซูม/ตำแหน่ง">✂️</button>` : ''}</div></td><td><b class="attr${h.attr}">●</b> <b>${esc(h.name)}</b> <span class="dim">${h.ranged ? 'ระยะไกล' : 'ระยะประชิด'}</span></td><td>${h.pos.join('/')}</td><td>${curveTh[h.curve]}</td><td>${PLANS[h.style].name}</td><td>${ultTh[h.ult]}</td><td><span class="pill tier${h.meta}">${h.meta}</span></td><td class="r num">${h.proPick}/${h.proBan}</td><td class="r num ${h.wr >= 52 ? 'good' : h.wr < 48 ? 'bad' : ''}">${h.wr.toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>
@@ -4011,7 +4018,7 @@ function vClub() {
   const t = ut(); const spon = sponsorIncome(t), wage = wageBill(t), ops = Math.round(t.rep * 100);
   return `<div class="viewhead"><div><h1>สโมสร</h1><p>การเงิน, ตราสโมสร, ประวัติ และการจัดการเซฟ</p></div></div>
   <div class="panel" style="margin-bottom:14px"><div class="row between"><h2>โลโก้ทุกทีม</h2><span class="muted" style="font-size:13px">ใส่แล้ว ${Object.values(S.teams).filter(x => x.logo).length}/${Object.keys(S.teams).length} ทีม</span></div>
-    <p class="muted" style="font-size:13.5px;margin-top:4px">คลิกช่องของทีม แล้วกด Ctrl+V (Mac: ⌘+V) เพื่อวางรูปที่คัดลอกมา • ลากไฟล์มาวาง • หรือกดเลือกไฟล์ — บนเว็บ: คลิกขวาที่รูป > "คัดลอกรูปภาพ" แล้วมาวาง</p>
+    <p class="hint muted" style="font-size:13.5px;margin-top:4px">คลิกช่องของทีม แล้วกด Ctrl+V (Mac: ⌘+V) เพื่อวางรูปที่คัดลอกมา • ลากไฟล์มาวาง • หรือกดเลือกไฟล์ — บนเว็บ: คลิกขวาที่รูป > "คัดลอกรูปภาพ" แล้วมาวาง</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px">${rankList().map(r => S.teams[r.id]).map(x => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(x.name)}${x.id === S.userTeam ? ' (ทีมคุณ)' : ''}</div>${imgZone('team:' + x.id, badge(x, 52), { clear: !!x.logo })}</div>`).join('')}</div></div>
   <div class="grid g2">
     <div class="panel"><h2>การเงิน</h2><table><tbody>
@@ -4021,9 +4028,9 @@ function vClub() {
       <tr><td>ค่าดำเนินการ/เดือน</td><td class="r num bad">-${fmtMoney(ops)}</td></tr>
       <tr><td><b>สุทธิ/เดือน</b></td><td class="r num"><b class="${spon - wage - ops >= 0 ? 'good' : 'bad'}">${fmtMoney(spon - wage - ops)}</b></td></tr>
       <tr><td>เงินรางวัลซีซั่นนี้</td><td class="r num">${fmtMoney(t.seasonPrize)}</td></tr></tbody></table>
-      <p class="muted" style="font-size:13px">สปอนเซอร์ขึ้นกับชื่อเสียง (${t.rep}/100) ซึ่งเพิ่มเมื่อชนะทัวร์ใหญ่</p></div>
-    <div class="panel"><h2>ตราสโมสร</h2>${imgZone('team:' + t.id, badge(t, 72), { label: 'โลโก้ ' + esc(t.name), clear: !!t.logo })}<div class="row" style="margin-top:8px"><div><p class="dim" style="font-size:12.5px">ทุกทีมมีตราสโมสรการ์ตูนให้อัตโนมัติ (ออกแบบใหม่ ไม่ใช่โลโก้จริง) • อัปโหลดรูปเพื่อแทนที่ • ภาพจะถูกย่อเป็น 96×96 • นักแข่ง: เปิดโปรไฟล์แล้วคลิกที่รูปเพื่ออัปโหลด</p>${t.logo ? '<button class="small ghost" data-act="clearlogo">ลบโลโก้</button>' : ''}</div></div>
-      <div class="adminonly"><h3 style="margin-top:14px">นำเข้าโลโก้หลายทีมพร้อมกัน</h3><p class="muted" style="font-size:13px">เลือกไฟล์รูปหลายไฟล์ทีเดียว ตั้งชื่อไฟล์เป็นตัวย่อทีมหรือชื่อทีม เช่น <code>TSpirit.png</code>, <code>OG.webp</code>, <code>Team Liquid.png</code> แล้วเกมจะจับคู่ให้อัตโนมัติ</p>
+      <p class="hint muted" style="font-size:13px">สปอนเซอร์ขึ้นกับชื่อเสียง (${t.rep}/100) ซึ่งเพิ่มเมื่อชนะทัวร์ใหญ่</p></div>
+    <div class="panel"><h2>ตราสโมสร</h2>${imgZone('team:' + t.id, badge(t, 72), { label: 'โลโก้ ' + esc(t.name), clear: !!t.logo })}<div class="row" style="margin-top:8px"><div><p class="hint dim" style="font-size:12.5px">ทุกทีมมีตราสโมสรการ์ตูนให้อัตโนมัติ (ออกแบบใหม่ ไม่ใช่โลโก้จริง) • อัปโหลดรูปเพื่อแทนที่ • ภาพจะถูกย่อเป็น 96×96 • นักแข่ง: เปิดโปรไฟล์แล้วคลิกที่รูปเพื่ออัปโหลด</p>${t.logo ? '<button class="small ghost" data-act="clearlogo">ลบโลโก้</button>' : ''}</div></div>
+      <div class="adminonly"><h3 style="margin-top:14px">นำเข้าโลโก้หลายทีมพร้อมกัน</h3><p class="hint muted" style="font-size:13px">เลือกไฟล์รูปหลายไฟล์ทีเดียว ตั้งชื่อไฟล์เป็นตัวย่อทีมหรือชื่อทีม เช่น <code>TSpirit.png</code>, <code>OG.webp</code>, <code>Team Liquid.png</code> แล้วเกมจะจับคู่ให้อัตโนมัติ</p>
       <input type="file" accept="image/*" multiple data-act="uploadlogos">
       <details style="margin-top:8px"><summary class="muted" style="font-size:13px;cursor:pointer">ดูชื่อไฟล์ที่ใช้ได้ (${Object.keys(S.teams).length} ทีม)</summary><div style="font-size:12.5px;columns:2;margin-top:6px">${Object.values(S.teams).map(x => `${x.logo ? '✅' : '⬜'} <code>${esc(x.id)}</code> ${esc(x.name)}`).join('<br>')}</div></details>
       </div><h3 style="margin-top:12px">ถ้วยรางวัล</h3>${t.trophies.map(x => '🏆 ' + esc(x)).join('<br>') || '<p class="muted">ยังไม่มี</p>'}</div>
@@ -4041,7 +4048,7 @@ function vImages() {
   let body = '';
   if (IMG_TAB === 'item') {
     body = bulk('item', 'ชื่อไฟล์ = ชื่อไอเทม เช่น <code>black_king_bar.png</code>, <code>bkb.png</code>, <code>item_blink.png</code>') +
-      `<p class="muted" style="font-size:13px">รูปไอเทมจะแสดงในการ์ดนักแข่งระหว่างแมตช์สด และหน้าสรุปหลังเกม • ไม่ใส่ก็แสดงตัวย่อ</p>` +
+      `<p class="hint muted" style="font-size:13px">รูปไอเทมจะแสดงในการ์ดนักแข่งระหว่างแมตช์สด และหน้าสรุปหลังเกม • ไม่ใส่ก็แสดงตัวย่อ</p>` +
       grid(ALL_ITEMS().map(n => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(n)}${ITEM_COST[n] ? ` <span class="dim">${ITEM_COST[n]}g</span>` : ''}</div>${imgZone('item:' + n, itemIcon(n), { compact: true, clear: !!(LIB.items && LIB.items[n]) })}</div>`).join(''));
   } else if (IMG_TAB === 'player') {
     const tid = IMG_TEAM === '__fa' ? '__fa' : IMG_TEAM && S.teams[IMG_TEAM] ? IMG_TEAM : S.userTeam;
@@ -4053,7 +4060,7 @@ function vImages() {
       grid((IMG_TEAM === '__fa' && !q ? Object.values(S.players).filter(p => !p.retired && !p.teamId).slice(0, 80) : list).map(p => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(p.name)} • ${POS_LABEL[p.pos]}${p.teamId ? ` • ${esc(S.teams[p.teamId].tag)}` : ''}</div>${imgZone('player:' + p.id, avatar(p, 44), { compact: true, clear: !!p.photo })}</div>`).join(''));
   } else if (IMG_TAB === 'hero') {
     body = bulk('hero', 'ชื่อไฟล์แบบไหนก็ได้ เช่น <code>anti-mage.png</code>, <code>npc_dota_hero_antimage.png</code>') +
-      `<p class="muted" style="font-size:13px">ปรับสัดส่วน/ตำแหน่งรูป (✂️) ได้ที่หน้า ฮีโร่ & เมต้า</p>` +
+      `<p class="hint muted" style="font-size:13px">ปรับสัดส่วน/ตำแหน่งรูป (✂️) ได้ที่หน้า ฮีโร่ & เมต้า</p>` +
       grid(HEROES.slice().sort((a, b) => a.name.localeCompare(b.name)).map(h => `<div><div class="muted" style="font-size:12.5px;margin-bottom:3px">${esc(h.name)}</div>${imgZone('hero:' + h.name, heroChip(h.name, 40), { compact: true, clear: !!heroImg(h.name) })}</div>`).join(''));
   } else {
     body = bulk('team', 'ชื่อไฟล์ = ชื่อทีมหรือแท็ก เช่น <code>Team Spirit.png</code>, <code>TSpirit.png</code>') +
@@ -4273,7 +4280,7 @@ function endSeries() {
 // ---------- friendly ----------
 function openFriendlyPicker() {
   const list = rankList().map(r => S.teams[r.id]).filter(t => t.id !== S.userTeam);
-  openModal(`<h2>แมตช์กระชับมิตร (Bo1)</h2><p class="muted">ไม่มีผลต่ออันดับ/Elo • นักแข่งได้ฝึกฮีโร่ • ใช้ทดสอบดราฟต์และแผน</p><div class="grid g3" style="gap:6px">${list.map(t => `<button class="tp" data-act="startfriendly" data-tag="${t.id}">${badge(t, 30)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12px">OVR ${teamOvr(t).toFixed(1)}</div></div></button>`).join('')}</div>`);
+  openModal(`<h2>แมตช์กระชับมิตร (Bo1)</h2><p class="hint muted">ไม่มีผลต่ออันดับ/Elo • นักแข่งได้ฝึกฮีโร่ • ใช้ทดสอบดราฟต์และแผน</p><div class="grid g3" style="gap:6px">${list.map(t => `<button class="tp" data-act="startfriendly" data-tag="${t.id}">${badge(t, 30)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12px">OVR ${teamOvr(t).toFixed(1)}</div></div></button>`).join('')}</div>`);
 }
 function startFriendly(tag) { S.friendly = { id: uid('fr'), a: S.userTeam, b: tag, bo: 1, round: 'FR', friendly: true, evName: 'แมตช์กระชับมิตร', liveGames: [] }; openSeries(S.friendly); }
 
@@ -5027,7 +5034,7 @@ function negModal(pid, msgText) {
   const banned = club && S.relBan && S.relBan[club.id] > absWeek();
   if (st === 'scout') {
     body = `<p>ข้อมูลของ ${esc(p.name)} ยังไม่ชัดเจน — มูลค่าประเมิน <b>${valueShow(p)}</b> • OVR ประมาณ <b>${ovrShow(p)}</b> • ศักยภาพ ${potShow(p)}${scouting(p) ? ' • 🔭 <b>กำลังสอดแนม — รายงานมาสัปดาห์หน้า</b>' : ''}</p>
-      <p class="muted" style="font-size:13px">ส่งแมวมองเพื่อรู้ค่าพลังจริง บุคลิก ค่าฉีกสัญญา (ถ้ามี) — หรือจะเสี่ยงยื่นเลยก็ได้</p>
+      <p class="hint muted" style="font-size:13px">ส่งแมวมองเพื่อรู้ค่าพลังจริง บุคลิก ค่าฉีกสัญญา (ถ้ามี) — หรือจะเสี่ยงยื่นเลยก็ได้</p>
       <div class="row"><button class="primary" data-act="txscout" data-id="${p.id}">🔭 ส่งแมวมอง (${fmtMoney(scoutCost(p))}, 1 สัปดาห์)</button><button data-act="txskip" data-id="${p.id}">ข้ามไปยื่นข้อเสนอ ▶</button></div>`;
   } else if ((st === 'club' || st === 'clubwait') && !fa) {
     const cl = sc ? releaseClause(p) : null; const sugg = n && n.counter ? n.counter : Math.round(v * 1.1 / 5000) * 5000;
@@ -5235,12 +5242,12 @@ function vStaff() {
   const card = role => {
     const R = STAFF_ROLES[role], s = staffOf(role);
     const market = Object.values(S.staff.pool).filter(x => x.role === role && !x.teamId).sort((a, b) => b.skill - a.skill);
-    return `<div class="panel"><h2>${R.icon} ${R.name}</h2><p class="muted" style="font-size:13px;margin:-4px 0 10px">${R.desc}</p>
-      ${s ? `<div class="staffcard"><div><b style="font-size:17px">${esc(s.name)}</b><div class="muted" style="font-size:13px">อายุ ${s.age} • ${fmtMoney(s.wage)}/เดือน • สัญญาถึง ${s.contractEnd}</div><div class="row" style="gap:8px;margin-top:6px"><span style="width:110px">${R.skill}</span>${bar(s.skill, 100, ovrCol(s.skill))}<b class="num">${s.skill}</b></div></div><button class="small danger" data-act="stafffire" data-role="${role}">เลิกจ้าง</button></div>` : `<div class="txmsg">ยังไม่มี${R.name} — ${role === 'analyst' ? 'จะไม่มีรายงานแผนคู่แข่งก่อนเกม' : role === 'scout' ? 'ค่าพลังทีมอื่นจะคลาดเคลื่อนมาก' : 'ขวัญกำลังใจฟื้นช้า ดราม่ากระทบหนัก'}</div>`}
+    return `<div class="panel"><h2>${R.icon} ${R.name}</h2><p class="hint muted" style="font-size:13px;margin:-4px 0 10px">${R.desc}</p>
+      ${s ? `<div class="staffcard"><div><b style="font-size:17px">${esc(s.name)}</b><div class="muted" style="font-size:13px">อายุ ${s.age} • ${fmtMoney(s.wage)}/เดือน • สัญญาถึง ${s.contractEnd}</div><div class="row" style="gap:8px;margin-top:6px"><span style="width:110px">${R.skill}</span>${bar(s.skill, 100, ovrCol(s.skill))}<b class="num">${s.skill}</b></div></div><button class="small danger" data-act="stafffire" data-role="${role}">เลิกจ้าง</button></div>` : `<div class="txmsg">ยังไม่มี${R.name}</div>`}
       <h3 style="margin-top:12px">ตลาด${R.name}</h3><table class="stack"><tbody>${market.map(x => `<tr><td><b>${esc(x.name)}</b><div class="dim" style="font-size:12px">อายุ ${x.age}</div></td><td style="width:140px"><div class="row" style="gap:6px">${bar(x.skill, 100, ovrCol(x.skill))}<b class="num">${x.skill}</b></div></td><td class="r num">${fmtMoney(x.wage)}/ด.</td><td class="r"><button class="small" data-act="staffhire" data-id="${x.id}">จ้าง (${fmtMoney(x.wage * 2)})</button></td></tr>`).join('') || '<tr><td class="muted">ไม่มีคนว่าง</td></tr>'}</tbody></table></div>`;
   };
   return `<div class="viewhead"><div><h1>ทีมงาน</h1><p>ค่าจ้างทีมงานรวม ${fmtMoney(staffWageBill() + (c ? c.wage : 0))}/เดือน • จ้างใหม่จ่ายค่าเซ็นสัญญา 2 เดือน • เลิกจ้างจ่ายชดเชย 1 เดือน</p></div></div>
-  <div class="panel" style="margin-bottom:14px"><div class="row between"><div><h2>🎧 เฮดโค้ช</h2>${c ? `<b>${esc(c.name)}</b> <span class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ ${PLANS[c.style].name} • ${fmtMoney(c.wage)}/เดือน</span>` : '<span class="bad">ยังไม่มีเฮดโค้ช</span>'}<div class="muted" style="font-size:13px">การฝึก → นักแข่งพัฒนาเร็ว • แท็กติก → พลังทีมในแมตช์ • สไตล์ตรงแผน → โบนัสเพิ่ม</div></div><button class="small" data-act="nav" data-view="training">เปลี่ยนเฮดโค้ช (หน้าฝึกซ้อม) ▶</button></div></div>
+  <div class="panel" style="margin-bottom:14px"><div class="row between"><div><h2>🎧 เฮดโค้ช</h2>${c ? `<b>${esc(c.name)}</b> <span class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ ${PLANS[c.style].name} • ${fmtMoney(c.wage)}/เดือน</span>` : '<span class="bad">ยังไม่มีเฮดโค้ช</span>'}<div class="hint muted" style="font-size:13px">การฝึก → นักแข่งพัฒนาเร็ว • แท็กติก → พลังทีมในแมตช์ • สไตล์ตรงแผน → โบนัสเพิ่ม</div></div><button class="small" data-act="nav" data-view="training">เปลี่ยนเฮดโค้ช (หน้าฝึกซ้อม) ▶</button></div></div>
   <div class="grid g3">${Object.keys(STAFF_ROLES).map(card).join('')}</div>`;
 }
 document.addEventListener('click', e => {
@@ -5704,7 +5711,7 @@ function vSettings() {
   const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const web = typeof webOn === 'function' && webOn() && WEB.user;
   const account = web ? `<p>👤 <b>${esc(webName())}</b> <span class="muted">${esc(WEB.user.email)}</span> ${WEB.admin ? '<span class="tag y">⭐ แอดมิน</span>' : ''}</p>
-      <p class="muted" style="font-size:13px">☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชีนี้ทุกครั้งที่เซฟ — ล็อกอินเครื่องไหนก็เล่นต่อได้ • สถานะ: ${esc(WEB.status === 'saved' ? 'บันทึกแล้ว ' + new Date(WEB.at).toLocaleTimeString('th-TH') : WEB.status)}</p>
+      <p class="hint muted" style="font-size:13px">☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชีนี้ทุกครั้งที่เซฟ — ล็อกอินเครื่องไหนก็เล่นต่อได้ • สถานะ: ${esc(WEB.status === 'saved' ? 'บันทึกแล้ว ' + new Date(WEB.at).toLocaleTimeString('th-TH') : WEB.status)}</p>
       <div class="row" style="flex-wrap:wrap"><button data-act="websavenow">☁️ บันทึกขึ้นคลาวด์ตอนนี้</button><button data-act="webboard">🏆 อันดับเพื่อน</button>${WEB.admin ? '<button data-act="webpushlib">🖼️ อัปคลังรูปกลาง</button>' : ''}<button class="ghost" data-act="weblogout">ออกจากระบบ</button></div>`
     : `<p class="muted">${typeof CLOUD !== 'undefined' && CLOUD.ready ? '☁️ เซฟอัตโนมัติขึ้นคลาวด์ของบัญชี claude.ai คุณ — เปิดจากเครื่องไหนก็เล่นต่อได้' : '💾 ตอนนี้เซฟอยู่ในเบราว์เซอร์นี้ — สำรองไว้ด้วยปุ่มด้านล่าง'}</p><p class="dim" style="font-size:12.5px">สถานะ: ${typeof cloudStatusHtml === 'function' ? cloudStatusHtml() : '-'}</p>`;
   const slots = MUSIC_SLOTS.map((d, i) => { const s = MUS.src[d.id], h = MUS.has[d.id] || {}; const fbName = d.fb ? MUSIC_SLOTS.find(x => x.id === d.fb).name : '';
@@ -5742,15 +5749,15 @@ function vSettings() {
       <div class="musbox adminonly"><div><div class="musbig">🎵 ใส่เพลงแล้ว <b>${nHas}/${MUSIC_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">${acct}</div><div class="row" style="gap:6px;margin-top:4px"><span class="tag v">☁️ ทุกคนได้ยิน ${nCloud}</span><span class="tag y">💾 แค่เครื่องนี้ ${nLocalOnly}</span></div></div><div style="text-align:right;max-width:520px">${howShare}</div></div>
       ${SET.musicOn && SET.musicVol === 0 ? '<div class="txmsg">⚠️ ระดับเสียงเพลงอยู่ที่ 0 — เลื่อน “ระดับเสียงเพลง” ขึ้นเพื่อให้ได้ยิน</div>' : ''}${!SET.musicOn ? '<div class="txmsg">🔇 ปิดเพลงอยู่ — ติ๊ก “เปิดเพลง” เพื่อให้ได้ยิน</div>' : ''}
       <div class="grid g2" style="gap:4px 24px">${sw('musicOn', 'เปิดเพลง')}${rng('musicVol', 'ระดับเสียงเพลง')}${rng('stingVol', 'ระดับเสียงเพลงสั้น (ชนะ/แพ้)')}${sw('fade', 'เฟดข้ามเพลงนุ่ม ๆ', 'ค่อย ๆ เปลี่ยนเพลงเวลาเปลี่ยนหน้า')}</div>
-      <div class="adminonly"><p class="muted" style="font-size:13px;margin:12px 0 6px">วิธีใส่: กด <b>📁 เลือกเพลง</b> ที่ช่องที่ต้องการ → กด <b>▶ ฟัง</b> เพื่อลอง • ไม่ต้องใส่ครบ ช่องว่างจะเล่นเพลงช่องอื่นแทน • ไฟล์ mp3 / mp4 / m4a / ogg ได้หมด</p>
+      <div class="adminonly"><p class="hint muted" style="font-size:13px;margin:12px 0 6px">วิธีใส่: กด <b>📁 เลือกเพลง</b> ที่ช่องที่ต้องการ → กด <b>▶ ฟัง</b> เพื่อลอง • ไม่ต้องใส่ครบ ช่องว่างจะเล่นเพลงช่องอื่นแทน • ไฟล์ mp3 / mp4 / m4a / ogg ได้หมด</p>
       <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>ช่องเพลง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${slots}</tbody></table></div>
-      <details style="margin-top:8px"><summary class="dim" style="font-size:12.5px;cursor:pointer">ขั้นสูง: ใส่เพลงผ่าน GitHub แทน</summary><p class="muted" style="font-size:12.5px">สร้างโฟลเดอร์ <code>music</code> ใน repo แล้วตั้งชื่อไฟล์ตามช่อง: ${MUSIC_SLOTS.map(d => `<code>${d.id}.mp3</code>`).join(' ')} (หรือ .mp4 .m4a .ogg)</p></details></div></div>
+      <details style="margin-top:8px"><summary class="dim" style="font-size:12.5px;cursor:pointer">ขั้นสูง: ใส่เพลงผ่าน GitHub แทน</summary><p class="hint muted" style="font-size:12.5px">สร้างโฟลเดอร์ <code>music</code> ใน repo แล้วตั้งชื่อไฟล์ตามช่อง: ${MUSIC_SLOTS.map(d => `<code>${d.id}.mp3</code>`).join(' ')} (หรือ .mp4 .m4a .ogg)</p></details></div></div>
     ${canEdit() ? sfxPanel() : ''}
     <div class="panel"><h2>🖥️ การแสดงผล</h2>
       ${sel('fontScale', 'ขนาดหน้าจอ/ตัวอักษร', [[85, 'เล็ก 85%'], [100, 'ปกติ'], [115, 'ใหญ่ 115%'], [130, 'ใหญ่มาก 130%']])}
       ${sw('reduceMotion', 'ลดแอนิเมชัน', 'ปิดเอฟเฟกต์เคลื่อนไหว เหมาะกับเครื่องช้า')}
       ${sel('toastSec', 'เวลาแสดงข้อความแจ้งเตือน', [[1.6, 'สั้น'], [2.6, 'ปกติ'], [4.5, 'นาน']])}</div>
-    <div class="panel"><h2>🧹 อื่น ๆ</h2><p class="muted" style="font-size:13px">คืนค่าการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น (ไม่กระทบเซฟ รูป หรือเพลงที่อัปไว้)</p><button class="ghost" data-act="setreset">↺ คืนค่าเริ่มต้น</button></div>
+    <div class="panel"><h2>🧹 อื่น ๆ</h2><p class="hint muted" style="font-size:13px">คืนค่าการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น (ไม่กระทบเซฟ รูป หรือเพลงที่อัปไว้)</p><button class="ghost" data-act="setreset">↺ คืนค่าเริ่มต้น</button></div>
   </div>`;
 }
 document.addEventListener('change', async e => {
@@ -5807,7 +5814,7 @@ function sfxPanel() {
   const nHas = SFX_SLOTS.filter(d => MUS.src[sfxKey(d.id)]).length, nLocalOnly = SFX_SLOTS.filter(d => { const h = MUS.has[sfxKey(d.id)] || {}; return h.local && !h.cloud && !h.repo; }).length;
   return `<div class="panel" style="grid-column:1/-1"><h2>🔊 เสียงเอฟเฟกต์ / เสียงผู้พากย์</h2>
     <div class="musbox"><div><div class="musbig">🔊 ใส่เสียงเองแล้ว <b>${nHas}/${SFX_SLOTS.length}</b> ช่อง</div><div class="dim" style="font-size:12.5px">ช่องที่ไม่ใส่ จะใช้เสียงที่เกมสร้างให้อัตโนมัติ</div></div><div style="text-align:right;max-width:520px">${musAdmin() && nLocalOnly ? `<button class="primary" data-act="muspushall">☁️ ส่ง ${nLocalOnly} เสียงนี้ให้ทุกคนได้ยิน</button>` : musAdmin() ? '<span class="muted">⭐ เสียงที่ใส่ตอนนี้จะส่งให้ทุกคนได้ยินอัตโนมัติ</span>' : '<span class="muted">ใส่บนเว็บด้วยบัญชีแอดมิน (⭐) เพื่อให้ทุกคนได้ยิน</span>'}</div></div>
-    <div class="row" style="margin:4px 0 6px"><label class="btnlike">📂 ใส่หลายไฟล์พร้อมกัน<input type="file" multiple accept="audio/*,video/mp4,.mp4,.m4a,.wav,.ogg,.mp3" data-act="sfxbulk" hidden></label><span class="dim" style="font-size:12.5px">ตั้งชื่อไฟล์ตามช่อง เช่น <code>fb.mp3</code> <code>double.mp3</code> <code>godlike.mp3</code> (หรือ first_blood, double_kill, holy_shit …)</span></div><p class="muted" style="font-size:13px;margin:6px 0">เหมาะกับเสียงสั้น ๆ 1–4 วินาที เช่น เสียงผู้พากย์ตะโกน "First Blood!" • ไฟล์ mp3 / mp4 / m4a / ogg / wav • ปรับระดับเสียงที่ “ระดับเสียงเอฟเฟกต์” ในส่วนการแข่ง</p>
+    <div class="row" style="margin:4px 0 6px"><label class="btnlike">📂 ใส่หลายไฟล์พร้อมกัน<input type="file" multiple accept="audio/*,video/mp4,.mp4,.m4a,.wav,.ogg,.mp3" data-act="sfxbulk" hidden></label><span class="dim" style="font-size:12.5px">ตั้งชื่อไฟล์ตามช่อง เช่น <code>fb.mp3</code> <code>double.mp3</code> <code>godlike.mp3</code> (หรือ first_blood, double_kill, holy_shit …)</span></div><p class="hint muted" style="font-size:13px;margin:6px 0">เหมาะกับเสียงสั้น ๆ 1–4 วินาที เช่น เสียงผู้พากย์ตะโกน "First Blood!" • ไฟล์ mp3 / mp4 / m4a / ogg / wav • ปรับระดับเสียงที่ “ระดับเสียงเอฟเฟกต์” ในส่วนการแข่ง</p>
     <div class="scroll"><table class="stack sfxtbl"><thead><tr><th>ช่องเสียง</th><th>ใครได้ยิน</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
@@ -5939,7 +5946,7 @@ function webGateWrap(inner) {
   $('#app').innerHTML = `<div class="gate" style="grid-column:1/-1"><div class="gateart" style="background:linear-gradient(180deg,rgba(15,12,9,.1),rgba(15,12,9,.85)),url(${MAP_IMAGE_SRC}) center 42%/cover"><div><div class="display" style="font-size:clamp(26px,4.5vw,44px);color:#efe6d2;text-shadow:0 2px 12px #000">Dota 2 Esports Manager</div><div style="color:#d9cdb3;text-shadow:0 1px 6px #000">The Road to the Aegis • แพตช์ ${PATCH}</div></div></div><div class="gatecard panel">${inner}</div></div>`;
   webBadge();
 }
-function webGateLoading(msg) { webGateWrap(`<h2>☁️ ${esc(msg || 'กำลังโหลด…')}</h2><div class="gatebar"><i></i></div><p class="muted">โหลดเซฟ รูปนักแข่ง ฮีโร่ ไอเทม และโลโก้ทีมจากคลาวด์</p>`); }
+function webGateLoading(msg) { webGateWrap(`<h2>☁️ ${esc(msg || 'กำลังโหลด…')}</h2><div class="gatebar"><i></i></div><p class="hint muted">โหลดเซฟ รูปนักแข่ง ฮีโร่ ไอเทม และโลโก้ทีมจากคลาวด์</p>`); }
 function webGate(mode, msg) {
   WEB.gateMode = mode = mode || 'login';
   const note = msg ? `<div class="txmsg">${msg}</div>` : '';
@@ -5953,8 +5960,8 @@ function webGate(mode, msg) {
     <label>รหัสผ่าน${mode === 'signup' ? ' (6 ตัวขึ้นไป)' : ''}<input type="password" id="wpass" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}"></label>
     <button class="primary wide" data-act="${mode === 'signup' ? 'websignup' : 'websignin'}">${mode === 'signup' ? 'สมัครและเริ่มเล่น' : 'เข้าสู่ระบบ'}</button>
     ${mode === 'login' ? '<button class="ghost wide" data-act="webgate" data-m="reset">ลืมรหัสผ่าน?</button>' : ''}
-    ${mode === 'login' ? '<div class="gateor"><span>หรือ</span></div><button class="wide" data-act="webguest">🎮 เล่นเลย ไม่ต้องล็อกอิน</button><p class="dim" style="font-size:12px;margin:0;text-align:center">เซฟอยู่ในเครื่องนี้เท่านั้น • สมัครทีหลังได้ เซฟจะย้ายเข้าบัญชีให้</p>' : ''}
-    <p class="muted" style="font-size:12.5px;margin:4px 0 0">☁️ เซฟเก็บบนคลาวด์ เล่นต่อได้ทุกเครื่อง • 🖼️ รูปทั้งหมดโหลดให้อัตโนมัติ • 🏆 แข่งอันดับกับเพื่อน</p>`;
+    ${mode === 'login' ? '<div class="gateor"><span>หรือ</span></div><button class="wide" data-act="webguest">🎮 เล่นเลย ไม่ต้องล็อกอิน</button><p class="hint dim" style="font-size:12px;margin:0;text-align:center">เซฟอยู่ในเครื่องนี้เท่านั้น • สมัครทีหลังได้ เซฟจะย้ายเข้าบัญชีให้</p>' : ''}
+    <p class="hint muted" style="font-size:12.5px;margin:4px 0 0">☁️ เซฟเก็บบนคลาวด์ เล่นต่อได้ทุกเครื่อง • 🖼️ รูปทั้งหมดโหลดให้อัตโนมัติ • 🏆 แข่งอันดับกับเพื่อน</p>`;
   webGateWrap(body);
   const f = document.querySelector('.gatecard input'); if (f) f.focus();
 }
@@ -6016,7 +6023,7 @@ async function webPushLibrary() {
 }
 // ----- UI -----
 function webLoginModal(msg) {
-  openModal(`<h2>☁️ เข้าสู่ระบบ</h2><p class="muted">ล็อกอินเพื่อเซฟคลาวด์ (เล่นต่อได้ทุกเครื่อง) รับรูปจากคลังกลาง และขึ้นตารางอันดับเพื่อน • ไม่ล็อกอินก็เล่นได้ (เซฟในเครื่องนี้)</p>
+  openModal(`<h2>☁️ เข้าสู่ระบบ</h2><p class="hint muted">ล็อกอินเพื่อเซฟคลาวด์ (เล่นต่อได้ทุกเครื่อง) รับรูปจากคลังกลาง และขึ้นตารางอันดับเพื่อน • ไม่ล็อกอินก็เล่นได้ (เซฟในเครื่องนี้)</p>
   ${msg ? `<div class="txmsg">${msg}</div>` : ''}
   <div class="grid" style="gap:8px;max-width:420px"><label>อีเมล<input type="email" id="wemail" style="width:100%" autocomplete="email"></label><label>รหัสผ่าน (6 ตัวขึ้นไป)<input type="password" id="wpass" style="width:100%" autocomplete="current-password"></label></div>
   <div class="row" style="margin-top:12px"><button class="primary" data-act="websignin">เข้าสู่ระบบ</button><button data-act="websignup">สมัครใหม่</button><button class="ghost" data-act="webreset">ลืมรหัสผ่าน</button></div>`);
@@ -6098,7 +6105,7 @@ function draftSetup() {
   if (typeof musicContext === 'function') musicContext('menu');
   const opt = (k, v, lbl) => `<button class="${DSET[k] == v ? 'primary' : ''} small" data-act="dset" data-k="${k}" data-v="${v}">${lbl}</button>`;
   $('#app').innerHTML = `<div style="grid-column:1/-1;max-width:1000px;margin:0 auto;padding:18px">
-    <div class="row between"><div><h1>🔀 Shuffle Draft</h1><p class="muted">ดราฟต์นักแข่งจากกองที่หมุนเวียนทุกรอบ → แข่งทัวร์ → ดราฟต์ใหม่ระหว่างทาง • ไม่มีเงิน สัญญา หรืออาการบาดเจ็บ • เซฟแยกจากโหมดเนื้อเรื่อง</p></div><button class="ghost" data-act="dexit">← กลับ</button></div>
+    <div class="row between"><div><h1>🔀 Shuffle Draft</h1><p class="hint muted">ดราฟต์นักแข่งจากกองที่หมุนเวียนทุกรอบ → แข่งทัวร์ → ดราฟต์ใหม่ระหว่างทาง • ไม่มีเงิน สัญญา หรืออาการบาดเจ็บ • เซฟแยกจากโหมดเนื้อเรื่อง</p></div><button class="ghost" data-act="dexit">← กลับ</button></div>
     <div class="panel"><h2>ชุดนักแข่ง</h2><div class="dpresets">${Object.entries(DPRESETS).map(([k, p]) => `<button class="dpreset ${DSET.preset === k ? 'on' : ''}" data-act="dset" data-k="preset" data-v="${k}"><b>${p.name}</b><span>${p.desc}</span></button>`).join('')}</div>
       <div class="row" style="margin-top:12px;gap:6px;flex-wrap:wrap"><span class="muted" style="width:150px">คุณภาพกอง</span>${opt('quality', 'mixed', 'ผสม (ทีมไม่เท่ากัน)')}${opt('quality', 'high', 'สูง')}${opt('quality', 'top', 'สูงสุด')}</div></div>
     <div class="grid g2" style="margin-top:14px"><div class="panel"><h2>ห้อง</h2>
@@ -6344,7 +6351,7 @@ function vDraftHub() {
     <div class="dlayout"><div><div class="dset">${ps.map(p => dCard(p, { act: D.takenBy[p.id] ? '' : 'sdpick' })).join('')}</div>
       ${stars.length ? `<h3 style="margin-top:14px">★ ติดดาวไว้ (อยู่กองอื่น)</h3><div class="dset small">${stars.filter(p => !set.includes(p.id)).map(p => dCard(p)).join('')}</div>` : ''}
       ${D.log.length ? `<details style="margin-top:12px"><summary class="muted">ประวัติการเลือก</summary>${D.log.slice().reverse().map(l => `<p class="dim" style="font-size:12.5px">${esc(l)}</p>`).join('')}</details>` : ''}</div>
-      <div>${dSquadPanel(me, 'ทีมของคุณ')}<p class="muted" style="font-size:12.5px">💡 ได้เพื่อนร่วมทีมเก่ามาด้วยกัน (ป้ายเดียวกัน เช่น TI2018 OG) = เคมีทีมสูงขึ้น</p></div></div>`;
+      <div>${dSquadPanel(me, 'ทีมของคุณ')}<p class="hint muted" style="font-size:12.5px">💡 ได้เพื่อนร่วมทีมเก่ามาด้วยกัน (ป้ายเดียวกัน เช่น TI2018 OG) = เคมีทีมสูงขึ้น</p></div></div>`;
   }
   if (D.phase === 'redraft') {
     const rd = D.rd;
@@ -6358,7 +6365,7 @@ function vDraftHub() {
   const resRow = r => r.bye ? '' : `<tr${r.a === 'DRU' || r.b === 'DRU' ? ' class="me"' : ''}><td class="dim">${esc(r.label || '')}</td><td class="r ${r.sa > r.sb ? 'good' : ''}">${esc(S.teams[r.a].name)}</td><td class="c num"><b>${r.sa} : ${r.sb}</b></td><td class="${r.sb > r.sa ? 'good' : ''}">${esc(S.teams[r.b].name)}</td></tr>`;
   const stand = (ids, stage, title) => `<div class="panel"><h3>${title}</h3><table><thead><tr><th>#</th><th>ทีม</th><th class="r">ชนะ</th><th class="r">แพ้</th><th class="r">เกม +/-</th></tr></thead><tbody>${dStandings(ids, stage).map((r, i) => `<tr${r.id === 'DRU' ? ' class="me"' : ''}><td class="dim">${i + 1}</td><td>${badge(S.teams[r.id], 20)} ${esc(S.teams[r.id].name)}</td><td class="r num">${r.w}</td><td class="r num">${r.l}</td><td class="r num">${r.gw - r.gl}</td></tr>`).join('')}</tbody></table></div>`;
   const champ = D.phase === 'done' ? S.teams[D.champion] : null;
-  return `<div class="viewhead"><div><h1>${champ ? '🏁 จบทัวร์นาเมนต์' : `แมตช์เดย์ ${D.md + 1}/${total}`}</h1><p>${esc(DFORMATS[D.cfg.format])} • ดราฟต์ใหม่เหลือ ${D.redraftLeft} ครั้ง${D.redraftAt.filter(k => k > D.md).length ? ` (ครั้งถัดไปหลังแมตช์เดย์ ${D.redraftAt.filter(k => k > D.md)[0]})` : ''}</p></div><button class="ghost small" data-act="dnew">🎲 เริ่มดราฟต์ใหม่</button></div>
+  return `<div class="viewhead"><div><h1>${champ ? '🏁 จบทัวร์นาเมนต์' : `แมตช์เดย์ ${D.md + 1}/${total}`}</h1><p class="keep">${esc(DFORMATS[D.cfg.format])} • ดราฟต์ใหม่เหลือ ${D.redraftLeft} ครั้ง${D.redraftAt.filter(k => k > D.md).length ? ` (ครั้งถัดไปหลังแมตช์เดย์ ${D.redraftAt.filter(k => k > D.md)[0]})` : ''}</p></div><button class="ghost small" data-act="dnew">🎲 เริ่มดราฟต์ใหม่</button></div>
     ${champ ? `<div class="panel dchamp"><div style="font-size:54px">${champ.id === 'DRU' ? '🏆' : '🥈'}</div><h2>${champ.id === 'DRU' ? 'คุณคือแชมป์!' : `แชมป์: ${esc(champ.name)}`}</h2><p class="muted">คุมโดย ${esc(champ.manager)}<br>${Object.values(champ.lineup).map(id => esc(S.players[id].name)).join(' • ')}</p><button class="primary" data-act="dnew">🎲 ดราฟต์รอบใหม่</button></div>` : ''}
     ${um ? `<div class="panel dnext"><div class="row between"><div><div class="gold" style="font-size:12.5px">แมตช์ของคุณ • ${esc(um.label === 'F' ? 'รอบชิงชนะเลิศ' : um.label === 'SF' ? 'รอบรองชนะเลิศ' : um.label === 'QF' ? 'รอบ 8 ทีม' : um.label)} • Bo${um.bo}</div><div class="row" style="gap:12px;margin-top:6px">${badge(me, 40)}<b style="font-size:18px">${esc(me.name)}</b><span class="muted">vs</span><b style="font-size:18px">${esc(S.teams[um.a === 'DRU' ? um.b : um.a].name)}</b>${badge(S.teams[um.a === 'DRU' ? um.b : um.a], 40)}</div><div class="muted" style="font-size:12.5px;margin-top:4px">พลังทีม ${teamPower(me).toFixed(1)} vs ${teamPower(S.teams[um.a === 'DRU' ? um.b : um.a]).toFixed(1)}</div></div><button class="primary" data-act="dplay" style="padding:12px 22px">▶ ไปแข่ง</button></div></div>` : ''}
     <div class="grid g2" style="margin-top:14px">
@@ -6656,7 +6663,7 @@ const ONAV = [['ohub', '🏠', 'หน้าหลัก'], ['osquad', '👥', '
 function renderOnlineShell() {
   if (!ONAV.some(n => n[0] === VIEW)) VIEW = 'ohub';
   const U = S.ut, t = S.teams.ONU;
-  $('#app').innerHTML = `<header class="top"><div class="brand">ULTIMATE TEAM<small>โหมดออนไลน์ • ตอนนี้แข่งกับ AI (เลือกระดับได้)</small></div>
+  $('#app').innerHTML = `<header class="top"><div class="brand">ULTIMATE TEAM<small class="hint">โหมดออนไลน์ • ตอนนี้แข่งกับ AI (เลือกระดับได้)</small></div>
     <div class="club">${badge(t, 38)}<div><b>${esc(t.name)}</b><div class="muted" style="font-size:12.5px">ดิวิชั่น ${U.div} • ${U.pts}/9 แต้ม • ชนะ ${U.w} แพ้ ${U.l}</div></div></div>
     <div class="stats"><div class="stat"><b class="num gold">${COIN} ${coinTxt()}</b><span>${utFree() ? 'เหรียญ (แอดมิน)' : 'เหรียญ'}</span></div><div class="stat"><b class="num">${utClub().length}</b><span>การ์ด</span></div>
     <button class="ghost small" data-act="gomenu">🏠 เมนูหลัก</button><button class="primary" data-act="oplay">⚔️ แข่งเลย</button></div></header>
@@ -6669,11 +6676,11 @@ function vOnlineHub() {
   const xi = [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]);
   return `<div class="viewhead"><div><h1>Ultimate Team</h1><p>เปิดแพ็กสะสมการ์ดนักแข่งทุกยุค จัดทีมในฝัน แล้วไต่ดิวิชั่น • ชนะ = เหรียญ + แต้ม (9 แต้มเลื่อนขั้น) • แพ้ −1 แต้ม</p></div></div>
   <div class="grid g2">
-    <div class="panel odiv"><div class="row between"><div><div class="muted">ดิวิชั่นปัจจุบัน</div><div class="odivnum">${U.div}</div></div><div style="text-align:right"><div class="muted">คู่แข่งระดับ</div><b class="num" style="font-size:22px">OVR ~${Math.round(divTarget(U.div))}</b><div class="dim" style="font-size:12px">AI ${utDiff().name} • ${utDiff().desc}</div></div></div>
+    <div class="panel odiv"><div class="row between"><div><div class="muted">ดิวิชั่นปัจจุบัน</div><div class="odivnum">${U.div}</div></div><div style="text-align:right"><div class="muted">คู่แข่งระดับ</div><b class="num" style="font-size:22px">OVR ~${Math.round(divTarget(U.div))}</b><div class="dim" style="font-size:12px">AI ${utDiff().name}</div></div></div>
       <div class="row odiff" style="margin-top:10px;gap:6px">${Object.entries(DIFF).map(([k, d]) => `<button class="small ${utDiff() === d ? 'primary' : ''}" data-act="odiff" data-v="${k}">${d.name}<small>เงิน ${Math.round(d.coin * 100)}%</small></button>`).join('')}</div>
       <div class="obar"><i style="width:${U.pts / 9 * 100}%"></i></div><div class="muted" style="font-size:13px">${U.pts}/9 แต้ม → ${U.div > 1 ? `ดิวิชั่น ${U.div - 1}` : 'โบนัสแชมป์ดิวิชั่น 1'} • สูงสุดที่เคยถึง: ดิวิชั่น ${U.best}</div>
       <div class="row" style="margin-top:12px"><button class="primary" data-act="oplay" style="padding:12px 22px">${S.friendly && S.friendly.online ? '▶️ แข่งแมตช์ที่ค้างต่อ' : `⚔️ แข่ง Bo1 (vs AI ${utDiff().name})`}</button><button data-act="nav" data-view="oshop">🛒 ร้านค้า</button></div>
-      <p class="dim" style="font-size:12.5px;margin:10px 0 0">รางวัล (${utDiff().th}): ชนะ ${utReward(true, U.div).toLocaleString()} • แพ้ ${utReward(false, U.div).toLocaleString()} เหรียญ • แต้มดิวิชั่นเท่ากันทุกระดับ</p></div>
+      <p class="hint dim" style="font-size:12.5px;margin:10px 0 0">รางวัล (${utDiff().th}): ชนะ ${utReward(true, U.div).toLocaleString()} • แพ้ ${utReward(false, U.div).toLocaleString()} เหรียญ • แต้มดิวิชั่นเท่ากันทุกระดับ</p></div>
     <div class="panel"><h3>ตัวจริงของคุณ <span class="muted" style="font-size:13px">เคมี ${t.chem}/100 • OVR ${xi.every(Boolean) ? teamOvr(t).toFixed(1) : '-'}</span></h3>
       <div class="oxi">${[1, 2, 3, 4, 5].map(i => { const p = xi[i - 1]; return p ? ucardHtml(utCard(p), p, { size: 'sm', act: 'nav', id: '' }).replace('data-act="nav"', 'data-act="nav" data-view="osquad"') : `<button class="oslot" data-act="nav" data-view="osquad">+ ${POS_SHORT[i]}</button>`; }).join('')}</div></div>
   </div>
@@ -6767,7 +6774,7 @@ function oslotPick(slot) {
   const t = S.teams.ONU; const cur = t.lineup[slot]; const inXI = new Set(Object.values(t.lineup));
   const xiNames = new Set([...inXI].filter(id => id !== cur).map(id => S.players[id] && S.players[id].name));
   const ps = utClub().filter(p => (!inXI.has(p.id) || p.id === cur) && !xiNames.has(p.name)).sort((a, b) => (b.pos === slot) - (a.pos === slot) || ovr(b) - ovr(a));
-  openModal(`<h2>เลือกการ์ดตำแหน่ง ${POS_LABEL[slot]}</h2><p class="muted">การ์ดตำแหน่งตรงอยู่ด้านบน • ผิดตำแหน่งเล่นได้แต่ค่าพลังและเคมีลดลง</p>
+  openModal(`<h2>เลือกการ์ดตำแหน่ง ${POS_LABEL[slot]}</h2><p class="hint muted">การ์ดตำแหน่งตรงอยู่ด้านบน • ผิดตำแหน่งเล่นได้แต่ค่าพลังและเคมีลดลง</p>
     <div class="ogrid">${ps.map(p => `<div class="ocw ${p.pos !== slot ? 'dimc' : ''}">${ucardHtml(utCard(p), p, { act: 'osetslot', id: p.id }).replace('data-act="osetslot"', `data-act="osetslot" data-slot="${slot}"`)}<div class="num" style="text-align:center;font-size:12px">พลังที่ ${POS_SHORT[slot]}: <b>${ovrAt(p, slot)}</b></div></div>`).join('') || '<p class="muted">ไม่มีการ์ดว่าง</p>'}</div>`);
 }
 
@@ -6947,7 +6954,7 @@ function pvpQueueView() {
   showMatchScreen(`<div class="mwrap pvbox"><div class="panel" style="text-align:center;padding:30px">
     <div class="pvspin"></div><h2 style="margin:14px 0 6px">กำลังหาคู่แข่ง…</h2>
     <p class="muted">ผู้เล่นในคิว <b class="num">${PVP.qn}</b> คน • รอแล้ว <b class="num" id="pvqs">${s}</b> วินาที</p>
-    <p class="dim" style="font-size:13px">ใช้ทีม Ultimate ของคุณ • ดราฟต์ฮีโร่แบน/พิกสด • ชนะ +${PVP_REWARD.mm[0].toLocaleString()} เหรียญ</p>
+    <p class="hint dim" style="font-size:13px">ใช้ทีม Ultimate ของคุณ • ดราฟต์ฮีโร่แบน/พิกสด • ชนะ +${PVP_REWARD.mm[0].toLocaleString()} เหรียญ</p>
     <button class="ghost" data-act="pvcancel">ยกเลิก</button></div></div>`);
   clearInterval(PVP.iv); PVP.iv = setInterval(() => { const el = document.getElementById('pvqs'); if (!el || !PVP) return clearInterval(PVP && PVP.iv); el.textContent = Math.floor((Date.now() - PVP.qAt) / 1000); }, 1000);
 }
@@ -7029,11 +7036,11 @@ function pvpLobbyView() {
   const canStart = P.role === 'host' && P.opp;
   showMatchScreen(`<div class="mwrap pvbox"><div class="panel" style="padding:22px">
     <div class="row between"><h2 style="margin:0">${P.kind === 'mm' ? '⚔️ เจอคู่แข่งแล้ว!' : '🎮 ห้องเล่นกับเพื่อน'}</h2><button class="small ghost" data-act="pvcancel">ออกจากห้อง</button></div>
-    ${P.kind === 'room' ? `<div class="pvcode"><span class="muted">รหัสห้อง</span><b class="num">${P.code}</b><button class="small" data-act="pvcopy">📋 คัดลอก</button></div><p class="muted" style="text-align:center;font-size:13px;margin:0">ส่งรหัสนี้ให้เพื่อน → เพื่อนกด "เข้าห้องด้วยรหัส" ในหน้า Ultimate Team</p>` : ''}
+    ${P.kind === 'room' ? `<div class="pvcode"><span class="muted">รหัสห้อง</span><b class="num">${P.code}</b><button class="small" data-act="pvcopy">📋 คัดลอก</button></div><p class="hint muted" style="text-align:center;font-size:13px;margin:0">ส่งรหัสนี้ให้เพื่อน → เพื่อนกด "เข้าห้องด้วยรหัส" ในหน้า Ultimate Team</p>` : ''}
     <p style="text-align:center;margin:14px 0 6px">โหมด: <b class="gold">${modeTxt}</b></p>
     <div class="pvslots">${slot(hostName, 'เจ้าของห้อง', P.role === 'host')}<b class="display" style="font-size:22px">VS</b>${slot(guestName, 'ผู้ท้าชิง', P.role === 'guest')}</div>
     <div style="text-align:center;margin-top:14px">${P.phase === 'joining' ? '<span class="muted">กำลังเชื่อมต่อห้อง…</span>' : canStart ? (P.kind === 'mm' ? '<span class="muted">กำลังเริ่ม…</span>' : '<button class="primary" data-act="pvstart" style="padding:12px 26px">▶ เริ่มเกม</button>') : P.role === 'host' ? '<span class="muted">รอเพื่อนเข้าห้อง…</span>' : '<span class="muted">รอเจ้าของห้องกดเริ่ม…</span>'}</div>
-    <p class="dim" style="font-size:12.5px;text-align:center;margin:14px 0 0">ดราฟต์ฮีโร่ผลัดกันแบน/พิก (ตาละ ${PVP_TURN} วิ) → เลือกแผน → ดูแมตช์สดพร้อมกัน • ระหว่างแมตช์สั่งแผนไม่ได้ ต้องวางแผนก่อนเริ่ม</p>
+    <p class="hint dim" style="font-size:12.5px;text-align:center;margin:14px 0 0">ดราฟต์ฮีโร่ผลัดกันแบน/พิก (ตาละ ${PVP_TURN} วิ) → เลือกแผน → ดูแมตช์สดพร้อมกัน • ระหว่างแมตช์สั่งแผนไม่ได้ ต้องวางแผนก่อนเริ่ม</p>
   </div></div>`);
 }
 
@@ -7114,7 +7121,7 @@ function pvpPdView() {
   showMatchScreen(`<div class="dhead"><div class="row" style="gap:10px"><b class="display" style="font-size:20px">🃏 ดราฟต์นักแข่ง</b><span class="tag">${done ? 'ครบแล้ว — กำลังเข้าสู่ดราฟต์ฮีโร่…' : `ตาที่ ${P.pd.step + 1}/10`}</span></div>
     <div class="row" style="gap:10px">${done ? '' : `<b class="${mine ? 'good' : 'muted'}">${mine ? '👉 ตาคุณเลือก' : `รอ ${esc(P.names[turn])} เลือก…`}</b><b class="num pvtimer" style="font-size:22px">${Math.max(0, Math.ceil((P.pd.end - Date.now()) / 1000))}</b>`}<button class="small ghost" data-act="pvcancel">ออก</button></div></div>
   <div class="mwrap" style="max-width:1400px"><div class="pvpdgrid">${col('R')}<div class="panel">${pool}</div>${col('D')}</div>
-  <p class="dim" style="font-size:12.5px;text-align:center">ผลัดกันเลือกแบบงู R-D-D-R-R-D-D-R-R-D • ต้องได้ครบทุกตำแหน่ง • หมดเวลา = ระบบเลือก OVR สูงสุดให้</p></div>`);
+  <p class="hint dim" style="font-size:12.5px;text-align:center">ผลัดกันเลือกแบบงู R-D-D-R-R-D-D-R-R-D • ต้องได้ครบทุกตำแหน่ง • หมดเวลา = ระบบเลือก OVR สูงสุดให้</p></div>`);
 }
 
 // ---- ดราฟต์ฮีโร่ (ใช้หน้าดราฟต์เดิม) ----
