@@ -646,6 +646,7 @@ td.r{text-align:right}td.c{text-align:center}
 .mrow3 .mtile>small,.mrow2 .mtile>small{display:none}
 .pvbtns>button small{display:none}
 .setrow>span>small{display:none}
+.mlock{position:absolute;top:12px;right:14px}
 </style>
 </head>
 <body>
@@ -746,7 +747,7 @@ const STAR_BONUS = {Yatoro:5,Larl:2,Satanic:3,"No[o]ne":1,Watson:2,Malr1ne:4,miC
 
 // ===== ทัวร์นาเมนต์ในซีซั่น (สัปดาห์ที่ 1 = 7 ธ.ค. 2026) =====
 // format: 16 ทีม, 4 กลุ่ม Bo3 พบกันหมด → 8 ทีม single elim Bo3, ชิง Bo5
-const EVENTS = [
+const EVENTS_V1 = [
  {id:'BLAST9',  name:'BLAST Slam IX',            week:3,  prize:1000000, pts:800,  invites:12},
  {id:'DL29',    name:'DreamLeague Season 29',    week:9,  prize:1000000, pts:800,  invites:12},
  {id:'PGL10',   name:'PGL Wallachia Season 10',  week:15, prize:1000000, pts:800,  invites:12},
@@ -754,6 +755,21 @@ const EVENTS = [
  {id:'EWC',     name:'Esports World Cup 2027',   week:28, prize:5000000, pts:1200, invites:12},
  {id:'TI',      name:'The International 2027',   week:35, prize:3000000, pts:2000, invites:12, major:true}
 ];
+// ปฏิทินใหม่ (V2): 10 รายการต่อซีซั่น — เซฟเก่าเปลี่ยนเป็นปฏิทินนี้ตอนขึ้นซีซั่นใหม่
+const EVENTS_V2 = [
+ {id:'BLAST9',  name:'BLAST Slam IX',            week:3,  prize:1000000, pts:800,  invites:12},
+ {id:'FPG3',    name:'FISSURE Playground 3',     week:7,  prize:750000,  pts:600,  invites:12},
+ {id:'DL29',    name:'DreamLeague Season 29',    week:11, prize:1000000, pts:800,  invites:12},
+ {id:'PGL10',   name:'PGL Wallachia Season 10',  week:15, prize:1000000, pts:800,  invites:12},
+ {id:'BBD',     name:'BetBoom Dacha 2027',       week:19, prize:600000,  pts:500,  invites:12},
+ {id:'FU',      name:'FISSURE Universe',         week:23, prize:1000000, pts:700,  invites:12},
+ {id:'EWC',     name:'Esports World Cup 2027',   week:27, prize:5000000, pts:1200, invites:12},
+ {id:'DL30',    name:'DreamLeague Season 30',    week:31, prize:1000000, pts:800,  invites:12},
+ {id:'TI',      name:'The International 2027',   week:35, prize:3000000, pts:2000, invites:12, major:true},
+ {id:'BLAST10', name:'BLAST Slam X',             week:39, prize:1000000, pts:800,  invites:12}
+];
+const EVENTS_V = 2;
+function evList() { return typeof S !== 'undefined' && S && (S.evLayout || 1) >= 2 ? EVENTS_V2 : EVENTS_V1; }
 const SEASON_WEEKS = 44; // หลังสัปดาห์ 40 = ปิดฤดูกาล
 
 // พยางค์สำหรับสร้างชื่อดาวรุ่น (regen)
@@ -1025,7 +1041,7 @@ function teamBaseOvr(elo, prize, wr) {
 }
 function newWorld(userTag, opts = {}) {
   UID = 1;
-  S = { version: 1, rosterVer: 2, posVer: 1, season: 2027, week: 1, userTeam: userTag, teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], queue: null, pendingMatch: null, weekStarted: false, history: [], lastReport: null, uploads: {} };
+  S = { version: 1, rosterVer: 2, posVer: 1, evLayout: EVENTS_V, season: 2027, week: 1, userTeam: userTag, teams: {}, players: {}, coaches: {}, events: [], inbox: [], news: [], queue: null, pendingMatch: null, weekStarted: false, history: [], lastReport: null, uploads: {} };
   const used = new Set();
   ROSTERS.forEach(([rank, name, tag, region, elo, prize, wr, games, coachName, roster, subs = []], idx) => {
     const base = teamBaseOvr(elo, prize, wr);
@@ -1067,7 +1083,7 @@ function newWorld(userTag, opts = {}) {
   if (opts.silent) return;
   if (typeof legendsInject === 'function') legendsInject();
   const ut = S.teams[userTag];
-  mail('ยินดีต้อนรับสู่ ' + ut.name, `คุณได้รับการแต่งตั้งเป็นผู้จัดการทีม <b>${esc(ut.name)}</b> ประจำซีซั่น ${S.season}<br>งบประมาณเริ่มต้น ${fmtMoney(ut.balance)} • ชื่อเสียงสโมสร ${ut.rep}/100<br>เป้าหมายบอร์ด: ${boardGoal(ut)}<br><br>ทัวร์นาเมนต์แรก: <b>${EVENTS[0].name}</b> สัปดาห์ที่ ${EVENTS[0].week}`);
+  mail('ยินดีต้อนรับสู่ ' + ut.name, `คุณได้รับการแต่งตั้งเป็นผู้จัดการทีม <b>${esc(ut.name)}</b> ประจำซีซั่น ${S.season}<br>งบประมาณเริ่มต้น ${fmtMoney(ut.balance)} • ชื่อเสียงสโมสร ${ut.rep}/100<br>เป้าหมายบอร์ด: ${boardGoal(ut)}<br><br>ทัวร์นาเมนต์แรก: <b>${evList()[0].name}</b> สัปดาห์ที่ ${evList()[0].week}`);
   ut.boardGoal = boardGoal(ut);
   hydrateImages();
   save();
@@ -1207,7 +1223,7 @@ function finishSeries(match, wa, wb, games) {
 }
 
 // ---------- events ----------
-function eventForWeek(w) { return EVENTS.find(e => w >= e.week - 1 && w <= e.week + 2); }
+function eventForWeek(w) { return evList().find(e => w >= e.week - 1 && w <= e.week + 2); }
 function getEventInst(id) { return S.events.find(e => e.id === id && e.season === S.season); }
 function createEventInst(def) {
   const ranked = rankList().map(r => r.id);
@@ -1499,6 +1515,7 @@ function hireCoach(cid) {
 
 // ---------- season end ----------
 function endSeason() {
+  S.evLayout = EVENTS_V; // ปฏิทินทัวร์ใหม่เริ่มซีซั่นหน้า
   const ut = S.teams[S.userTeam];
   const r = rankOf(ut.id);
   S.history.push({ season: S.season, rank: r, prize: ut.seasonPrize, trophies: ut.trophies.filter(x => x.includes(String(S.season))), balance: ut.balance });
@@ -1948,7 +1965,7 @@ function createMatch(cfg) {
       const ms = mastery(p, heroName, pos);
       let power = (eff / 86) * ms.mult * hero.metaMod * (1 + (team.chem - 50) / 1000);
       if (coach) power *= 1 + (coach.tactic - 70) / 900 + (coach.style === cfg.plans[side] ? 0.025 : 0);
-      if (team.id === S.userTeam && typeof staffSkill === 'function') power *= 1 + Math.max(0, staffSkill('analyst') - 50) / 2500;
+      if (typeof staffSkillT === 'function') power *= 1 + Math.max(0, staffSkillT(team.id, 'analyst') - 50) / 2500;
       if (team.id !== S.userTeam && (cfg.R === S.userTeam || cfg.D === S.userTeam)) { if (aiHard()) power *= 1.04; else if (aiEasy()) power *= 0.95; } // ระดับความยาก AI
       if (pm[side] === 'WIN') power *= 1.015; else if (pm[side] === 'LOSE') power *= 0.99;
       if (!isFinite(power)) power = 1;
@@ -3464,8 +3481,24 @@ const NAV = [
   ['events', '🏆', 'ทัวร์นาเมนต์'], ['rankings', '📊', 'อันดับโลก'], ['hall', '🏅', 'หอเกียรติยศ'], ['heroes', '🦸', 'ฮีโร่ & เมต้า'], ['club', '🏛️', 'สโมสร'], ['images', '🖼️', 'คลังรูป'], ['guide', '📖', 'คู่มือ'], ['settings', '⚙️', 'ตั้งค่า']
 ];
 function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), (typeof SET !== 'undefined' && SET.toastSec ? SET.toastSec : 2.6) * 1000); }
-function openModal(html) { $('#modal .sheet').innerHTML = `<button class="x ghost small" data-act="close">✕</button>` + html; $('#modal').classList.remove('hidden'); }
-function closeModal() { $('#modal').classList.add('hidden'); window._adj = null; }
+let MODAL_LOCK = false; // จดหมายที่ต้องตัดสินใจ: ปิดหน้าต่างไม่ได้จนกว่าจะเลือก
+function openModal(html, lock = false) { MODAL_LOCK = lock; $('#modal .sheet').innerHTML = (lock ? '<span class="tag y mlock">ต้องตัดสินใจก่อนไปต่อ</span>' : `<button class="x ghost small" data-act="close">✕</button>`) + html; $('#modal').classList.remove('hidden'); }
+function closeModal() { MODAL_LOCK = false; $('#modal').classList.add('hidden'); window._adj = null; }
+// ---------- จดหมายที่ต้องตัดสินใจ ----------
+const needsDecision = m => !!((m.choice && m.choice.done == null) || m.offer);
+const pendingDecisions = () => S && S.inbox ? S.inbox.filter(needsDecision) : [];
+function mailHtml(m) {
+  return `<h2>${esc(m.title)}</h2><div class="muted" style="font-size:12.5px">สัปดาห์ ${m.week} ซีซั่น ${m.season}</div><div style="margin-top:10px">${m.body}</div>${typeof choiceRender === 'function' ? choiceRender(m) : ''}${m.offer ? `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="primary" data-act="acceptoffer" data-id="${m.id}">ตอบรับ ${fmtMoney(m.offer.fee)}</button>${m.offer.clause ? '' : `<button data-act="rejectoffer" data-id="${m.id}">ปฏิเสธ</button>${m.offer.countered ? '' : `<input type="number" id="txask" value="${Math.round(m.offer.fee * 1.25 / 5000) * 5000}" step="5000" style="width:140px"><button data-act="txcounter" data-id="${m.id}">↩️ สวนราคา</button>`}`}</div>` : ''}${m.neg && (S.negs || []).find(n => n.id === m.neg) ? `<div class="row" style="margin-top:12px"><button class="primary" data-act="txopen" data-id="${(S.negs || []).find(n => n.id === m.neg).pid}">เปิดหน้าเจรจา ▶</button></div>` : ''}`;
+}
+function openMail(m) { m.read = true; const left = pendingDecisions().length; openModal(mailHtml(m) + (needsDecision(m) && left > 1 ? `<p class="dim" style="font-size:12px;margin:10px 0 0">เหลืออีก ${left - 1} เรื่องที่ต้องตัดสินใจ</p>` : ''), needsDecision(m)); save(); }
+// เปิดเรื่องที่ต้องตัดสินใจถัดไปให้อัตโนมัติ (ไปหน้าหลัก/กล่องจดหมายด้วย) • คืน true ถ้ายังมีค้าง
+function forceDecisions() {
+  if (!S || S.mode) return false;
+  const p = pendingDecisions(); if (!p.length) return false;
+  if (VIEW !== 'home') { VIEW = 'home'; renderShell(); }
+  openMail(p[p.length - 1]); // เก่าสุดก่อน
+  return true;
+}
 const ut = () => S.teams[S.userTeam];
 
 // ---------- small renderers ----------
@@ -3785,6 +3818,7 @@ let ONMENU = false;
 const storyHas = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 function goMenu() { if (S) save(); if (S && S.mode) { S = null; load(); } closeModal(); VIEW = 'home'; renderStart(); }
 const WHATSNEW = [
+  ['V2', ['จดหมายที่ต้องตัดสินใจ (ข้อเสนอซื้อตัว/เหตุการณ์) เด้งขึ้นมาให้เลือกทันที — ต้องเลือกก่อนถึงจะกดดำเนินต่อได้', 'ปฏิทินทัวร์ใหม่ 10 รายการต่อซีซั่น: เพิ่ม FISSURE Playground 3, BetBoom Dacha, DreamLeague Season 30, BLAST Slam X (เซฟเก่าเริ่มใช้ตอนขึ้นซีซั่นใหม่)', 'ทีมงานแยกของแต่ละทีม: ทุกทีมมีนักวิเคราะห์/แมวมอง/นักจิตวิทยาของตัวเอง ชื่อไม่ซ้ำกัน • ซื้อตัวทีมงานจากทีมอื่นได้ • ทีม AI จ้าง/ปล่อย/ต่อสัญญาเองตลอดซีซั่น • ดูทีมงานของทุกทีมได้', 'นักวิเคราะห์ของทุกทีมมีผลในแมตช์ (ไม่ใช่แค่ทีมเรา)', 'PvP ออนไลน์ สุ่มหาคู่/ห้องเพื่อน + ดราฟต์นักแข่ง', 'หน้าตาเรียบขึ้น ตัดคำอธิบายยาว ๆ ออก']],
   ['27.4', ['PvP ออนไลน์: สุ่มหาคู่ / สร้างห้องเล่นกับเพื่อน (ทีม Ultimate หรือดราฟต์นักแข่ง) + ดราฟต์ฮีโร่แบน/พิกสด', 'แก้ตำแหน่ง/อายุนักแข่งตาม Liquipedia', 'ผู้เล่นไทย: dogbrian666 (ซัพ 4/แครี่), Toy (แครี่)']],
   ['27.3', ['ระบบแผนใหม่ 6/6/6: แผนหลัก 6 แบบ (Deathball, Split 1-3-1, Smoke Gank, Map Starve, Stall & Scale, Counter & Trade) • แผนเปิดเกม 6 แบบ • สไตล์ไฟต์ 6 แบบ — แต่ละแบบเล่นต่างกันจริงในเกม และมีวงจรแพ้ทาง', 'AI ระดับ HARD เปลี่ยนแผนหลักสวนทางกลางเกมได้', 'ฮีโร่ไม่เดินเข้าไปตายใต้ป้อม/ไม่ตายครีปป่าแล้ว', 'แก้กดแบน/เลือกฮีโร่ไม่ได้', 'เซฟ Ultimate แยกตามบัญชี + ซิงก์คลาวด์ข้ามเครื่อง', 'การ์ดบนมือถือปรับขนาดทุกจอ']],
   ['27.2', ['หน้าเมนูหลักใหม่ เลือกโหมดทีหลัง', 'โหมดออนไลน์ Ultimate Team: เปิดแพ็กการ์ดตามปี TI 2011–2026 + การ์ดไทย + การ์ดปัจจุบัน', 'AI ระดับ HARD (โหมดออนไลน์ • เปิดในตั้งค่าได้)', 'แมตช์สด 1x ช้าลงครึ่งหนึ่ง อ่านเกม/แก้เกมทัน • เพิ่ม 16x']],
@@ -3799,7 +3833,7 @@ function renderStart() {
   const fmtD = ms => ms ? new Date(ms).toLocaleDateString('th-TH-u-ca-gregory', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
   const dr = draftHas(), on = onlineHas();
   $('#app').innerHTML = `<div class="menu">
-    <header class="mtop"><div class="mlogo">D2M<b>27</b><small>27.4</small></div>
+    <header class="mtop"><div class="mlogo">D2M<b>27</b><small>V2</small></div>
       <nav class="mnav"><button data-act="mwhatsnew">มีอะไรใหม่?</button><button data-act="mpage" data-v="guide">คู่มือ</button><button class="hot" data-act="mpage" data-v="settings">⚙️ ตั้งค่า</button>${web ? '<button data-act="weblogout">ออกจากระบบ</button>' : ''}</nav>
       <div class="mprof" ${web ? 'data-act="webmenu"' : ''}><span class="mava">${esc(nm.slice(0, 1).toUpperCase())}</span><b>${esc(nm)}</b></div></header>
     <div class="mcol">
@@ -3833,7 +3867,7 @@ function renderTeamPick() {
 
 // ---------- HOME ----------
 function nextUserEvent() {
-  for (const e of EVENTS) { if (S.week <= e.week + 2) { const inst = getEventInst(e.id); return { def: e, inst }; } }
+  for (const e of evList()) { if (S.week <= e.week + 2) { const inst = getEventInst(e.id); return { def: e, inst }; } }
   return null;
 }
 function vHome() {
@@ -3959,7 +3993,7 @@ function vTransfers() {
 // ---------- EVENTS ----------
 function vEvents() {
   return `<div class="viewhead"><div><h1>ทัวร์นาเมนต์ ซีซั่น ${S.season}</h1><p>รูปแบบ: 16 ทีม (12 เชิญตามอันดับโลก + 4 จากรอบคัดเลือก) • 4 กลุ่ม Bo3 พบกันหมด • 8 ทีม Single Elimination Bo3 • ชิง Bo5</p></div></div>
-  <div class="grid g3">${EVENTS.map(e => { const inst = getEventInst(e.id); const f = inst && inst.matches.find(m => m.round === 'F' && m.played); const st = inst ? (inst.done ? `🏆 ${esc(teamName(f && f.winner))}` : 'กำลังแข่ง') : S.week > e.week + 2 ? 'จบแล้ว' : 'รอเริ่ม'; const me = inst && inst.placements[S.userTeam];
+  <div class="grid g3">${evList().map(e => { const inst = getEventInst(e.id); const f = inst && inst.matches.find(m => m.round === 'F' && m.played); const st = inst ? (inst.done ? `🏆 ${esc(teamName(f && f.winner))}` : 'กำลังแข่ง') : S.week > e.week + 2 ? 'จบแล้ว' : 'รอเริ่ม'; const me = inst && inst.placements[S.userTeam];
     return `<div class="panel"><div class="row between"><h3>${esc(e.name)}</h3>${e.major ? '<span class="tag y">MAJOR</span>' : ''}</div><div class="muted">สัปดาห์ ${e.week}-${e.week + 2} • ${dateStr(S.season, e.week)}</div><div style="margin:8px 0">เงินรางวัล <b class="gold">${fmtMoney(e.prize)}</b> • คะแนน ${e.pts}</div><div class="row between"><span>${st}${me ? ` • ทีมคุณ: <b>${me}</b>` : ''}</span>${inst ? `<button class="small" data-act="nav" data-view="event" data-arg="${e.id}">ดูสาย</button>` : ''}</div></div>`; }).join('')}</div>
   ${S.history.length ? `<div class="panel" style="margin-top:14px"><h2>ประวัติซีซั่น</h2><table><thead><tr><th>ซีซั่น</th><th class="r">อันดับโลก</th><th class="r">เงินรางวัล</th><th>ถ้วย</th></tr></thead><tbody>${S.history.map(h => `<tr><td>${h.season}</td><td class="r">#${h.rank}</td><td class="r num">${fmtMoney(h.prize)}</td><td>${h.trophies.map(esc).join(', ') || '-'}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
@@ -4095,31 +4129,32 @@ function doContinue(multi = false) {
     if (r.type === 'match') { renderShell(); openSeries(r.match); return; }
     if (r.seasonEnded) { toast(`เริ่มซีซั่น ${S.season}!`); break; }
     if (!multi || n > 40) break;
-    if (eventForWeek(S.week) || S.inbox.some(m => m.offer && !m.read)) break;
+    if (eventForWeek(S.week) || pendingDecisions().length) break;
   }
   renderShell();
   if (!multi) toast(`สัปดาห์ ${S.week} • ${dateStr(S.season, S.week)}`);
+  forceDecisions();
 }
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-act]'); if (!el) { if (e.target.id === 'modal') closeModal(); return; }
+  const el = e.target.closest('[data-act]'); if (!el) { if (e.target.id === 'modal' && !MODAL_LOCK) closeModal(); return; }
   const a = el.dataset.act, id = el.dataset.id;
   if (el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button')) return;
   switch (a) {
-    case 'close': closeModal(); break;
+    case 'close': if (MODAL_LOCK) break; closeModal(); break;
     case 'nav': closeModal(); go(el.dataset.view, el.dataset.arg || null); break;
     case 'pickteam': if (storyHas() && typeof backupBeforeNewGame === 'function') await backupBeforeNewGame(); newWorld(el.dataset.tag); VIEW = 'home'; renderShell(); toast('ยินดีต้อนรับ ผู้จัดการ!'); break;
     case 'loadgame': closeModal(); if ((S && !S.mode) || load()) { VIEW = 'home'; renderShell(); } else toast('โหลดเซฟไม่สำเร็จ'); break;
-    case 'continue': { const un = S.inbox.filter(m => !m.read).length; if (typeof SET !== 'undefined' && SET.confirmUnread && un) { openModal(`<h2>📬 มีจดหมายยังไม่อ่าน ${un} ฉบับ</h2><p class="muted">อาจมีข้อเสนอซื้อขายหรือข่าวสำคัญ — อ่านก่อนไหม?</p><div class="row"><button class="primary" data-act="nav" data-view="home">📬 ไปอ่านจดหมาย</button><button data-act="continueforce">ดำเนินต่อเลย ▶</button></div>`); break; } doContinue(false); break; }
+    case 'continue': { if (forceDecisions()) { toast('📬 ต้องตัดสินใจเรื่องนี้ก่อน'); break; } const un = S.inbox.filter(m => !m.read).length; if (typeof SET !== 'undefined' && SET.confirmUnread && un) { openModal(`<h2>📬 มีจดหมายยังไม่อ่าน ${un} ฉบับ</h2><p class="muted">อาจมีข้อเสนอซื้อขายหรือข่าวสำคัญ — อ่านก่อนไหม?</p><div class="row"><button class="primary" data-act="nav" data-view="home">📬 ไปอ่านจดหมาย</button><button data-act="continueforce">ดำเนินต่อเลย ▶</button></div>`); break; } doContinue(false); break; }
     case 'continueforce': closeModal(); doContinue(false); break;
-    case 'skip': doContinue(true); break;
+    case 'skip': if (forceDecisions()) { toast('📬 ต้องตัดสินใจเรื่องนี้ก่อน'); break; } doContinue(true); break;
     case 'player': playerModal(id); break;
     case 'bidopen': negModal(id); break;
     case 'bid': { const r = makeBid(id, +$('#bidfee').value || 0, +$('#bidwage').value || 0, +$('#bidyears').value || 1); if (r.ok) { closeModal(); toast(r.msg); save(); renderShell(); } else $('#bidmsg').textContent = r.msg; break; }
     case 'renew': toast(renewContract(id, +el.dataset.y)); save(); playerModal(id); break;
     case 'release': { const p = S.players[id]; if (!el.dataset.confirm) { el.dataset.confirm = 1; el.textContent = `ยืนยันปล่อยตัว (ชดเชย ${fmtMoney(Math.round(p.wage * 4 * (Math.max(0, p.contractEnd - S.season) + 0.5)))})`; break; } toast(releasePlayer(id)); closeModal(); save(); renderShell(); break; }
-    case 'mail': { const m = S.inbox.find(x => x.id === id); m.read = true; openModal(`<h2>${esc(m.title)}</h2><div class="muted" style="font-size:12.5px">สัปดาห์ ${m.week} ซีซั่น ${m.season}</div><div style="margin-top:10px">${m.body}</div>${typeof choiceRender === 'function' ? choiceRender(m) : ''}${m.offer ? `<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="primary" data-act="acceptoffer" data-id="${m.id}">ตอบรับ ${fmtMoney(m.offer.fee)}</button>${m.offer.clause ? '' : `<button data-act="rejectoffer" data-id="${m.id}">ปฏิเสธ</button>${m.offer.countered ? '' : `<input type="number" id="txask" value="${Math.round(m.offer.fee * 1.25 / 5000) * 5000}" step="5000" style="width:140px"><button data-act="txcounter" data-id="${m.id}">↩️ สวนราคา</button>`}`}</div>` : ''}${m.neg && (S.negs || []).find(n => n.id === m.neg) ? `<div class="row" style="margin-top:12px"><button class="primary" data-act="txopen" data-id="${(S.negs || []).find(n => n.id === m.neg).pid}">เปิดหน้าเจรจา ▶</button></div>` : ''}`); save(); break; }
-    case 'acceptoffer': { const m = S.inbox.find(x => x.id === id); toast(acceptOffer(m)); closeModal(); save(); renderShell(); break; }
-    case 'rejectoffer': { const m = S.inbox.find(x => x.id === id); const p = S.players[m.offer.pid]; if (p) p.morale = clamp(p.morale - 6, 0, 100); m.offer = null; m.body += '<br><b>❌ ปฏิเสธแล้ว</b>'; closeModal(); save(); renderShell(); break; }
+    case 'mail': { const m = S.inbox.find(x => x.id === id); openMail(m); break; }
+    case 'acceptoffer': { const m = S.inbox.find(x => x.id === id); toast(acceptOffer(m)); closeModal(); save(); renderShell(); setTimeout(forceDecisions, 250); break; }
+    case 'rejectoffer': { const m = S.inbox.find(x => x.id === id); const p = S.players[m.offer.pid]; if (p) p.morale = clamp(p.morale - 6, 0, 100); m.offer = null; m.body += '<br><b>❌ ปฏิเสธแล้ว</b>'; closeModal(); save(); renderShell(); setTimeout(forceDecisions, 250); break; }
     case 'readall': S.inbox.forEach(m => { if (!m.offer) m.read = true; }); save(); renderShell(); break;
     case 'focus': ut().focus = el.dataset.v; save(); renderView(); break;
     case 'intensity': ut().intensity = el.dataset.v; save(); renderView(); break;
@@ -4132,7 +4167,7 @@ document.addEventListener('click', async e => {
     case 'gomenu': goMenu(); break;
     case 'mnew': if (S && S.mode) { save(); S = null; load(); } renderTeamPick(); break;
     case 'mpage': menuPage(el.dataset.v); break;
-    case 'mwhatsnew': openModal(`<h2>มีอะไรใหม่?</h2>${WHATSNEW.map(([v, l]) => `<h3 style="margin-top:12px">เวอร์ชัน ${v}</h3><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`); break;
+    case 'mwhatsnew': openModal(`<h2>มีอะไรใหม่?</h2>${WHATSNEW.map(([v, l]) => `<h3 style="margin-top:12px">${/^V/.test(v) ? v : 'เวอร์ชัน ' + v}</h3><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`); break;
     case 'menuload': openModal(`<h2>โหลดเกม</h2><div class="mloadl">
       ${storyHas() ? '<button class="primary" data-act="loadgame">▶ เล่นอาชีพผู้จัดการต่อ</button>' : '<p class="muted">ยังไม่มีเซฟโหมดเนื้อเรื่อง</p>'}
       ${draftHas() ? '<button data-act="dmode">🔀 เล่น Shuffle Draft ต่อ</button>' : ''}${onlineHas() ? '<button data-act="omode">🃏 เล่น Ultimate Team ต่อ</button>' : ''}
@@ -5082,7 +5117,7 @@ document.addEventListener('click', e => {
   if (a === 'txclub') msg = submitClubOffer(id, +v('txfee') || 0, +v('txinst') || 0, +v('txsell') || 0);
   if (a === 'txterms') msg = submitTerms(id, { wage: +v('txwage') || 0, years: +v('txyears') || 2, role: v('txrole') || 'starter', bonus: +v('txbonus') || 0, agent: +v('txagent') || 0, clause: +v('txclause') || 0 });
   if (a === 'txcancel') { const n = negOf(id); if (n) { n.stage = 'dead'; n.log.push('ยกเลิกโดยคุณ'); } closeModal(); save(); renderShell(); toast('ยกเลิกดีลแล้ว'); return; }
-  if (a === 'txcounter') { const m = S.inbox.find(x => x.id === id); const ask = +v('txask') || 0; const r = counterSell(m, ask); closeModal(); save(); renderShell(); toast(r); return; }
+  if (a === 'txcounter') { const m = S.inbox.find(x => x.id === id); const ask = +v('txask') || 0; const r = counterSell(m, ask); closeModal(); save(); renderShell(); toast(r); setTimeout(() => typeof forceDecisions === 'function' && forceDecisions(), 250); return; }
   save(); negModal(id, msg); if (msg) toast(msg);
 });
 
@@ -5183,37 +5218,97 @@ const STAFF_ROLES = {
   scout: { icon: '🔭', name: 'หัวหน้าแมวมอง', skill: 'ประเมินผู้เล่น', desc: 'ค่าพลังนักแข่งทีมอื่นแม่นขึ้นก่อนสอดแนม • ค่าส่งแมวมองถูกลง • เก่งมากได้รายงานภายในสัปดาห์เดียว' },
   psych: { icon: '🧠', name: 'นักจิตวิทยาการกีฬา', skill: 'ดูแลจิตใจ', desc: 'ขวัญกำลังใจฟื้นเร็ว • ตัวสำรองไม่หงุดหงิดง่าย • ลดผลเสียจากดราม่าและข่าวฉาว' },
 };
-const STAFF_FIRST = ['Alex', 'Mikhail', 'Chen', 'Lucas', 'Arkady', 'Jonas', 'Ivan', 'Kenji', 'Marco', 'Pavel', 'Tomas', 'Rafael', 'Sergei', 'Wei', 'Daniel', 'Nikita', 'Oskar', 'Leo', 'Bruno', 'Yusuf', 'Ploy', 'Arthit', 'Somchai', 'Kim'];
-const STAFF_NICK = ['Kuroky', 'Maelk', 'Fly', 'Puppey', 'Sunlight', 'Lebron', 'Mag', 'Ghostik', 'Silent', 'Dendi-sensei', 'Owl', 'Atlas', 'Brain', 'Sage', 'Oracle', 'Hawk', 'Zen', 'Tutor', 'Coach K', 'Prof'];
+// ชื่อทีมงาน (สมมติ) แยกตามภูมิภาค + ฉายา — ทุกทีมในโลกมีทีมงานของตัวเอง
+const STAFF_NAMES = {
+  CIS: [['Aleksei', 'Dmitry', 'Sergei', 'Pavel', 'Nikita', 'Artem', 'Ivan', 'Mikhail', 'Andrei', 'Roman', 'Kirill', 'Yaroslav', 'Denis', 'Oleg', 'Vlad', 'Timur', 'Ruslan', 'Yegor'], ['Petrov', 'Volkov', 'Sokolov', 'Morozov', 'Lebedev', 'Kuznetsov', 'Orlov', 'Belov', 'Zaitsev', 'Pavlov', 'Kozlov', 'Gromov', 'Frolov', 'Nazarov', 'Tkachenko', 'Bondarenko', 'Abenov', 'Sadykov']],
+  Europe: [['Jonas', 'Lukas', 'Mateusz', 'Oskar', 'Emil', 'Felix', 'Marek', 'Henrik', 'Tobias', 'Kacper', 'Viktor', 'Anders', 'Niklas', 'Jakub', 'Stefan', 'Mikkel', 'Elias', 'Bogdan'], ['Nilsson', 'Kowalski', 'Becker', 'Lindqvist', 'Novak', 'Hansen', 'Wagner', 'Jensen', 'Schulz', 'Virtanen', 'Petrovic', 'Horvath', 'Dimitrov', 'Lund', 'Brandt', 'Svoboda', 'Yilmaz', 'Laine']],
+  China: [['Hao', 'Jun', 'Wei', 'Lei', 'Tao', 'Bo', 'Yu', 'Kai', 'Ming', 'Rui', 'Xin', 'Peng', 'Hui', 'Long', 'Fan', 'Jie'], ['Wang', 'Li', 'Zhang', 'Liu', 'Chen', 'Yang', 'Zhao', 'Huang', 'Zhou', 'Wu', 'Xu', 'Sun', 'Ma', 'Hu', 'Guo', 'Lin']],
+  SEA: [['Arthit', 'Nattapong', 'Kittipong', 'Ploy', 'Somchai', 'Juan', 'Carlo', 'Miguel', 'Paolo', 'Ahmad', 'Hafiz', 'Rizky', 'Budi', 'Minh', 'Duc', 'Jerome', 'Faisal', 'Anan'], ['Santos', 'Reyes', 'Cruz', 'Lim', 'Tan', 'Pratama', 'Wijaya', 'Nguyen', 'Srisuk', 'Chaiyaporn', 'Bautista', 'Rahman', 'Halim', 'Tran', 'Wongsa', 'Ong', 'Saputra', 'Villanueva']],
+  Americas: [['Diego', 'Mateo', 'Gabriel', 'Rafael', 'Lucas', 'Thiago', 'Carlos', 'Andres', 'Kevin', 'Jake', 'Ryan', 'Bruno', 'Felipe', 'Sebastian', 'Marcus', 'Joaquin'], ['Silva', 'Souza', 'Rojas', 'Quispe', 'Mendoza', 'Torres', 'Lopez', 'Miller', 'Johnson', 'Flores', 'Oliveira', 'Castillo', 'Vargas', 'Ramos', 'Pereira', 'Hughes']]
+};
+const STAFF_NICKS = ['Mentor', 'Cipher', 'Vector', 'Prism', 'Nomad', 'Raven', 'Echo', 'Pilot', 'Sensei', 'Atlas', 'Orbit', 'Pixel', 'Tempo', 'Vortex', 'Quill', 'Rook', 'Bishop', 'Lantern', 'Compass', 'Static', 'Lumen', 'Harbor', 'Falcon', 'Ember', 'Glacier', 'Monk', 'Scribe', 'Abacus', 'Kite', 'Anchor', 'Beacon', 'Cobalt', 'Delta', 'Fable', 'Gambit', 'Halo', 'Ion', 'Jester', 'Karma', 'Lotus', 'Mosaic', 'Nimbus', 'Onyx', 'Paragon', 'Quasar', 'Rune', 'Sable', 'Tundra', 'Umbra', 'Vesper', 'Warden', 'Xenon', 'Zephyr', 'Archon', 'Basil', 'Cinder', 'Drift', 'Enigma', 'Flux', 'Grove', 'Hex', 'Inkwell', 'Jade', 'Kodiak', 'Ledger', 'Marrow', 'Nova', 'Oath', 'Pulse', 'Quartz', 'Relic', 'Saga', 'Thorn', 'Valor', 'Wisp', 'Yeti', 'Chess', 'Owl', 'Tutor', 'Brain', 'Sage', 'Oracle', 'Hawk', 'Prof', 'Doc', 'Coachy', 'Papa', 'Uncle', 'Grandpa', 'Wizard', 'Shaman', 'Druid', 'Monocle', 'Notebook', 'Replay', 'Minimap', 'Ward', 'Smoke', 'Rosh', 'Aegis'];
+const STAFF_V = 2;
 const staffWage = s => Math.round((900 + Math.pow(clamp((s.skill - 40) / 55, 0, 1.1), 2) * 7500) / 100) * 100;
-function staffInit() {
-  if (!S) return;
-  if (S.staff && S.staff.pool) return S.staff;
-  const r = seeded(hashStr('staff' + S.season + S.userTeam));
-  const pool = {};
-  for (const role of Object.keys(STAFF_ROLES)) for (let i = 0; i < 7; i++) {
-    const skill = Math.round(clamp(48 + r() * 46 - (i === 0 ? 0 : 0), 40, 95));
-    const id = uid('st');
-    pool[id] = { id, role, name: `${STAFF_FIRST[Math.floor(r() * STAFF_FIRST.length)]} "${STAFF_NICK[Math.floor(r() * STAFF_NICK.length)]}"`, skill, age: 26 + Math.floor(r() * 24), teamId: null, contractEnd: S.season + 1 + Math.floor(r() * 2) };
-    pool[id].wage = staffWage(pool[id]);
+function staffMake(r, role, region, skill, used, nicks) {
+  const [F, L] = STAFF_NAMES[region] || STAFF_NAMES[pick(Object.keys(STAFF_NAMES))];
+  let name = '', base = '';
+  for (let k = 0; k < 40; k++) { // ชื่อ+นามสกุลไม่ซ้ำกันทั้งโลก
+    const f = F[Math.floor(r() * F.length)], l = L[Math.floor(r() * L.length)]; base = f + ' ' + l;
+    if (used.has(base) && k < 39) continue;
+    const nick = r() < 0.65 && nicks.length ? nicks.pop() : null;
+    name = `${f}${nick ? ` "${nick}"` : ''} ${l}`; break;
   }
-  S.staff = { pool, team: {} };
+  used.add(base);
+  const s = { id: uid('st'), role, name, region, skill: Math.round(clamp(skill, 38, 96)), age: 25 + Math.floor(r() * 26), teamId: null, contractEnd: S.season + 1 + Math.floor(r() * 3) };
+  s.wage = staffWage(s); return s;
+}
+function staffInit() {
+  if (!S || S.mode) return null;
+  if (S.staff && S.staff.v === STAFF_V && S.staff.pool) return S.staff;
+  const old = S.staff, keep = {};
+  if (old && old.pool && old.team) for (const [role, id] of Object.entries(old.team)) if (old.pool[id]) keep[role] = old.pool[id];
+  const r = seeded(hashStr('staff2' + S.season + S.userTeam));
+  const used = new Set(Object.values(keep).map(x => x.name.replace(/ "[^"]*"/, '')));
+  const nicks = STAFF_NICKS.slice().sort(() => r() - 0.5);
+  const pool = {}, team = {};
+  for (const [role, x] of Object.entries(keep)) { x.teamId = S.userTeam; x.region = x.region || 'Europe'; pool[x.id] = x; team[role] = x.id; }
+  const teams = Object.values(S.teams).filter(t => t.id !== S.userTeam).sort((a, b) => (b.elo || 0) - (a.elo || 0));
+  teams.forEach((t, i) => {
+    const q = 1 - i / Math.max(1, teams.length); // ทีมท็อปได้ทีมงานเก่งกว่า
+    for (const role of Object.keys(STAFF_ROLES)) {
+      if (r() > 0.55 + q * 0.45) continue; // ทีมเล็กบางทีมยังไม่มีครบ
+      const x = staffMake(r, role, t.region, 50 + q * 36 + (r() - 0.5) * 18, used, nicks); x.teamId = t.id; pool[x.id] = x;
+    }
+  });
+  for (const role of Object.keys(STAFF_ROLES)) for (let i = 0; i < 7; i++) { const x = staffMake(r, role, pick(Object.keys(STAFF_NAMES)), 44 + r() * 44, used, nicks); pool[x.id] = x; }
+  S.staff = { v: STAFF_V, pool, team };
   return S.staff;
 }
 const staffOf = role => { const st = staffInit(); const id = st && st.team[role]; return id ? st.pool[id] : null; };
 const staffSkill = role => { const s = staffOf(role); return s ? s.skill : 0; };
+// ทีมงานของทีมใดก็ได้ (ใช้ในแมตช์ทุกทีม — ไม่สร้างข้อมูลใหม่ในโหมดออนไลน์/PvP)
+function staffOfTeam(tid, role) { const st = S && !S.mode && S.staff; if (!st || !st.pool) return null; if (tid === S.userTeam) return staffOf(role); for (const x of Object.values(st.pool)) if (x.teamId === tid && x.role === role) return x; return null; }
+const staffSkillT = (tid, role) => { const x = staffOfTeam(tid, role); return x ? x.skill : 0; };
 const staffWageBill = () => { const st = S && S.staff; if (!st) return 0; return Object.values(st.team).reduce((a, id) => a + (st.pool[id] ? st.pool[id].wage : 0), 0); };
+const staffBuyout = x => Math.round(x.wage * (6 + Math.max(0, x.contractEnd - S.season) * 3) / 1000) * 1000;
 function staffHire(id) {
-  const st = staffInit(); const s = st.pool[id]; const t = ut(); if (!s || s.teamId) return 'จ้างไม่ได้';
-  const fee = s.wage * 2; if (t.balance < fee) return `เงินไม่พอ (ค่าเซ็นสัญญา ${fmtMoney(fee)})`;
-  const old = staffOf(s.role); if (old) old.teamId = null;
-  t.balance -= fee; s.teamId = t.id; s.contractEnd = S.season + 2; st.team[s.role] = id;
-  news(`👔 ${t.name} แต่งตั้ง ${s.name} เป็น${STAFF_ROLES[s.role].name}`);
-  return `จ้าง ${s.name} แล้ว (ค่าเซ็น ${fmtMoney(fee)})`;
+  const st = staffInit(); const x = st.pool[id]; const t = ut(); if (!x || x.teamId === t.id) return 'จ้างไม่ได้';
+  const from = x.teamId && S.teams[x.teamId];
+  const buy = from ? staffBuyout(x) : 0, fee = x.wage * 2 + buy;
+  if (t.balance < fee) return `เงินไม่พอ (ต้องใช้ ${fmtMoney(fee)})`;
+  if (from && Math.random() < clamp(0.15 + (x.skill - 70) / 100, 0.1, 0.45)) { t.balance -= Math.round(x.wage / 2); return `${x.name} ขอปฏิเสธ — อยากอยู่กับ ${from.name} ต่อ`; }
+  const old = staffOf(x.role); if (old) old.teamId = null;
+  t.balance -= fee; x.teamId = t.id; x.contractEnd = S.season + 2; st.team[x.role] = id;
+  news(from ? `👔 ${t.name} ซื้อตัว ${x.name} (${STAFF_ROLES[x.role].name}) จาก ${from.name}` : `👔 ${t.name} แต่งตั้ง ${x.name} เป็น${STAFF_ROLES[x.role].name}`);
+  return from ? `ซื้อตัว ${x.name} จาก ${from.name} แล้ว (${fmtMoney(fee)})` : `จ้าง ${x.name} แล้ว (ค่าเซ็น ${fmtMoney(fee)})`;
 }
 function staffFire(role) {
-  const s = staffOf(role); if (!s) return; const t = ut(); const comp = s.wage * 1; t.balance -= comp;
-  s.teamId = null; delete S.staff.team[role]; return `เลิกจ้าง ${s.name} (ชดเชย ${fmtMoney(comp)})`;
+  const x = staffOf(role); if (!x) return; const t = ut(); const comp = x.wage * 1; t.balance -= comp;
+  x.teamId = null; delete S.staff.team[role]; return `เลิกจ้าง ${x.name} (ชดเชย ${fmtMoney(comp)})`;
+}
+// ตลาดทีมงานของทีม AI: ต่อสัญญา / ปล่อยตัว / จ้างคนว่าง / มีคนหน้าใหม่เข้าวงการ
+function staffAiMarket() {
+  const st = S.staff; const all = Object.values(st.pool); const roles = Object.keys(STAFF_ROLES);
+  for (const x of all) if (x.teamId && x.teamId !== S.userTeam && x.contractEnd < S.season) {
+    if (Math.random() < 0.6) x.contractEnd = S.season + 1 + Math.floor(Math.random() * 2);
+    else { const t = S.teams[x.teamId]; x.teamId = null; x.contractEnd = S.season + 1; if (x.skill >= 80 && t) news(`👔 ${t.name} แยกทางกับ${STAFF_ROLES[x.role].name} ${x.name}`); }
+  }
+  for (const t of Object.values(S.teams)) {
+    if (t.id === S.userTeam || Math.random() > 0.25) continue;
+    for (const role of roles) {
+      if (staffOfTeam(t.id, role)) continue;
+      const free = all.filter(x => !x.teamId && x.role === role).sort((a, b) => b.skill - a.skill).slice(0, 3);
+      if (!free.length) continue; const x = pick(free);
+      x.teamId = t.id; x.contractEnd = S.season + 1 + Math.floor(Math.random() * 2);
+      if (x.skill >= 78) news(`👔 ${t.name} แต่งตั้ง ${x.name} เป็น${STAFF_ROLES[role].name}`);
+      break;
+    }
+  }
+  const used = new Set(all.map(x => x.name.replace(/ "[^"]*"/, ''))); const nicks = STAFF_NICKS.filter(n => !all.some(x => x.name.includes(`"${n}"`))).sort(() => Math.random() - 0.5);
+  for (const role of roles) {
+    const nFree = all.filter(x => !x.teamId && x.role === role).length;
+    for (let i = nFree; i < 5; i++) { const x = staffMake(Math.random, role, pick(Object.keys(STAFF_NAMES)), 42 + Math.random() * 40, used, nicks); x.age = 24 + Math.floor(Math.random() * 8); st.pool[x.id] = x; }
+  }
 }
 // รายงานนักวิเคราะห์ในหน้าเลือกแผน: ทายแผนคู่แข่ง
 function analystReport(aiStyleObj) {
@@ -5234,24 +5329,38 @@ function staffWeekly() {
   for (const [role, id] of Object.entries(st.team)) { const s = st.pool[id]; if (s && s.contractEnd < S.season) { s.teamId = null; delete st.team[role]; mail(`สัญญา${STAFF_ROLES[role].name}หมดแล้ว`, `${esc(s.name)} ออกจากทีม — จ้างใหม่ได้ที่หน้า “ทีมงาน”`); } }
   // ค่าจ้างรายเดือน
   if (S.week % 4 === 0) { const t = ut(); t.balance -= staffWageBill(); }
+  staffAiMarket();
   // นักจิตวิทยา: ขวัญกำลังใจทีมฟื้น
   const ps = staffSkill('psych'); if (ps) for (const p of allTeamPlayers(ut())) p.morale = clamp(p.morale + ps / 70, 0, 100);
 }
+let STAFF_TEAM_VIEW = null;
 function vStaff() {
   staffInit(); const t = ut(); const c = S.coaches[t.coachId];
+  const row = (x, mine) => { const from = x.teamId && x.teamId !== t.id ? S.teams[x.teamId] : null; const cost = x.wage * 2 + (from ? staffBuyout(x) : 0);
+    return `<tr><td><b>${esc(x.name)}</b><div class="dim" style="font-size:12px">อายุ ${x.age}${from ? ` • <span class="tag">${esc(from.name)}</span>` : ' • <span class="good">ว่าง</span>'}</div></td><td style="width:120px"><div class="row" style="gap:6px">${bar(x.skill, 100, ovrCol(x.skill))}<b class="num">${x.skill}</b></div></td><td class="r num">${fmtMoney(x.wage)}/ด.</td><td class="r"><button class="small" data-act="staffhire" data-id="${x.id}">${from ? 'ซื้อตัว' : 'จ้าง'} (${fmtMoney(cost)})</button></td></tr>`; };
   const card = role => {
     const R = STAFF_ROLES[role], s = staffOf(role);
-    const market = Object.values(S.staff.pool).filter(x => x.role === role && !x.teamId).sort((a, b) => b.skill - a.skill);
+    const list = Object.values(S.staff.pool).filter(x => x.role === role && x.teamId !== t.id);
+    const free = list.filter(x => !x.teamId).sort((a, b) => b.skill - a.skill);
+    const others = list.filter(x => x.teamId).sort((a, b) => b.skill - a.skill).slice(0, 8);
     return `<div class="panel"><h2>${R.icon} ${R.name}</h2><p class="hint muted" style="font-size:13px;margin:-4px 0 10px">${R.desc}</p>
       ${s ? `<div class="staffcard"><div><b style="font-size:17px">${esc(s.name)}</b><div class="muted" style="font-size:13px">อายุ ${s.age} • ${fmtMoney(s.wage)}/เดือน • สัญญาถึง ${s.contractEnd}</div><div class="row" style="gap:8px;margin-top:6px"><span style="width:110px">${R.skill}</span>${bar(s.skill, 100, ovrCol(s.skill))}<b class="num">${s.skill}</b></div></div><button class="small danger" data-act="stafffire" data-role="${role}">เลิกจ้าง</button></div>` : `<div class="txmsg">ยังไม่มี${R.name}</div>`}
-      <h3 style="margin-top:12px">ตลาด${R.name}</h3><table class="stack"><tbody>${market.map(x => `<tr><td><b>${esc(x.name)}</b><div class="dim" style="font-size:12px">อายุ ${x.age}</div></td><td style="width:140px"><div class="row" style="gap:6px">${bar(x.skill, 100, ovrCol(x.skill))}<b class="num">${x.skill}</b></div></td><td class="r num">${fmtMoney(x.wage)}/ด.</td><td class="r"><button class="small" data-act="staffhire" data-id="${x.id}">จ้าง (${fmtMoney(x.wage * 2)})</button></td></tr>`).join('') || '<tr><td class="muted">ไม่มีคนว่าง</td></tr>'}</tbody></table></div>`;
+      <h3 style="margin-top:12px">ว่างงาน</h3><table class="stack"><tbody>${free.map(x => row(x)).join('') || '<tr><td class="muted">ไม่มีคนว่าง</td></tr>'}</tbody></table>
+      <h3 style="margin-top:12px">ของทีมอื่น</h3><table class="stack"><tbody>${others.map(x => row(x)).join('') || '<tr><td class="muted">-</td></tr>'}</tbody></table></div>`;
   };
-  return `<div class="viewhead"><div><h1>ทีมงาน</h1><p>ค่าจ้างทีมงานรวม ${fmtMoney(staffWageBill() + (c ? c.wage : 0))}/เดือน • จ้างใหม่จ่ายค่าเซ็นสัญญา 2 เดือน • เลิกจ้างจ่ายชดเชย 1 เดือน</p></div></div>
-  <div class="panel" style="margin-bottom:14px"><div class="row between"><div><h2>🎧 เฮดโค้ช</h2>${c ? `<b>${esc(c.name)}</b> <span class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ ${PLANS[c.style].name} • ${fmtMoney(c.wage)}/เดือน</span>` : '<span class="bad">ยังไม่มีเฮดโค้ช</span>'}<div class="hint muted" style="font-size:13px">การฝึก → นักแข่งพัฒนาเร็ว • แท็กติก → พลังทีมในแมตช์ • สไตล์ตรงแผน → โบนัสเพิ่ม</div></div><button class="small" data-act="nav" data-view="training">เปลี่ยนเฮดโค้ช (หน้าฝึกซ้อม) ▶</button></div></div>
-  <div class="grid g3">${Object.keys(STAFF_ROLES).map(card).join('')}</div>`;
+  const teams = Object.values(S.teams).sort((a, b) => (b.elo || 0) - (a.elo || 0));
+  const tv = S.teams[STAFF_TEAM_VIEW] ? STAFF_TEAM_VIEW : (teams.find(x => x.id !== t.id) || t).id; const T = S.teams[tv]; const tc = S.coaches[T.coachId];
+  const teamPanel = `<div class="panel" style="margin-top:14px"><div class="row between"><h2 style="margin:0">ทีมงานแต่ละทีม</h2><select data-act="staffteam">${teams.map(x => `<option value="${x.id}" ${x.id === tv ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+    <table class="stack" style="margin-top:8px"><tbody><tr><td>🎧 เฮดโค้ช</td><td><b>${tc ? esc(tc.name) : '-'}</b></td><td class="r num">${tc ? `แท็กติก ${tc.tactic} • ฝึก ${tc.training}` : ''}</td></tr>
+    ${Object.keys(STAFF_ROLES).map(role => { const x = staffOfTeam(tv, role); return `<tr><td>${STAFF_ROLES[role].icon} ${STAFF_ROLES[role].name}</td><td><b>${x ? esc(x.name) : '<span class="dim">ว่าง</span>'}</b></td><td class="r num">${x ? `${R_SK(x)} • ถึง ${x.contractEnd}` : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="viewhead"><div><h1>ทีมงาน</h1><p>ค่าจ้างทีมงานรวม ${fmtMoney(staffWageBill() + (c ? c.wage : 0))}/เดือน</p></div></div>
+  <div class="panel" style="margin-bottom:14px"><div class="row between"><div><h2>🎧 เฮดโค้ช</h2>${c ? `<b>${esc(c.name)}</b> <span class="muted">แท็กติก ${c.tactic} • การฝึก ${c.training} • สไตล์ ${PLANS[c.style].name} • ${fmtMoney(c.wage)}/เดือน</span>` : '<span class="bad">ยังไม่มีเฮดโค้ช</span>'}</div><button class="small" data-act="nav" data-view="training">เปลี่ยนเฮดโค้ช (หน้าฝึกซ้อม) ▶</button></div></div>
+  <div class="grid g3">${Object.keys(STAFF_ROLES).map(card).join('')}</div>${teamPanel}`;
 }
+const R_SK = x => `${STAFF_ROLES[x.role].skill} ${x.skill}`;
+document.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.act === 'staffteam') { STAFF_TEAM_VIEW = e.target.value; renderView(); } });
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act^="staff"]'); if (!el) return;
+  const el = e.target.closest('[data-act^="staff"]'); if (!el || el.tagName === 'SELECT') return;
   const a = el.dataset.act; let msg = '';
   if (a === 'staffhire') msg = staffHire(el.dataset.id);
   if (a === 'stafffire') msg = staffFire(el.dataset.role);
@@ -5290,7 +5399,7 @@ document.addEventListener('click', e => {
   const i = +el.dataset.i, o = m.choice.opts[i];
   m.choice.done = i; m.choice.result = fxApply(typeof o.fx === 'function' ? o.fx() : o.fx || {}) || 'ไม่มีผลเพิ่มเติม';
   if (o.news) news(o.news);
-  save(); closeModal(); renderShell(); toast('ตัดสินใจแล้ว • ' + m.choice.result);
+  save(); closeModal(); renderShell(); toast('ตัดสินใจแล้ว • ' + m.choice.result); setTimeout(() => typeof forceDecisions === 'function' && forceDecisions(), 250);
 });
 const pickP = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const starters = t => [1, 2, 3, 4, 5].map(i => S.players[t.lineup[i]]).filter(Boolean);
